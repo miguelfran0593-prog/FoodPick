@@ -4,32 +4,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1b4332" />
-  <title>OrtoPick — Gestionale Ordini Ortofrutta</title>
+  <meta name="theme-color" content="#1b5e20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OrtoPick" />
+  <link id="pwa-icon" rel="icon" type="image/png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <title>OrtoPick - Gestione Ordini Ortofrutta</title>
   <style>
     /* ==========================================================================
        DESIGN TOKENS & PALETTE BASE
        ========================================================================== */
     :root {
-      --forest-900: #1b4332;
-      --forest-800: #24553f;
-      --leaf-700: #2d6a4f;
-      --leaf-600: #40916c;
-      --leaf-100: #d8f3dc;
-      --leaf-50: #eef8f1;
-      --bg-page: #f6f8f6;
+      --forest-900: #1b5e20;
+      --forest-800: #246b29;
+      --leaf-700: #2e7d32;
+      --leaf-600: #43a047;
+      --leaf-100: #dcedc8;
+      --leaf-50: #f1f8e9;
+      --bg-page: #f4f7f4;
       --bg-card: #ffffff;
-      --text-main: #13211a;
-      --text-muted: #52635a;
-      --border-soft: #dce5df;
+      --text-main: #132115;
+      --text-muted: #506152;
+      --border-soft: #d7e2d8;
       --amber-bg: #fff8e6;
       --amber-border: #f59e0b;
       --amber-text: #92400e;
       --danger-bg: #fee2e2;
       --danger-text: #991b1b;
       --danger-solid: #dc2626;
-      --shadow-sm: 0 2px 6px rgba(27, 67, 50, 0.07);
-      --shadow-md: 0 6px 18px rgba(27, 67, 50, 0.12);
+      --shadow-sm: 0 2px 6px rgba(27, 94, 32, 0.08);
+      --shadow-md: 0 6px 18px rgba(27, 94, 32, 0.14);
       --radius-sm: 10px;
       --radius-md: 14px;
       --radius-lg: 18px;
@@ -55,7 +62,7 @@
     }
 
     /* ==========================================================================
-       HEADER PRINCIPALE
+       HEADER PRINCIPALE (CON SUPPORTO SAFE-AREA STANDALONE)
        ========================================================================== */
     .topbar {
       position: sticky;
@@ -63,7 +70,7 @@
       z-index: 500;
       background: linear-gradient(135deg, var(--forest-900), var(--leaf-700));
       color: #ffffff;
-      padding: 12px 16px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px 14px;
       box-shadow: var(--shadow-md);
     }
 
@@ -73,33 +80,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .brand-logo {
       width: 40px;
       height: 40px;
-      border-radius: 12px;
-      background: #f59e0b;
-      color: #13211a;
+      border-radius: 11px;
+      background: #ffffff;
+      padding: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 1.2rem;
       flex-shrink: 0;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 9px;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 900;
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -107,9 +121,39 @@
 
     .brand-sub {
       margin: 2px 0 0 0;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--leaf-100);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .install-pill {
+      background: #ffffff;
+      color: var(--forest-900);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .install-pill.hidden {
+      display: none;
     }
 
     .badge-pill {
@@ -117,12 +161,12 @@
       color: #13211a;
       border: none;
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 7px 11px;
+      font-size: 0.76rem;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 
     /* ==========================================================================
@@ -274,7 +318,7 @@
       color: #ffffff;
       width: 100%;
       font-size: 1rem;
-      box-shadow: 0 3px 8px rgba(45, 106, 79, 0.25);
+      box-shadow: 0 3px 8px rgba(27, 94, 32, 0.25);
     }
 
     .btn-primary:hover {
@@ -287,7 +331,7 @@
     }
 
     .btn-secondary {
-      background: #eef2ef;
+      background: #eef3ee;
       color: var(--text-main);
       border: 1.5px solid var(--border-soft);
     }
@@ -401,7 +445,7 @@
 
     .toggle-btn.active-wake {
       background: var(--forest-900);
-      color: #86efac;
+      color: #a5d6a7;
       border-color: var(--leaf-600);
     }
 
@@ -734,7 +778,7 @@
     }
 
     /* ==========================================================================
-       BARRA DI NAVIGAZIONE FISSA IN BASSO (COMPATIBILE MOBILE & IFRAME)
+       BARRA DI NAVIGAZIONE FISSA IN BASSO (SAFE-AREA + STANDALONE)
        ========================================================================== */
     .bottom-nav {
       position: fixed;
@@ -838,7 +882,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
     }
 
     .modal-head {
@@ -856,20 +900,29 @@
       overflow-y: auto;
     }
 
+    .ios-step-card {
+      background: var(--leaf-50);
+      border: 1.5px solid var(--leaf-600);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
     .toast {
       position: fixed;
-      top: 72px;
+      top: calc(72px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 2000;
       background: #13211a;
       color: #ffffff;
-      border: 1.5px solid #40916c;
+      border: 1.5px solid #43a047;
       padding: 11px 18px;
       border-radius: 14px;
       font-size: 0.9rem;
       font-weight: 800;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
       max-width: 92vw;
       text-align: center;
       opacity: 0;
@@ -904,13 +957,18 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">🥬</div>
+        <div class="brand-logo" aria-hidden="true">
+          <img id="header-app-icon" alt="Icona OrtoPick" />
+        </div>
         <div>
           <h1 class="brand-title">OrtoPick</h1>
-          <p class="brand-sub">Ordini WhatsApp &amp; Picking Banco • 100% Locale</p>
+          <p class="brand-sub">Ordini WhatsApp &amp; Banco • Offline</p>
         </div>
       </div>
-      <button type="button" id="top-pending-btn" class="badge-pill">0 da preparare</button>
+      <div class="topbar-actions">
+        <button type="button" id="btn-install-app" class="install-pill">📲 Installa App</button>
+        <button type="button" id="top-pending-btn" class="badge-pill">0 da preparare</button>
+      </div>
     </div>
   </header>
 
@@ -1150,6 +1208,34 @@
     </div>
   </nav>
 
+  <!-- ==================== MODAL ISTRUZIONI INSTALLAZIONE PWA ==================== -->
+  <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="margin: 0; font-size: 1.08rem; font-weight: 900;">Installa OrtoPick sul Telefono</h3>
+        <button type="button" id="btn-close-modal-install" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #fff;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0 0 12px 0; font-size: 0.9rem; color: var(--text-muted);">
+          Installa <strong>OrtoPick</strong> con la sua icona sulla schermata Home per aprirla a schermo intero come una vera app:
+        </p>
+        <div class="ios-step-card">
+          <strong style="display: block; color: var(--forest-900); margin-bottom: 4px;">🍎 iPhone / iPad (Safari):</strong>
+          1. Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto in basso nello schermo).<br />
+          2. Scorri verso il basso e tocca <strong>Aggiungi a Home</strong>.<br />
+          3. Premi <strong>Aggiungi</strong> in alto a destra.
+        </div>
+        <div class="ios-step-card" style="background: #f9fbf9; border-color: var(--border-soft);">
+          <strong style="display: block; color: var(--forest-900); margin-bottom: 4px;">🤖 Android (Google Chrome):</strong>
+          1. Tocca il menu <strong>⋮</strong> (tre puntini in alto a destra).<br />
+          2. Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.<br />
+          3. Conferma con <strong>Installa</strong>.
+        </div>
+        <button type="button" id="btn-ok-modal-install" class="btn btn-primary" style="margin-top: 6px;">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL NUOVO / MODIFICA CLIENTE ==================== -->
   <div id="modal-client" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
@@ -1213,7 +1299,240 @@
       'use strict';
 
       // =========================================================================
-      // COSTANTI & STATO APPLICAZIONE
+      // 1. GENERAZIONE ICONA APP (CANVAS PNG 192x192 & 512x512) + MANIFEST + SW
+      // =========================================================================
+      var deferredInstallPrompt = null;
+
+      function generateOrtoPickIconDataUrl(size) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          var s = size / 512;
+
+          // Sfondo verde bosco #1b5e20 con angoli arrotondati
+          var radius = 104 * s;
+          ctx.beginPath();
+          ctx.moveTo(radius, 0);
+          ctx.lineTo(size - radius, 0);
+          ctx.quadraticCurveTo(size, 0, size, radius);
+          ctx.lineTo(size, size - radius);
+          ctx.quadraticCurveTo(size, size, size - radius, size);
+          ctx.lineTo(radius, size);
+          ctx.quadraticCurveTo(0, size, 0, size - radius);
+          ctx.lineTo(0, radius);
+          ctx.quadraticCurveTo(0, 0, radius, 0);
+          ctx.closePath();
+
+          var bgGrad = ctx.createLinearGradient(0, 0, size, size);
+          bgGrad.addColorStop(0, '#1b5e20');
+          bgGrad.addColorStop(1, '#2e7d32');
+          ctx.fillStyle = bgGrad;
+          ctx.fill();
+
+          // Cerchio interno morbido
+          ctx.beginPath();
+          ctx.arc(256 * s, 256 * s, 198 * s, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.fill();
+
+          // Ortaggi / foglie stilizzate sopra la cassetta
+          // Foglia verde brillante sinistra
+          ctx.save();
+          ctx.translate(195 * s, 195 * s);
+          ctx.rotate(-0.42);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 56 * s, 30 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#76ff03';
+          ctx.fill();
+          ctx.restore();
+
+          // Foglia verde brillante destra
+          ctx.save();
+          ctx.translate(295 * s, 185 * s);
+          ctx.rotate(0.38);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 62 * s, 32 * s, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#aeea00';
+          ctx.fill();
+          ctx.restore();
+
+          // Pomodorino / frutto arancio-rosso nel cesto
+          ctx.beginPath();
+          ctx.arc(245 * s, 212 * s, 42 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#ff6d00';
+          ctx.fill();
+
+          // Cassetta / cesto ortofrutta stilizzato (trapezio arrotondato bianco/crema)
+          ctx.beginPath();
+          ctx.moveTo(118 * s, 232 * s);
+          ctx.lineTo(394 * s, 232 * s);
+          ctx.lineTo(368 * s, 386 * s);
+          ctx.quadraticCurveTo(364 * s, 404 * s, 344 * s, 404 * s);
+          ctx.lineTo(168 * s, 404 * s);
+          ctx.quadraticCurveTo(148 * s, 404 * s, 144 * s, 386 * s);
+          ctx.closePath();
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          // Listelli orizzontali della cassetta
+          ctx.fillStyle = '#dcedc8';
+          ctx.fillRect(142 * s, 268 * s, 228 * s, 16 * s);
+          ctx.fillRect(150 * s, 312 * s, 212 * s, 16 * s);
+
+          // Badge spunta picking verde/oro in basso a destra
+          ctx.beginPath();
+          ctx.arc(366 * s, 366 * s, 72 * s, 0, Math.PI * 2);
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+          ctx.lineWidth = 10 * s;
+          ctx.strokeStyle = '#1b5e20';
+          ctx.stroke();
+
+          // Segno di spunta ✓
+          ctx.beginPath();
+          ctx.moveTo(334 * s, 368 * s);
+          ctx.lineTo(356 * s, 390 * s);
+          ctx.lineTo(400 * s, 342 * s);
+          ctx.lineWidth = 16 * s;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#1b5e20';
+          ctx.stroke();
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function initPwaResources() {
+        var icon192 = generateOrtoPickIconDataUrl(192);
+        var icon512 = generateOrtoPickIconDataUrl(512);
+
+        if (icon192) {
+          var linkIcon = document.getElementById('pwa-icon');
+          var linkApple = document.getElementById('pwa-apple-icon');
+          var headerImg = document.getElementById('header-app-icon');
+          if (linkIcon) linkIcon.href = icon192;
+          if (linkApple) linkApple.href = icon192;
+          if (headerImg) headerImg.src = icon192;
+        }
+
+        // Manifest Web App dinamico via Blob URL
+        try {
+          var startUrl = window.location.href.split('#')[0];
+          var manifestObj = {
+            name: 'OrtoPick - Gestione Ordini Ortofrutta',
+            short_name: 'OrtoPick',
+            description: 'Gestione ordini ortofrutta da WhatsApp, modalità banco e magazzino 100% locale.',
+            start_url: startUrl,
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#f4f7f4',
+            theme_color: '#1b5e20',
+            icons: []
+          };
+
+          if (icon192) {
+            manifestObj.icons.push({
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            });
+          }
+          if (icon512) {
+            manifestObj.icons.push({
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            });
+          }
+
+          var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          var manifestUrl = URL.createObjectURL(manifestBlob);
+          var linkManifest = document.getElementById('pwa-manifest');
+          if (linkManifest) linkManifest.href = manifestUrl;
+        } catch (e) {}
+
+        // Service Worker inline tramite Blob URL (con gestione sicura try/catch)
+        try {
+          if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+            var swCode = [
+              "const CACHE_NAME = 'ortopick-pwa-v1';",
+              "self.addEventListener('install', (event) => { self.skipWaiting(); });",
+              "self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });",
+              "self.addEventListener('fetch', (event) => {",
+              "  if (event.request.method !== 'GET') return;",
+              "  event.respondWith(",
+              "    fetch(event.request).then((response) => {",
+              "      const copy = response.clone();",
+              "      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});",
+              "      return response;",
+              "    }).catch(() => caches.match(event.request))",
+              "  );",
+              "});"
+            ].join('\n');
+
+            var swBlob = new Blob([swCode], { type: 'application/javascript' });
+            var swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(function () {
+              // Alcuni browser limitano lo scope dei Blob SW: fallback silenzioso
+            });
+          }
+        } catch (e) {}
+      }
+
+      function isRunningStandalone() {
+        return (
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function setupInstallUi() {
+        var btnInstall = document.getElementById('btn-install-app');
+        if (!btnInstall) return;
+
+        if (isRunningStandalone()) {
+          btnInstall.classList.add('hidden');
+          return;
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          btnInstall.classList.remove('hidden');
+          btnInstall.textContent = '📲 Installa App';
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          btnInstall.classList.add('hidden');
+          showToast('OrtoPick installata sulla schermata Home!');
+        });
+
+        btnInstall.addEventListener('click', function () {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') {
+                btnInstall.classList.add('hidden');
+              }
+              deferredInstallPrompt = null;
+            }).catch(function () {});
+          } else {
+            document.getElementById('modal-install').classList.add('open');
+          }
+        });
+      }
+
+      // =========================================================================
+      // 2. COSTANTI & STATO APPLICAZIONE
       // =========================================================================
       var KEY_CLIENTS = 'ortopick_spa_clients_v1';
       var KEY_ORDERS = 'ortopick_spa_orders_v1';
@@ -1516,7 +1835,7 @@
           var s = segments[i].trim();
           if (!s) continue;
 
-          // Rimuove elenchi puntati/numerati iniziali (es. "- ", "• ", "1) ", "1. ")
+          // Rimuove elenchi puntati/numerati iniziali
           s = s.replace(/^(?:[-*•]+|\d+[.)])\s*/, '').trim();
 
           // Rimuove formule introduttive
@@ -2082,12 +2401,12 @@
           } else {
             wakeLockObj = { fallback: true };
             btn.textContent = '☀️ Schermo: Fallback Browser';
-            showToast('WakeLock non supportato in questo iframe/browser');
+            showToast('WakeLock non supportato su questo dispositivo');
           }
         } catch (err) {
           wakeLockObj = { fallback: true };
           btn.textContent = '☀️ Schermo: Fallback Browser';
-          showToast('WakeLock bloccato dal browser/iframe');
+          showToast('WakeLock non disponibile in questa modalità');
         }
       }
 
@@ -2445,7 +2764,7 @@
       function exportJsonBackup() {
         var payload = {
           app: 'OrtoPick',
-          version: '1.0-local',
+          version: '1.1-pwa',
           exportedAt: new Date().toISOString(),
           clients: clients,
           orders: orders,
@@ -2494,6 +2813,8 @@
       // INIZIALIZZAZIONE EVENTI
       // =========================================================================
       document.addEventListener('DOMContentLoaded', function () {
+        initPwaResources();
+        setupInstallUi();
         loadAll();
         refreshPendingBadge();
 
@@ -2503,6 +2824,14 @@
         document.getElementById('totale-date').value = today;
 
         renderClientSelect('');
+
+        // Modale Installazione PWA
+        document.getElementById('btn-close-modal-install').addEventListener('click', function () {
+          document.getElementById('modal-install').classList.remove('open');
+        });
+        document.getElementById('btn-ok-modal-install').addEventListener('click', function () {
+          document.getElementById('modal-install').classList.remove('open');
+        });
 
         // Navigazione inferiore
         document.querySelectorAll('.nav-btn').forEach(function (btn) {
