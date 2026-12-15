@@ -326,7 +326,6 @@
       width: 100%;
     }
 
-    /* Parsed Items Table / Cards */
     .parsed-list {
       display: flex;
       flex-direction: column;
@@ -378,7 +377,6 @@
       justify-content: center;
     }
 
-    /* Banco Controls */
     .banco-toolbar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -564,7 +562,6 @@
       font-weight: 800;
     }
 
-    /* Totale Magazzino */
     .agg-row {
       display: flex;
       justify-content: space-between;
@@ -594,7 +591,6 @@
       white-space: nowrap;
     }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -648,7 +644,6 @@
       border-radius: 999px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -765,7 +760,6 @@
   <div id="toast" class="toast"></div>
 
   <main>
-    <!-- TAB 1: NUOVO ORDINE -->
     <section id="view-nuovo" class="view active">
       <div class="card">
         <div class="card-header">
@@ -810,7 +804,6 @@
       <button type="button" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
     </section>
 
-    <!-- TAB 2: BANCO & CASSA -->
     <section id="view-banco" class="view">
       <div class="banco-toolbar">
         <button type="button" id="btn-dirty-hands" class="toggle-pill" onclick="toggleDirtyHands()">🖐️ Mani Sporche</button>
@@ -863,7 +856,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: TOTALE MAGAZZINO -->
     <section id="view-totale" class="view">
       <div class="card">
         <div class="card-header">
@@ -890,7 +882,6 @@
       <div class="card" id="totale-list-card"></div>
     </section>
 
-    <!-- TAB 4: CLIENTI & BACKUP -->
     <section id="view-clienti" class="view">
       <div class="card">
         <div class="card-header">
@@ -918,7 +909,6 @@
     </section>
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')">
       <span class="nav-icon">➕</span>
@@ -939,7 +929,6 @@
     </button>
   </nav>
 
-  <!-- MODAL NUOVO CLIENTE -->
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
       <h3 class="modal-title">Nuovo Cliente</h3>
@@ -962,7 +951,6 @@
     </div>
   </div>
 
-  <!-- MODAL INSTALLAZIONE APP -->
   <div id="modal-install" class="modal-backdrop">
     <div class="modal-card">
       <h3 class="modal-title">📲 Installa OrtoPick su Smartphone</h3>
@@ -972,16 +960,12 @@
   </div>
 
   <script>
-    /* =========================================================
-       1. PWA MANIFEST, ICONE PNG ALTA DEFINIZIONE & SERVICE WORKER
-       ========================================================= */
     function buildAppIconDataURL(size) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
 
-      // Sfondo verde bosco con angoli arrotondati
       const r = size * 0.22;
       ctx.fillStyle = '#1b5e20';
       ctx.beginPath();
@@ -997,36 +981,32 @@
       ctx.closePath();
       ctx.fill();
 
-      // Cerchio interno chiaro
       ctx.fillStyle = '#e8f5e9';
       ctx.beginPath();
       ctx.arc(size * 0.5, size * 0.48, size * 0.34, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ortaggi stilizzati nella cassetta
-      ctx.fillStyle = '#e53935'; // pomodoro
+      ctx.fillStyle = '#e53935';
       ctx.beginPath();
       ctx.arc(size * 0.39, size * 0.43, size * 0.09, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#fb8c00'; // arancia
+      ctx.fillStyle = '#fb8c00';
       ctx.beginPath();
       ctx.arc(size * 0.52, size * 0.41, size * 0.095, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#43a047'; // foglia/verdura
+      ctx.fillStyle = '#43a047';
       ctx.beginPath();
       ctx.arc(size * 0.62, size * 0.44, size * 0.085, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cassetta ortofrutta
       ctx.fillStyle = '#8d6e63';
       ctx.fillRect(size * 0.28, size * 0.48, size * 0.44, size * 0.20);
       ctx.fillStyle = '#6d4c41';
       ctx.fillRect(size * 0.28, size * 0.54, size * 0.44, size * 0.03);
       ctx.fillRect(size * 0.28, size * 0.61, size * 0.44, size * 0.03);
 
-      // Bollino spunta giallo oro
       ctx.fillStyle = '#ffd600';
       ctx.beginPath();
       ctx.arc(size * 0.68, size * 0.67, size * 0.12, 0, Math.PI * 2);
@@ -1077,37 +1057,10 @@
 
         const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
         document.getElementById('pwa-manifest').setAttribute('href', manifestDataUrl);
-
-        // Registra Service Worker su Blob se supportato (necessario per criteri PWA su Chrome)
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          const swCode = `
-            const CACHE_NAME = 'ortopick-v3';
-            self.addEventListener('install', (e) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (e) => {
-              e.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', (e) => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        }
       } catch (err) {
         console.warn('PWA init warning:', err);
       }
 
-      // Verifica se già aperta in modalità standalone
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
         const btn = document.getElementById('install-app-btn');
@@ -1163,21 +1116,15 @@
             <li>Tocca i <strong>3 puntini (⋮)</strong> in alto a destra.</li>
             <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
           </ol>
-          <p style="font-size:12px; color:var(--text-muted); margin-bottom:0;">
-            Nota: su GitHub Pages, se hai appena aggiornato la pagina, ricarica una volta dopo 30 secondi per attivare il servizio offline.
-          </p>
         `;
       }
       document.getElementById('modal-install').classList.add('open');
     }
 
-    /* =========================================================
-       2. STATO APPLICAZIONE & PERSISTENZA LOCALSTORAGE
-       ========================================================= */
     const STORAGE_KEYS = {
-      CLIENTS: 'ortopick_clients_v2',
-      ORDERS: 'ortopick_orders_v2',
-      CASH: 'ortopick_cash_v2'
+      CLIENTS: 'ortopick_clients_v3',
+      ORDERS: 'ortopick_orders_v3',
+      CASH: 'ortopick_cash_v3'
     };
 
     const UNITS = [
@@ -1208,7 +1155,56 @@
       if (!iso) return '-';
       const parts = iso.split('-');
       if (parts.length !== 3) return iso;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`; }  function formatEuro(num) { const n = Number(num) \vert{}\vert{} 0; return '€ ' + n.toFixed(2).replace('.', ','); }  function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2600); }  function loadData() { try { state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) \vert{}\vert{} '[]'); state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) \vert{}\vert{} '[]'); state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) \vert{}\vert{} '[]'); } catch (e) { state.clients = []; state.orders = []; state.cashClosures = []; }  if (state.clients.length === 0) { state.clients = [ { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' }, { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' } ]; saveAllData(); } }  function saveAllData() { localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients)); localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders)); localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures)); updateBadges(); }  function updateBadges() { const pendingCount = state.orders.filter(o => !o.completed).length; document.getElementById('header-pending-badge').textContent = `${pendingCount} da preparare`;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatEuro(num) {
+      const n = Number(num) || 0;
+      return '€ ' + n.toFixed(2).replace('.', ',');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function loadData() {
+      try {
+        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
+        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
+      } catch (e) {
+        state.clients = [];
+        state.orders = [];
+        state.cashClosures = [];
+      }
+
+      if (!Array.isArray(state.clients) || state.clients.length === 0) {
+        state.clients = [
+          { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' },
+          { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' }
+        ];
+        saveAllData();
+      }
+    }
+
+    function saveAllData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+        localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
+      } catch (e) {
+        console.warn('Storage save warning:', e);
+      }
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const pendingCount = state.orders.filter(o => !o.completed).length;
+      document.getElementById('header-pending-badge').textContent = `${pendingCount} da preparare`;
       const navBadge = document.getElementById('nav-pending-badge');
       if (pendingCount > 0) {
         navBadge.textContent = pendingCount;
@@ -1218,9 +1214,6 @@
       }
     }
 
-    /* =========================================================
-       3. PARSER TESTUALE LOCALE (17 UNITÀ DI MISURA)
-       ========================================================= */
     const UNIT_ALIASES = [
       { unit: 'bottiglietta', rx: /^(bottigliett[ae]|bottigli[ae]|bt)\b/i },
       { unit: 'confezione', rx: /^(confezion[ei]|conf\.?)\b/i },
@@ -1269,7 +1262,6 @@
 
       if (!text || text.length < 2) return null;
 
-      // Estrai eventuali note tra parentesi
       let note = '';
       const parenMatch = text.match(/\(([^)]+)\)/);
       if (parenMatch) {
@@ -1277,7 +1269,6 @@
         text = text.replace(parenMatch[0], ' ').replace(/\s+/g, ' ').trim();
       }
 
-      // Cerca quantità iniziale (es. "2,5 kg", "mezzo kg", "1/2", "3", "un mazzo")
       const qtyRegex = /^(mezzo|mezza|un quarto|tre quarti|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+(?:[.,]\d+)?)\s*(.*)$/i;
       let qty = 1;
       let rest = text;
@@ -1288,7 +1279,6 @@
         rest = qMatch[2].trim();
       }
 
-      // Cerca unità di misura subito dopo la quantità
       let unit = 'pz';
       for (const item of UNIT_ALIASES) {
         const uMatch = rest.match(item.rx);
@@ -1299,7 +1289,6 @@
         }
       }
 
-      // Gestione quantità attaccata all'unità (es. "2kg patate", "500g fragole")
       if (!qMatch) {
         const attached = text.match(/^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz)\b\s*(.*)$/i);
         if (attached) {
@@ -1310,7 +1299,6 @@
         }
       }
 
-      // Estrai eventuali note dopo trattino o "ben maturi / non troppo..."
       const dashSplit = rest.split(/\s+-\s+/);
       if (dashSplit.length > 1) {
         rest = dashSplit[0].trim();
@@ -1334,14 +1322,12 @@
         return;
       }
 
-      // Divide per righe, virgole, punto e virgola, e catene tipo "1 finocchio 2 arance 7 limoni"
       const lines = raw.split(/\n|;/);
       const segments = [];
 
       lines.forEach(line => {
         const commaParts = line.split(/,(?!\d)/);
         commaParts.forEach(part => {
-          // Spezza catene multi-prodotto sulla stessa riga es. "1 finocchio 2 arance"
           const subParts = part.split(/\s+(?=(?:\d+(?:[.,]\d+)?|mezzo|mezza|1\/2|1\/4|3\/4)\s+(?:kg|hg|g|gr|pz|mazz|cesp|piant|cassett|bust|sacchett|barattol|pagnott|confezion|lattin|bottigli|vaschett|retin|[a-zàèéìòù]{3,}))/i);
           subParts.forEach(sp => {
             if (sp.trim()) segments.push(sp.trim());
@@ -1424,9 +1410,6 @@
       parseWhatsAppText();
     }
 
-    /* =========================================================
-       4. SALVATAGGIO ORDINI, CLIENTI E NAVIGAZIONE
-       ========================================================= */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1449,7 +1432,106 @@
       );
 
       select.innerHTML = filtered.map(c =>
-        `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>` ).join(''); }  function openQuickClientModal() { document.getElementById('new-client-name').value = ''; document.getElementById('new-client-phone').value = ''; document.getElementById('new-client-notes').value = ''; document.getElementById('modal-client').classList.add('open'); }  function closeModal(id) { document.getElementById(id).classList.remove('open'); }  function saveNewClient() { const name = document.getElementById('new-client-name').value.trim(); const phone = document.getElementById('new-client-phone').value.trim(); const notes = document.getElementById('new-client-notes').value.trim();  if (!name) { showToast('Inserisci il nome del cliente'); return; }  const newClient = { id: 'c_' + Date.now(), name, phone, notes };  state.clients.unshift(newClient); saveAllData(); renderClientSelect(newClient.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!'); }  function saveOrder() { const clientId = document.getElementById('order-client').value; const client = state.clients.find(c => c.id === clientId) \vert{}\vert{} { id: 'c_banco', name: 'Cliente Banco' }; const date = document.getElementById('order-date').value \vert{}\vert{} todayISO(0); const note = document.getElementById('order-note').value.trim();  if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) { parseWhatsAppText(); }  const validItems = state.parsedDraft .filter(i => i.name && i.name.trim().length > 0) .map((i, idx) => ({ id: 'item_' + Date.now() + '_' + idx, qty: Number(i.qty) \vert{}\vert{} 1, unit: i.unit \vert{}\vert{} 'pz', name: i.name.trim(), note: (i.note \vert{}\vert{} '').trim(), picked: false }));  if (validItems.length === 0) { showToast('Aggiungi almeno un prodotto prima di salvare'); return; }  const newOrder = { id: 'ord_' + Date.now(), clientId: client.id, clientName: client.name, date: date, note: note, items: validItems, receiptAmount: 0, completed: false, createdAt: new Date().toISOString() };  state.orders.unshift(newOrder); saveAllData();  // Reset form document.getElementById('wa-text').value = ''; document.getElementById('order-note').value = ''; state.parsedDraft = []; renderParsedDraft();  showToast('Ordine salvato! Passato al Banco'); switchTab('banco'); }  function switchTab(tabName) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));  const targetView = document.getElementById('view-' + tabName); const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+        `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`
+      ).join('');
+    }
+
+    function openQuickClientModal() {
+      document.getElementById('new-client-name').value = '';
+      document.getElementById('new-client-phone').value = '';
+      document.getElementById('new-client-notes').value = '';
+      document.getElementById('modal-client').classList.add('open');
+      setTimeout(() => {
+        const inp = document.getElementById('new-client-name');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function saveNewClient() {
+      const name = document.getElementById('new-client-name').value.trim();
+      const phone = document.getElementById('new-client-phone').value.trim();
+      const notes = document.getElementById('new-client-notes').value.trim();
+
+      if (!name) {
+        showToast('Inserisci il nome del cliente');
+        return;
+      }
+
+      const newClient = {
+        id: 'c_' + Date.now(),
+        name,
+        phone,
+        notes
+      };
+
+      state.clients.unshift(newClient);
+      saveAllData();
+      renderClientSelect(newClient.id);
+      renderClientsCRM();
+      closeModal('modal-client');
+      showToast('Cliente salvato!');
+    }
+
+    function saveOrder() {
+      const clientId = document.getElementById('order-client').value;
+      const client = state.clients.find(c => c.id === clientId) || { id: 'c_banco', name: 'Cliente Banco' };
+      const date = document.getElementById('order-date').value || todayISO(0);
+      const note = document.getElementById('order-note').value.trim();
+
+      if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) {
+        parseWhatsAppText();
+      }
+
+      const validItems = state.parsedDraft
+        .filter(i => i.name && i.name.trim().length > 0)
+        .map((i, idx) => ({
+          id: 'item_' + Date.now() + '_' + idx,
+          qty: Number(i.qty) || 1,
+          unit: i.unit || 'pz',
+          name: i.name.trim(),
+          note: (i.note || '').trim(),
+          picked: false
+        }));
+
+      if (validItems.length === 0) {
+        showToast('Aggiungi almeno un prodotto prima di salvare');
+        return;
+      }
+
+      const newOrder = {
+        id: 'ord_' + Date.now(),
+        clientId: client.id,
+        clientName: client.name,
+        date: date,
+        note: note,
+        items: validItems,
+        receiptAmount: 0,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+
+      state.orders.unshift(newOrder);
+      saveAllData();
+
+      document.getElementById('wa-text').value = '';
+      document.getElementById('order-note').value = '';
+      state.parsedDraft = [];
+      renderParsedDraft();
+
+      showToast('Ordine salvato! Passato al Banco');
+      switchTab('banco');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const targetView = document.getElementById('view-' + tabName);
+      const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
       if (targetView) targetView.classList.add('active');
       if (targetBtn) targetBtn.classList.add('active');
 
@@ -1458,9 +1540,6 @@
       if (tabName === 'clienti') renderClientsCRM();
     }
 
-    /* =========================================================
-       5. BANCO (PICKING, MANI SPORCHE, SCHERMO ACCESO, CASSA)
-       ========================================================= */
     function toggleDirtyHands() {
       state.dirtyHands = !state.dirtyHands;
       document.body.classList.toggle('dirty-hands', state.dirtyHands);
@@ -1660,12 +1739,9 @@
       state.cashClosures.unshift(closure);
       saveAllData();
       renderCashBox();
-      showToast(`Chiusura cassa ${formatDateIT(refDate)} salvata:${formatEuro(total)}`);
+      showToast(`Chiusura cassa ${formatDateIT(refDate)} salvata: ${formatEuro(total)}`);
     }
 
-    /* =========================================================
-       6. TOTALE MAGAZZINO AGGREGATO
-       ========================================================= */
     function clearTotaleDate() {
       document.getElementById('totale-date').value = '';
       renderTotale();
@@ -1709,7 +1785,7 @@
       card.innerHTML = items.map(it => `
         <div class="agg-row">
           <div class="agg-name">${escapeHtml(it.name)}</div>
-          <div class="agg-qty">${Number(it.qty.toFixed(3))}${escapeHtml(it.unit)}</div>
+          <div class="agg-qty">${Number(it.qty.toFixed(3))} ${escapeHtml(it.unit)}</div>
         </div>
       `).join('');
     }
@@ -1722,7 +1798,8 @@
       }
 
       const d = document.getElementById('totale-date').value;
-      const header = `📋 LISTA PREPARAZIONE ORTOPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`; const lines = items.map(it => `- ${Number(it.qty.toFixed(3))} ${it.unit}${it.name}`).join('\n');
+      const header = `📋 LISTA PREPARAZIONE ORTOPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`;
+      const lines = items.map(it => `- ${Number(it.qty.toFixed(3))} ${it.unit} ${it.name}`).join('\n');
       const fullText = header + lines;
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1744,9 +1821,6 @@
       showToast('Lista copiata!');
     }
 
-    /* =========================================================
-       7. CRM CLIENTI & BACKUP JSON
-       ========================================================= */
     function renderClientsCRM() {
       const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
       const container = document.getElementById('crm-clients-list');
@@ -1771,7 +1845,8 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
-                <div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
+                <div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>
+                ${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
                 ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
               </div>
               ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Elimina</button>` : ''}
@@ -1826,7 +1901,7 @@
           if (!Array.isArray(data.orders) || !Array.isArray(data.clients)) {
             throw new Error('Formato non valido');
           }
-          if (!confirm(`Importare ${data.orders.length} ordini e${data.clients.length} clienti? I dati attuali verranno sostituiti.`)) {
+          if (!confirm(`Importare ${data.orders.length} ordini e ${data.clients.length} clienti? I dati attuali verranno sostituiti.`)) {
             return;
           }
           state.clients = data.clients;
@@ -1847,10 +1922,7 @@
       reader.readAsText(file);
     }
 
-    /* =========================================================
-       8. INIZIALIZZAZIONE
-       ========================================================= */
-    document.addEventListener('DOMContentLoaded', () => {
+    function bootApp() {
       initPWA();
       loadData();
       document.getElementById('order-date').value = todayISO(0);
@@ -1858,7 +1930,13 @@
       document.getElementById('totale-date').value = todayISO(0);
       renderClientSelect();
       updateBadges();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
