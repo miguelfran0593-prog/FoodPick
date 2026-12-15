@@ -2,44 +2,49 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1b5e20" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="OrtoPick" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>OrtoPick — Gestione Ordini & Banco</title>
+  <link id="pwa-manifest" rel="manifest" />
   <link id="pwa-icon" rel="icon" type="image/png" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
-  <link id="pwa-manifest" rel="manifest" />
-  <title>OrtoPick - Gestione Ordini Ortofrutta</title>
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS & PALETTE BASE
-       ========================================================================== */
     :root {
-      --forest-900: #1b5e20;
-      --forest-800: #246b29;
-      --leaf-700: #2e7d32;
-      --leaf-600: #43a047;
-      --leaf-100: #dcedc8;
-      --leaf-50: #f1f8e9;
-      --bg-page: #f4f7f4;
-      --bg-card: #ffffff;
-      --text-main: #132115;
-      --text-muted: #506152;
-      --border-soft: #d7e2d8;
-      --amber-bg: #fff8e6;
-      --amber-border: #f59e0b;
-      --amber-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
-      --danger-solid: #dc2626;
-      --shadow-sm: 0 2px 6px rgba(27, 94, 32, 0.08);
-      --shadow-md: 0 6px 18px rgba(27, 94, 32, 0.14);
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 18px;
-      --nav-height: 68px;
+      --bg: #f3f6f2;
+      --surface: #ffffff;
+      --surface-alt: #eef3ed;
+      --text: #162118;
+      --text-muted: #526356;
+      --primary: #1b5e20;
+      --primary-light: #e6f2e7;
+      --accent: #f59e0b;
+      --accent-text: #1f1600;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+      --border: #d5dfd6;
+      --shadow: 0 2px 8px rgba(15, 35, 18, 0.08);
+      --radius: 14px;
+      --nav-height: 70px;
+    }
+
+    body.dirty-hands {
+      --bg: #000000;
+      --surface: #111111;
+      --surface-alt: #1d1d1d;
+      --text: #ffffff;
+      --text-muted: #ffe082;
+      --primary: #ffd600;
+      --primary-light: #2b2400;
+      --accent: #00e676;
+      --accent-text: #000000;
+      --danger: #ff5252;
+      --danger-light: #330a0a;
+      --border: #ffd600;
+      --shadow: none;
     }
 
     * {
@@ -50,36 +55,37 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
       font-size: 16px;
       line-height: 1.4;
-      overflow-x: hidden;
+      min-height: 100vh;
+      overscroll-behavior-y: contain;
     }
 
-    /* ==========================================================================
-       HEADER PRINCIPALE (CON SUPPORTO SAFE-AREA STANDALONE)
-       ========================================================================== */
-    .topbar {
+    body {
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px);
+    }
+
+    header.topbar {
       position: sticky;
       top: 0;
-      z-index: 500;
-      background: linear-gradient(135deg, var(--forest-900), var(--leaf-700));
+      z-index: 900;
+      background: #1b5e20;
       color: #ffffff;
-      padding: calc(12px + env(safe-area-inset-top)) 14px 12px 14px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .topbar-inner {
-      max-width: 680px;
-      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+
+    body.dirty-hands header.topbar {
+      background: #000000;
+      border-bottom: 2px solid #ffd600;
+      color: #ffd600;
     }
 
     .brand {
@@ -89,2960 +95,1770 @@
       min-width: 0;
     }
 
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: #ffffff;
-      padding: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-      overflow: hidden;
+      background: #ffffff;
     }
 
-    .brand-logo img {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 9px;
+    .brand-text {
+      min-width: 0;
     }
 
     .brand-title {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
       line-height: 1.1;
     }
 
     .brand-sub {
-      margin: 2px 0 0 0;
-      font-size: 0.72rem;
-      color: var(--leaf-100);
-      font-weight: 600;
+      font-size: 11px;
+      opacity: 0.88;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .topbar-actions {
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .install-pill {
+    .btn-install {
       background: #ffffff;
-      color: var(--forest-900);
+      color: #1b5e20;
       border: none;
       border-radius: 999px;
       padding: 7px 11px;
-      font-size: 0.76rem;
-      font-weight: 900;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    .install-pill.hidden {
-      display: none;
+    .btn-install.installed {
+      background: rgba(255,255,255,0.2);
+      color: #ffffff;
     }
 
-    .badge-pill {
+    .badge-pending {
       background: #f59e0b;
-      color: #13211a;
-      border: none;
+      color: #1a1200;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 10px;
       border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 0.76rem;
-      font-weight: 900;
-      cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 
-    /* ==========================================================================
-       CONTENITORE PRINCIPALE & PANNELLI
-       ========================================================================== */
-    .main-wrap {
-      max-width: 680px;
+    main {
+      max-width: 720px;
       margin: 0 auto;
-      padding: 14px 14px calc(var(--nav-height) + 34px + env(safe-area-inset-bottom)) 14px;
+      padding: 12px;
     }
 
-    .tab-view {
+    .view {
       display: none;
     }
 
-    .tab-view.active {
+    .view.active {
       display: block;
-      animation: fadeSlide 0.16s ease-out;
     }
 
-    @keyframes fadeSlide {
-      from { opacity: 0.4; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==========================================================================
-       CARD, INPUT E PULSANTI
-       ========================================================================== */
     .card {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .card-head {
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 0.86rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--forest-900);
+    .step-title {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--primary);
     }
 
     .step-num {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--forest-900);
+      background: var(--primary);
       color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
-    label.lbl {
+    body.dirty-hands .step-num {
+      color: #000000;
+    }
+
+    label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--text-muted);
       margin-bottom: 5px;
+      color: var(--text);
     }
 
     input[type="text"],
+    input[type="number"],
     input[type="tel"],
     input[type="date"],
-    input[type="number"],
     select,
     textarea {
       width: 100%;
-      min-height: 46px;
-      padding: 10px 12px;
-      font-size: 0.98rem;
-      font-weight: 600;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
       font-family: inherit;
-      color: var(--text-main);
-      background-color: #f9fbf9;
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius-md);
       outline: none;
-      transition: border-color 0.15s, background-color 0.15s;
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--leaf-700);
-      background-color: #ffffff;
+      border-color: var(--primary);
     }
 
     textarea {
-      min-height: 116px;
+      min-height: 115px;
       resize: vertical;
-      font-weight: 500;
       line-height: 1.45;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > * {
+      flex: 1;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      min-height: 46px;
-      padding: 10px 14px;
-      border: none;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 0.92rem;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid transparent;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.08s, background-color 0.15s, opacity 0.15s;
+      font-family: inherit;
+      text-align: center;
+      transition: transform 0.06s ease;
     }
 
     .btn:active {
       transform: scale(0.98);
     }
 
-    .btn-sm {
-      min-height: 38px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-    }
-
     .btn-primary {
-      background: var(--leaf-700);
+      background: var(--primary);
       color: #ffffff;
-      width: 100%;
-      font-size: 1rem;
-      box-shadow: 0 3px 8px rgba(27, 94, 32, 0.25);
     }
 
-    .btn-primary:hover {
-      background: var(--forest-900);
+    body.dirty-hands .btn-primary {
+      color: #000000;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
     }
 
     .btn-soft {
-      background: var(--leaf-100);
-      color: var(--forest-900);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border);
     }
 
-    .btn-secondary {
-      background: #eef3ee;
-      color: var(--text-main);
-      border: 1.5px solid var(--border-soft);
-    }
-
-    .btn-amber {
-      background: var(--amber-bg);
-      color: var(--amber-text);
-      border: 1.5px solid var(--amber-border);
-    }
-
-    .btn-danger-soft {
-      background: var(--danger-bg);
-      color: var(--danger-text);
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     .btn-danger {
-      background: var(--danger-solid);
-      color: #ffffff;
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: var(--danger);
     }
 
-    /* ==========================================================================
-       TAB 1: RIGHE BOZZA MODIFICABILI
-       ========================================================================== */
-    .client-chip-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: var(--leaf-50);
-      border: 1.5px solid var(--leaf-600);
-      border-radius: var(--radius-md);
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Parsed Items Table / Cards */
+    .parsed-list {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
+      margin-top: 10px;
     }
 
-    .draft-row {
-      background: #f9fbf9;
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-
-    .draft-row-main {
+    .parsed-row {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
       display: grid;
-      grid-template-columns: 72px 124px 1fr 42px;
+      grid-template-columns: 74px 112px 1fr 36px;
       gap: 6px;
       align-items: center;
     }
 
-    @media (max-width: 440px) {
-      .draft-row-main {
-        grid-template-columns: 66px 112px 1fr 40px;
-        gap: 5px;
-      }
+    .parsed-row input,
+    .parsed-row select {
+      padding: 8px 7px;
+      font-size: 14px;
+      border-radius: 8px;
     }
 
-    .draft-row-main input,
-    .draft-row-main select {
-      min-height: 42px;
-      padding: 7px 8px;
-      font-size: 0.9rem;
-      background: #ffffff;
+    .parsed-note {
+      grid-column: 1 / -1;
+      margin-top: 2px;
     }
 
-    .draft-row-note {
-      margin-top: 7px;
+    .parsed-note input {
+      font-size: 13px;
+      padding: 6px 9px;
+      background: var(--surface);
     }
 
-    .draft-row-note input {
-      min-height: 38px;
-      padding: 6px 10px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      background: #ffffff;
-      border-style: dashed;
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--danger-light);
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* ==========================================================================
-       TAB 2: BANCO, MODALITÀ MANI SPORCHE & CHIUSURA CASSA
-       ========================================================================== */
-    .toggle-strip {
+    /* Banco Controls */
+    .banco-toolbar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .toggle-btn {
-      min-height: 48px;
-      padding: 8px 10px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--border-soft);
-      background: #ffffff;
-      color: var(--text-main);
+    .toggle-pill {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-align: center;
     }
 
-    .toggle-btn.active-dirty {
-      background: #111111;
-      color: #facc15;
-      border-color: #facc15;
+    .toggle-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
-    .toggle-btn.active-wake {
-      background: var(--forest-900);
-      color: #a5d6a7;
-      border-color: var(--leaf-600);
+    body.dirty-hands .toggle-pill.active {
+      color: #000000;
     }
 
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+    .order-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
       margin-bottom: 12px;
     }
 
-    .filter-tab {
-      min-height: 42px;
-      padding: 6px 4px;
-      border-radius: var(--radius-md);
-      border: 1.5px solid var(--border-soft);
-      background: #ffffff;
-      color: var(--text-muted);
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
+    .order-card.completed {
+      opacity: 0.72;
+      border-style: dashed;
     }
 
-    .filter-tab.active {
-      background: var(--forest-900);
-      color: #ffffff;
-      border-color: var(--forest-900);
-    }
-
-    .banco-order-card {
-      background: #ffffff;
-      border: 2px solid var(--border-soft);
-      border-left-width: 6px;
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .banco-order-card.st-pending { border-left-color: #f59e0b; }
-    .banco-order-card.st-ready { border-left-color: #16a34a; }
-    .banco-order-card.st-cancelled { border-left-color: #dc2626; opacity: 0.85; background: #fffafa; }
-
-    .st-pill {
-      font-size: 0.74rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .st-pill.st-pending { background: #fef3c7; color: #92400e; }
-    .st-pill.st-ready { background: #dcfce7; color: #166534; }
-    .st-pill.st-cancelled { background: #fee2e2; color: #991b1b; }
-
-    .note-banner {
-      background: var(--amber-bg);
-      border: 1.5px solid var(--amber-border);
-      color: var(--amber-text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
-      margin: 8px 0;
-    }
-
-    .pick-list {
+    .order-top {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
-      margin: 10px 0;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-client {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .order-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .order-note-banner {
+      background: var(--primary-light);
+      color: var(--text);
+      border-left: 4px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 9px;
     }
 
     .pick-item {
       display: flex;
       align-items: center;
       gap: 11px;
-      min-height: 52px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 2px solid var(--border-soft);
-      background: #f9fbf9;
+      padding: 11px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 7px;
       cursor: pointer;
-      text-align: left;
-      width: 100%;
-      font-family: inherit;
+      user-select: none;
+    }
+
+    body.dirty-hands .pick-item {
+      padding: 15px 12px;
+      border-width: 2px;
     }
 
     .pick-item.checked {
-      background: var(--leaf-50);
-      border-color: var(--leaf-600);
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .pick-item.checked .pick-label {
+      text-decoration: line-through;
+      opacity: 0.68;
     }
 
     .pick-check {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      border: 2.5px solid #8fa398;
-      background: #ffffff;
-      display: flex;
+      border: 2px solid var(--primary);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-size: 18px;
       font-weight: 900;
-      font-size: 1.1rem;
       flex-shrink: 0;
-      color: transparent;
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    body.dirty-hands .pick-check {
+      width: 34px;
+      height: 34px;
     }
 
     .pick-item.checked .pick-check {
-      background: var(--leaf-700);
-      border-color: var(--leaf-700);
+      background: var(--primary);
       color: #ffffff;
+    }
+
+    body.dirty-hands .pick-item.checked .pick-check {
+      color: #000000;
     }
 
     .pick-qty {
-      display: inline-block;
-      background: var(--leaf-100);
-      color: var(--forest-900);
       font-weight: 900;
-      font-size: 0.86rem;
-      padding: 2px 8px;
-      border-radius: 7px;
-      margin-right: 6px;
-    }
-
-    .pick-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--text-main);
-    }
-
-    .pick-item.checked .pick-name {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .pick-note {
-      display: inline-block;
-      margin-top: 4px;
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .order-euro-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #f2f6f3;
-      padding: 9px 10px;
-      border-radius: var(--radius-md);
-      margin-top: 10px;
-    }
-
-    .order-euro-bar input {
-      max-width: 120px;
-      min-height: 42px;
-      text-align: right;
-      font-weight: 900;
-      font-size: 1.05rem;
-      background: #ffffff;
-    }
-
-    /* MODALITÀ MANI SPORCHE (ALTO CONTRASTO NERO / GIALLO / BIANCO) */
-    body.dirty-hands-mode {
-      background-color: #050505;
-      color: #ffffff;
-    }
-
-    body.dirty-hands-mode .card,
-    body.dirty-hands-mode .banco-order-card,
-    body.dirty-hands-mode .filter-tab {
-      background-color: #121212;
-      color: #ffffff;
-      border-color: #444444;
-    }
-
-    body.dirty-hands-mode .filter-tab.active {
-      background-color: #facc15;
-      color: #000000;
-      border-color: #facc15;
-    }
-
-    body.dirty-hands-mode .card-title,
-    body.dirty-hands-mode .lbl {
-      color: #facc15;
-    }
-
-    body.dirty-hands-mode .pick-item {
-      min-height: 70px;
-      padding: 14px;
-      background-color: #1c1c1c;
-      border: 3px solid #777777;
-    }
-
-    body.dirty-hands-mode .pick-item.checked {
-      background-color: #062c16;
-      border-color: #22c55e;
-    }
-
-    body.dirty-hands-mode .pick-check {
-      width: 42px;
-      height: 42px;
-      border-width: 3px;
-      border-color: #facc15;
-      background: #000000;
-      font-size: 1.5rem;
-    }
-
-    body.dirty-hands-mode .pick-item.checked .pick-check {
-      background: #22c55e;
-      border-color: #22c55e;
-      color: #000000;
-    }
-
-    body.dirty-hands-mode .pick-qty {
-      background: #facc15;
-      color: #000000;
-      font-size: 1.15rem;
-      padding: 4px 10px;
-    }
-
-    body.dirty-hands-mode .pick-name {
-      color: #ffffff;
-      font-size: 1.3rem;
-    }
-
-    body.dirty-hands-mode .pick-item.checked .pick-name {
-      color: #86efac;
-    }
-
-    body.dirty-hands-mode .pick-note {
-      background: #facc15;
-      color: #000000;
-      border-color: #000000;
-      font-size: 0.92rem;
-    }
-
-    body.dirty-hands-mode .order-euro-bar {
-      background: #1f1f1f;
-    }
-
-    body.dirty-hands-mode .btn {
-      min-height: 54px;
-      font-size: 1rem;
-    }
-
-    /* Chiusura Cassa Card */
-    .cash-box {
-      background: linear-gradient(135deg, var(--forest-900), var(--forest-800));
-      color: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .cash-big {
-      font-size: 1.9rem;
-      font-weight: 900;
-      color: #facc15;
-      margin: 4px 0;
-    }
-
-    /* ==========================================================================
-       TAB 3: TOTALE MAGAZZINO / SPESA
-       ========================================================================== */
-    .tot-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 58px;
-      background: #ffffff;
-      border: 2px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      margin-bottom: 9px;
-      cursor: pointer;
-    }
-
-    .tot-row.done {
-      background: var(--leaf-50);
-      border-color: var(--leaf-600);
-      opacity: 0.72;
-    }
-
-    .tot-row.done .tot-prod {
-      text-decoration: line-through;
-    }
-
-    .tot-badge {
-      margin-left: auto;
-      background: var(--leaf-100);
-      color: var(--forest-900);
-      font-weight: 900;
-      font-size: 1.05rem;
-      padding: 6px 11px;
-      border-radius: 10px;
+      font-size: 17px;
+      color: var(--primary);
       white-space: nowrap;
     }
 
-    /* ==========================================================================
-       TAB 4: CLIENTI CRM
-       ========================================================================== */
-    .crm-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    body.dirty-hands .pick-qty {
+      font-size: 20px;
+    }
+
+    .pick-label {
+      font-size: 16px;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    body.dirty-hands .pick-label {
+      font-size: 19px;
+    }
+
+    .pick-subnote {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .order-footer {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid var(--border-soft);
-      text-align: center;
+      border-top: 1px solid var(--border);
     }
 
-    .crm-stats span {
-      display: block;
-      font-size: 0.7rem;
+    .receipt-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .receipt-box input {
+      max-width: 115px;
       font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
     }
 
-    .crm-stats strong {
-      display: block;
-      font-size: 0.96rem;
+    /* Totale Magazzino */
+    .agg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .agg-row:last-child {
+      border-bottom: none;
+    }
+
+    .agg-name {
+      font-weight: 800;
+      font-size: 16px;
+      text-transform: capitalize;
+    }
+
+    .agg-qty {
       font-weight: 900;
-      margin-top: 2px;
+      font-size: 16px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-    /* ==========================================================================
-       BARRA DI NAVIGAZIONE FISSA IN BASSO (SAFE-AREA + STANDALONE)
-       ========================================================================== */
-    .bottom-nav {
+    /* Bottom Navigation */
+    nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 1000;
-      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      background: #ffffff;
-      border-top: 2px solid var(--border-soft);
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
-    }
-
-    .bottom-nav-inner {
-      max-width: 680px;
-      height: var(--nav-height);
-      margin: 0 auto;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 2px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      box-shadow: 0 -3px 12px rgba(0,0,0,0.08);
     }
 
     .nav-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      background: transparent;
       border: none;
-      border-top: 4px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
       cursor: pointer;
       position: relative;
-      touch-action: manipulation;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 21px;
+      line-height: 1;
     }
 
     .nav-btn.active {
-      color: var(--forest-900);
-      border-top-color: var(--leaf-700);
-      background-color: var(--leaf-50);
+      color: var(--primary);
+      background: var(--primary-light);
     }
 
-    .nav-icon {
-      font-size: 1.25rem;
-      line-height: 1;
-      position: relative;
-    }
-
-    .nav-count {
+    .nav-badge {
       position: absolute;
-      top: -5px;
-      right: -14px;
-      background: #f59e0b;
-      color: #13211a;
-      font-size: 0.68rem;
+      top: 6px;
+      right: 22%;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
       font-weight: 900;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
+      padding: 1px 5px;
       border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .nav-count.hide {
-      display: none;
-    }
-
-    /* ==========================================================================
-       MODALI & TOAST
-       ========================================================================== */
+    /* Modal */
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
-      z-index: 1200;
-      background: rgba(10, 20, 15, 0.75);
+      background: rgba(0,0,0,0.65);
+      z-index: 2000;
+      display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    .modal-box {
-      background: #ffffff;
-      color: var(--text-main);
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
       width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
     }
 
-    .modal-head {
-      background: var(--forest-900);
-      color: #ffffff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-body {
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .ios-step-card {
-      background: var(--leaf-50);
-      border: 1.5px solid var(--leaf-600);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      color: var(--primary);
     }
 
     .toast {
       position: fixed;
-      top: calc(72px + env(safe-area-inset-top));
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 2000;
-      background: #13211a;
+      background: #162118;
       color: #ffffff;
-      border: 1.5px solid #43a047;
-      padding: 11px 18px;
-      border-radius: 14px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-      max-width: 92vw;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 2500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+      display: none;
+      max-width: 90vw;
       text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
     }
 
     .toast.show {
-      opacity: 1;
+      display: block;
     }
 
-    .empty-box {
+    .empty-state {
       text-align: center;
       padding: 28px 16px;
-      background: #ffffff;
-      border: 2px dashed var(--border-soft);
-      border-radius: var(--radius-lg);
       color: var(--text-muted);
+      font-weight: 700;
     }
 
-    .empty-box strong {
-      display: block;
-      color: var(--text-main);
-      font-size: 1.02rem;
-      margin-bottom: 4px;
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 400px) {
+      .parsed-row {
+        grid-template-columns: 64px 98px 1fr 34px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== TOPBAR ==================== -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <img id="header-app-icon" alt="Icona OrtoPick" />
-        </div>
-        <div>
-          <h1 class="brand-title">OrtoPick</h1>
-          <p class="brand-sub">Ordini WhatsApp &amp; Banco • Offline</p>
-        </div>
+    <div class="brand">
+      <img id="header-logo" alt="Logo OrtoPick" />
+      <div class="brand-text">
+        <div class="brand-title">OrtoPick</div>
+        <div class="brand-sub">Ordini WhatsApp &amp; Banco</div>
       </div>
-      <div class="topbar-actions">
-        <button type="button" id="btn-install-app" class="install-pill">📲 Installa App</button>
-        <button type="button" id="top-pending-btn" class="badge-pill">0 da preparare</button>
-      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 Installa App</button>
+      <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
     </div>
   </header>
 
-  <!-- TOAST -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast"></div>
 
-  <!-- ==================== CONTENUTO PRINCIPALE ==================== -->
-  <main class="main-wrap">
-
-    <!-- ==================== SCHEDA 1: NUOVO ORDINE ==================== -->
-    <section id="view-nuovo" class="tab-view active">
-      <!-- Step 1: Cliente -->
+  <main>
+    <!-- TAB 1: NUOVO ORDINE -->
+    <section id="view-nuovo" class="view active">
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title"><span class="step-num">1</span> Cliente</h2>
-          <button type="button" id="btn-quick-new-client" class="btn btn-soft btn-sm">+ Nuovo Cliente</button>
+        <div class="card-header">
+          <div class="step-title"><span class="step-num">1</span> Cliente</div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="openQuickClientModal()">+ Nuovo Cliente</button>
+        </div>
+        <label for="client-search">Cerca cliente (nome o telefono)</label>
+        <input type="text" id="client-search" placeholder="Scrivi per filtrare..." oninput="renderClientSelect()" style="margin-bottom:8px;" />
+        <label for="order-client">Seleziona cliente</label>
+        <select id="order-client"></select>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="step-title"><span class="step-num">2</span> Data Consegna / Ritiro &amp; Note</div>
+        </div>
+        <label for="order-date">Data preparazione</label>
+        <div class="row" style="margin-bottom:10px;">
+          <input type="date" id="order-date" />
+          <button type="button" class="btn btn-outline btn-sm" style="max-width:82px;" onclick="setOrderDateOffset(0)">Oggi</button>
+          <button type="button" class="btn btn-outline btn-sm" style="max-width:96px;" onclick="setOrderDateOffset(1)">Domani</button>
+        </div>
+        <label for="order-note">Note generali ordine (opzionale)</label>
+        <input type="text" id="order-note" placeholder="Es. Consegna ore 18:00, buste doppie, citofono Rossi" />
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
+        </div>
+        <label for="wa-text">Incolla qui il messaggio del cliente</label>
+        <textarea id="wa-text" placeholder="Es. Ciao! Vorrei 2 kg patate gialle, mezzo kg limoni non trattati, 3 mazzi prezzemolo, 1 cassetta fragole, 4 hg prosciutto cotto..."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
+          <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
         </div>
 
-        <label class="lbl" for="search-client-new">Cerca cliente (nome o telefono)</label>
-        <input type="text" id="search-client-new" placeholder="Scrivi per filtrare..." autocomplete="off" style="margin-bottom: 8px;" />
+        <div id="parsed-container" style="margin-top:12px;"></div>
+      </div>
 
-        <label class="lbl" for="select-client-new">Seleziona cliente</label>
-        <select id="select-client-new">
-          <option value="">-- Scegli un cliente --</option>
-        </select>
+      <button type="button" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
+    </section>
 
-        <div id="selected-client-info" class="client-chip-box" style="display: none;">
+    <!-- TAB 2: BANCO & CASSA -->
+    <section id="view-banco" class="view">
+      <div class="banco-toolbar">
+        <button type="button" id="btn-dirty-hands" class="toggle-pill" onclick="toggleDirtyHands()">🖐️ Mani Sporche</button>
+        <button type="button" id="btn-wake-lock" class="toggle-pill" onclick="toggleWakeLock()">☀️ Schermo Acceso</button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
           <div>
-            <strong id="sel-cli-name" style="display:block; font-size:0.96rem;"></strong>
-            <span id="sel-cli-meta" style="display:block; font-size:0.8rem; color:var(--forest-800);"></span>
+            <label for="banco-filter-date">Filtra per data</label>
+            <input type="date" id="banco-filter-date" onchange="renderBanco()" />
           </div>
-          <span style="background:var(--leaf-700); color:#fff; font-size:0.74rem; font-weight:900; padding:4px 8px; border-radius:7px;">OK</span>
+          <div>
+            <label for="banco-filter-status">Stato ordini</label>
+            <select id="banco-filter-status" onchange="renderBanco()">
+              <option value="pending">Da preparare</option>
+              <option value="all">Tutti</option>
+              <option value="completed">Completati</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearBancoDateFilter()">Tutte le date</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCompleted()">🗑️ Svuota completati</button>
         </div>
       </div>
 
-      <!-- Step 2: Data Consegna / Ritiro & Note Generali -->
+      <div id="banco-orders-list"></div>
+
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title"><span class="step-num">2</span> Data Consegna / Ritiro &amp; Note</h2>
+        <div class="card-header">
+          <div class="step-title">💶 Chiusura Cassa Giornaliera</div>
         </div>
-
-        <div class="grid-2" style="align-items: end; margin-bottom: 10px;">
-          <div>
-            <label class="lbl" for="input-order-date">Data preparazione</label>
-            <input type="date" id="input-order-date" />
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="cash-today-total">€ 0,00</div>
+            <div class="stat-lbl">Incasso Giorno</div>
           </div>
-          <div style="display: flex; gap: 6px;">
-            <button type="button" id="btn-date-today" class="btn btn-secondary" style="flex:1; padding:8px;">Oggi</button>
-            <button type="button" id="btn-date-tomorrow" class="btn btn-secondary" style="flex:1; padding:8px;">Domani</button>
+          <div class="stat-box">
+            <div class="stat-val" id="cash-today-orders">0</div>
+            <div class="stat-lbl">Ordini Chiusi</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="cash-today-avg">€ 0,00</div>
+            <div class="stat-lbl">Media Scontrino</div>
           </div>
         </div>
-
-        <label class="lbl" for="input-order-notes">Note generali ordine (opzionale)</label>
-        <input type="text" id="input-order-notes" placeholder="Es. Consegna ore 18:00, buste doppie, citofono Rossi..." />
-      </div>
-
-      <!-- Step 3: Messaggio WhatsApp -->
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title"><span class="step-num">3</span> Messaggio WhatsApp</h2>
-          <button type="button" id="btn-demo-msg" class="btn btn-amber btn-sm">Testo Esempio</button>
-        </div>
-
-        <textarea id="textarea-whatsapp" placeholder="Incolla qui il messaggio WhatsApp del cliente (es. Ciao! Mezzo kg di pomodorini (non troppo mature), 1 finocchio 2 arance 7 limoni, 2 barattoli di pelati, 1 pagnotta integrale, 3 lattine di coca...)"></textarea>
-
-        <div style="display: flex; gap: 8px; margin-top: 9px;">
-          <button type="button" id="btn-paste-msg" class="btn btn-secondary btn-sm" style="flex:1;">Incolla Appunti</button>
-          <button type="button" id="btn-clear-msg" class="btn btn-danger-soft btn-sm" style="flex:1;">Pulisci</button>
-        </div>
-
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <button type="button" id="btn-analyze-msg" class="btn btn-primary" style="flex: 2.2;">
-            Analizza Messaggio
-          </button>
-          <button type="button" id="btn-add-row-empty" class="btn btn-secondary" style="flex: 1; font-size: 0.84rem;">
-            + Riga Vuota
-          </button>
-        </div>
-      </div>
-
-      <!-- Step 4: Elenco Righe Modificabile -->
-      <div id="draft-box" class="card" style="display: none; border: 2px solid var(--leaf-700);">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title"><span class="step-num">4</span> Prodotti Riconosciuti (Modificabile)</h2>
-            <p style="margin: 3px 0 0 0; font-size: 0.78rem; color: var(--text-muted);">Verifica quantità, unità (17 disponibili), prodotto e note</p>
-          </div>
-          <button type="button" id="btn-add-row-more" class="btn btn-soft btn-sm">+ Aggiungi Riga</button>
-        </div>
-
-        <div id="draft-list"></div>
-
-        <button type="button" id="btn-save-order" class="btn btn-primary" style="min-height: 52px; font-size: 1.05rem; margin-top: 6px;">
-          Salva Ordine
-        </button>
+        <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
+        <div id="cash-history-list" style="margin-top:12px;"></div>
       </div>
     </section>
 
-    <!-- ==================== SCHEDA 2: BANCO (MANI SPORCHE & CASSA) ==================== -->
-    <section id="view-banco" class="tab-view">
-      <!-- Filtro Data -->
-      <div class="card" style="padding: 12px 14px;">
-        <label class="lbl" for="banco-date">Data Preparazione Banco</label>
-        <div style="display: flex; gap: 6px; align-items: center;">
-          <button type="button" id="btn-banco-prev" class="btn btn-secondary btn-sm" style="min-width: 44px;">◀</button>
-          <input type="date" id="banco-date" style="flex: 1;" />
-          <button type="button" id="btn-banco-next" class="btn btn-secondary btn-sm" style="min-width: 44px;">▶</button>
-          <button type="button" id="btn-banco-today" class="btn btn-soft btn-sm">Oggi</button>
-        </div>
-      </div>
-
-      <!-- Toggle Modalità Mani Sporche & Schermo Acceso -->
-      <div class="toggle-strip">
-        <button type="button" id="btn-toggle-dirty" class="toggle-btn">
-          🧤 Mani Sporche: OFF
-        </button>
-        <button type="button" id="btn-toggle-wake" class="toggle-btn">
-          ☀️ Schermo Acceso: OFF
-        </button>
-      </div>
-
-      <!-- Filtri Stato -->
-      <div class="filter-tabs">
-        <button type="button" class="filter-tab active" data-filter="all">Tutti</button>
-        <button type="button" class="filter-tab" data-filter="pending">Da preparare</button>
-        <button type="button" class="filter-tab" data-filter="ready">Pronti</button>
-        <button type="button" class="filter-tab" data-filter="cancelled">Annullati</button>
-      </div>
-
-      <!-- Elenco Ordini Banco -->
-      <div id="banco-orders-container"></div>
-
-      <!-- Chiusura Cassa Giornaliera -->
-      <div class="cash-box" style="margin-top: 18px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
-          <div>
-            <span style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--leaf-100);">
-              Incasso Giornata (<span id="cash-date-text">--/--/----</span>)
-            </span>
-            <div id="cash-total-val" class="cash-big">0,00 €</div>
-            <div id="cash-orders-sub" style="font-size: 0.8rem; color: var(--leaf-100);">0 ordini con importo registrato</div>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 6px;">
-            <button type="button" id="btn-save-closing" class="btn btn-sm" style="background: #facc15; color: #13211a; font-weight: 900;">
-              Salva Chiusura Cassa
-            </button>
-            <button type="button" id="btn-toggle-closing-history" class="btn btn-sm" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.3);">
-              Storico Incassi (€)
-            </button>
-          </div>
-        </div>
-
-        <div id="closing-history-panel" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2);">
-          <strong style="display: block; font-size: 0.84rem; margin-bottom: 8px; color: #facc15;">Storico Chiusure Cassa (€)</strong>
-          <div id="closing-history-list"></div>
-        </div>
-      </div>
-
-      <!-- Barra Pulizia Rapida -->
-      <div class="card" style="padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        <span style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Pulizia rapida:</span>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" id="btn-purge-cancelled" class="btn btn-danger-soft btn-sm">Elimina Annullati</button>
-          <button type="button" id="btn-purge-old" class="btn btn-secondary btn-sm">Pulisci Vecchi</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SCHEDA 3: TOTALE MAGAZZINO / SPESA ==================== -->
-    <section id="view-totale" class="tab-view">
+    <!-- TAB 3: TOTALE MAGAZZINO -->
+    <section id="view-totale" class="view">
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Riepilogo Magazzino / Spesa</h2>
-          <button type="button" id="btn-copy-totale" class="btn btn-soft btn-sm">Copia Lista Spesa</button>
+        <div class="card-header">
+          <div class="step-title">📋 Riepilogo Prodotti da Preparare</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
         </div>
-        <div class="grid-2" style="align-items: end;">
+        <div class="row" style="margin-bottom:10px;">
           <div>
-            <label class="lbl" for="totale-date">Data Preparazione</label>
-            <input type="date" id="totale-date" />
+            <label for="totale-date">Data preparazione</label>
+            <input type="date" id="totale-date" onchange="renderTotale()" />
           </div>
-          <div style="display: flex; gap: 6px;">
-            <button type="button" id="btn-totale-today" class="btn btn-secondary" style="flex:1; padding:8px;">Oggi</button>
-            <button type="button" id="btn-totale-tomorrow" class="btn btn-secondary" style="flex:1; padding:8px;">Domani</button>
+          <div>
+            <label for="totale-scope">Includi</label>
+            <select id="totale-scope" onchange="renderTotale()">
+              <option value="unpicked">Solo articoli non spuntati</option>
+              <option value="pending_orders">Tutti gli articoli ordini aperti</option>
+              <option value="all_orders">Tutti gli ordini della data</option>
+            </select>
           </div>
         </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Mostra tutte le date</button>
       </div>
 
-      <div id="totale-list-container"></div>
+      <div class="card" id="totale-list-card"></div>
     </section>
 
-    <!-- ==================== SCHEDA 4: CLIENTI CRM & BACKUP ==================== -->
-    <section id="view-clienti" class="tab-view">
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <input type="text" id="search-crm" placeholder="Cerca cliente per nome o telefono..." style="flex: 1;" />
-        <button type="button" id="btn-crm-new-client" class="btn btn-primary" style="width: auto; white-space: nowrap;">+ Nuovo Cliente</button>
+    <!-- TAB 4: CLIENTI & BACKUP -->
+    <section id="view-clienti" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="step-title">👥 Anagrafica Clienti</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openQuickClientModal()">+ Aggiungi</button>
+        </div>
+        <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
       </div>
 
-      <div id="crm-list-container"></div>
+      <div id="crm-clients-list"></div>
 
-      <!-- Backup & Ripristino -->
-      <div class="card" style="margin-top: 18px;">
-        <h3 class="card-title" style="margin-bottom: 6px;">Backup e Ripristino Dati</h3>
-        <p style="margin: 0 0 12px 0; font-size: 0.82rem; color: var(--text-muted);">
-          Salva una copia completa (.json) di clienti, ordini e chiusure cassa oppure ripristinala su un altro dispositivo.
+      <div class="card">
+        <div class="card-header">
+          <div class="step-title">💾 Backup &amp; Condivisione Dati</div>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+          I dati sono salvati sul tuo dispositivo. Esporta il file JSON per fare una copia di sicurezza o inviarlo su WhatsApp a un collega.
         </p>
-        <div class="grid-2">
-          <button type="button" id="btn-export-json" class="btn btn-secondary">Esporta Backup (.json)</button>
-          <label class="btn btn-secondary" style="margin: 0; cursor: pointer;">
-            Importa Backup (.json)
-            <input type="file" id="input-import-json" accept=".json" style="display: none;" />
-          </label>
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta Backup</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆️ Importa Backup</button>
+          <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- ==================== BARRA DI NAVIGAZIONE FISSA IN BASSO ==================== -->
-  <nav class="bottom-nav" aria-label="Navigazione principale">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-btn active" data-tab="nuovo">
-        <span class="nav-icon">➕</span>
-        <span>Nuovo</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="banco">
-        <span class="nav-icon">🧺<span id="nav-badge-pending" class="nav-count hide">0</span></span>
-        <span>Banco</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="totale">
-        <span class="nav-icon">📋</span>
-        <span>Totale</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="clienti">
-        <span class="nav-icon">👥</span>
-        <span>Clienti</span>
-      </button>
-    </div>
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')">
+      <span class="nav-icon">➕</span>
+      <span>Nuovo</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')">
+      <span class="nav-icon">🧺</span>
+      <span>Banco</span>
+      <span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')">
+      <span class="nav-icon">📋</span>
+      <span>Totale</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')">
+      <span class="nav-icon">👥</span>
+      <span>Clienti</span>
+    </button>
   </nav>
 
-  <!-- ==================== MODAL ISTRUZIONI INSTALLAZIONE PWA ==================== -->
-  <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 style="margin: 0; font-size: 1.08rem; font-weight: 900;">Installa OrtoPick sul Telefono</h3>
-        <button type="button" id="btn-close-modal-install" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #fff;">✕</button>
+  <!-- MODAL NUOVO CLIENTE -->
+  <div id="modal-client" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">Nuovo Cliente</h3>
+      <div style="margin-bottom:10px;">
+        <label for="new-client-name">Nome e Cognome *</label>
+        <input type="text" id="new-client-name" placeholder="Es. Maria Bianchi" />
       </div>
-      <div class="modal-body">
-        <p style="margin: 0 0 12px 0; font-size: 0.9rem; color: var(--text-muted);">
-          Installa <strong>OrtoPick</strong> con la sua icona sulla schermata Home per aprirla a schermo intero come una vera app:
-        </p>
-        <div class="ios-step-card">
-          <strong style="display: block; color: var(--forest-900); margin-bottom: 4px;">🍎 iPhone / iPad (Safari):</strong>
-          1. Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto in basso nello schermo).<br />
-          2. Scorri verso il basso e tocca <strong>Aggiungi a Home</strong>.<br />
-          3. Premi <strong>Aggiungi</strong> in alto a destra.
-        </div>
-        <div class="ios-step-card" style="background: #f9fbf9; border-color: var(--border-soft);">
-          <strong style="display: block; color: var(--forest-900); margin-bottom: 4px;">🤖 Android (Google Chrome):</strong>
-          1. Tocca il menu <strong>⋮</strong> (tre puntini in alto a destra).<br />
-          2. Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.<br />
-          3. Conferma con <strong>Installa</strong>.
-        </div>
-        <button type="button" id="btn-ok-modal-install" class="btn btn-primary" style="margin-top: 6px;">Ho capito</button>
+      <div style="margin-bottom:10px;">
+        <label for="new-client-phone">Telefono / WhatsApp</label>
+        <input type="tel" id="new-client-phone" placeholder="Es. 333 1234567" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="new-client-notes">Indirizzo / Preferenze</label>
+        <input type="text" id="new-client-notes" placeholder="Es. Via Roma 12, suonare interno 3" />
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-client')">Annulla</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewClient()">Salva Cliente</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL NUOVO / MODIFICA CLIENTE ==================== -->
-  <div id="modal-client" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="modal-client-title" style="margin: 0; font-size: 1.1rem; font-weight: 900;">Nuovo Cliente</h3>
-        <button type="button" id="btn-close-modal-client" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #fff;">✕</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="edit-client-id" />
-        <div style="margin-bottom: 11px;">
-          <label class="lbl" for="edit-client-name">Nome / Nominativo *</label>
-          <input type="text" id="edit-client-name" placeholder="Es. Maria Rossi" />
-        </div>
-        <div style="margin-bottom: 11px;">
-          <label class="lbl" for="edit-client-phone">Telefono / WhatsApp (opzionale)</label>
-          <input type="tel" id="edit-client-phone" placeholder="Es. 333 1234567" />
-        </div>
-        <div style="margin-bottom: 15px;">
-          <label class="lbl" for="edit-client-notes">Note fisse cliente (indirizzo, preferenze...)</label>
-          <input type="text" id="edit-client-notes" placeholder="Es. Via Roma 12 - Suonare al 2° piano" />
-        </div>
-        <div class="grid-2">
-          <button type="button" id="btn-cancel-modal-client" class="btn btn-secondary">Annulla</button>
-          <button type="button" id="btn-save-modal-client" class="btn btn-primary">Salva Cliente</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL STORICO CLIENTE ==================== -->
-  <div id="modal-history" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div>
-          <h3 id="hist-client-name" style="margin: 0; font-size: 1.1rem; font-weight: 900;">Storico Cliente</h3>
-          <p id="hist-client-sub" style="margin: 2px 0 0 0; font-size: 0.78rem; color: var(--leaf-100);"></p>
-        </div>
-        <button type="button" id="btn-close-modal-history" class="btn btn-sm" style="background: rgba(255,255,255,0.18); color: #fff;">✕</button>
-      </div>
-      <div class="modal-body" style="background: var(--bg-page);">
-        <div id="hist-orders-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL CONFERMA PERSONALIZZATO ==================== -->
-  <div id="modal-confirm" class="modal-backdrop" style="z-index: 1400;" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width: 420px;">
-      <div class="modal-head">
-        <h3 id="confirm-title" style="margin: 0; font-size: 1.05rem; font-weight: 900;">Conferma</h3>
-      </div>
-      <div class="modal-body">
-        <p id="confirm-text" style="margin: 0 0 15px 0; font-size: 0.94rem; line-height: 1.45;"></p>
-        <div id="confirm-actions" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      </div>
+  <!-- MODAL INSTALLAZIONE APP -->
+  <div id="modal-install" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title">📲 Installa OrtoPick su Smartphone</h3>
+      <div id="install-modal-body" style="font-size:14px; line-height:1.5; margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeModal('modal-install')">Ho capito</button>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    /* =========================================================
+       1. PWA MANIFEST, ICONE PNG ALTA DEFINIZIONE & SERVICE WORKER
+       ========================================================= */
+    function buildAppIconDataURL(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
 
-      // =========================================================================
-      // 1. GENERAZIONE ICONA APP (CANVAS PNG 192x192 & 512x512) + MANIFEST + SW
-      // =========================================================================
-      var deferredInstallPrompt = null;
+      // Sfondo verde bosco con angoli arrotondati
+      const r = size * 0.22;
+      ctx.fillStyle = '#1b5e20';
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fill();
 
-      function generateOrtoPickIconDataUrl(size) {
-        try {
-          var canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          var ctx = canvas.getContext('2d');
-          var s = size / 512;
+      // Cerchio interno chiaro
+      ctx.fillStyle = '#e8f5e9';
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.48, size * 0.34, 0, Math.PI * 2);
+      ctx.fill();
 
-          // Sfondo verde bosco #1b5e20 con angoli arrotondati
-          var radius = 104 * s;
-          ctx.beginPath();
-          ctx.moveTo(radius, 0);
-          ctx.lineTo(size - radius, 0);
-          ctx.quadraticCurveTo(size, 0, size, radius);
-          ctx.lineTo(size, size - radius);
-          ctx.quadraticCurveTo(size, size, size - radius, size);
-          ctx.lineTo(radius, size);
-          ctx.quadraticCurveTo(0, size, 0, size - radius);
-          ctx.lineTo(0, radius);
-          ctx.quadraticCurveTo(0, 0, radius, 0);
-          ctx.closePath();
+      // Ortaggi stilizzati nella cassetta
+      ctx.fillStyle = '#e53935'; // pomodoro
+      ctx.beginPath();
+      ctx.arc(size * 0.39, size * 0.43, size * 0.09, 0, Math.PI * 2);
+      ctx.fill();
 
-          var bgGrad = ctx.createLinearGradient(0, 0, size, size);
-          bgGrad.addColorStop(0, '#1b5e20');
-          bgGrad.addColorStop(1, '#2e7d32');
-          ctx.fillStyle = bgGrad;
-          ctx.fill();
+      ctx.fillStyle = '#fb8c00'; // arancia
+      ctx.beginPath();
+      ctx.arc(size * 0.52, size * 0.41, size * 0.095, 0, Math.PI * 2);
+      ctx.fill();
 
-          // Cerchio interno morbido
-          ctx.beginPath();
-          ctx.arc(256 * s, 256 * s, 198 * s, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-          ctx.fill();
+      ctx.fillStyle = '#43a047'; // foglia/verdura
+      ctx.beginPath();
+      ctx.arc(size * 0.62, size * 0.44, size * 0.085, 0, Math.PI * 2);
+      ctx.fill();
 
-          // Ortaggi / foglie stilizzate sopra la cassetta
-          // Foglia verde brillante sinistra
-          ctx.save();
-          ctx.translate(195 * s, 195 * s);
-          ctx.rotate(-0.42);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 56 * s, 30 * s, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#76ff03';
-          ctx.fill();
-          ctx.restore();
+      // Cassetta ortofrutta
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(size * 0.28, size * 0.48, size * 0.44, size * 0.20);
+      ctx.fillStyle = '#6d4c41';
+      ctx.fillRect(size * 0.28, size * 0.54, size * 0.44, size * 0.03);
+      ctx.fillRect(size * 0.28, size * 0.61, size * 0.44, size * 0.03);
 
-          // Foglia verde brillante destra
-          ctx.save();
-          ctx.translate(295 * s, 185 * s);
-          ctx.rotate(0.38);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 62 * s, 32 * s, 0, 0, Math.PI * 2);
-          ctx.fillStyle = '#aeea00';
-          ctx.fill();
-          ctx.restore();
+      // Bollino spunta giallo oro
+      ctx.fillStyle = '#ffd600';
+      ctx.beginPath();
+      ctx.arc(size * 0.68, size * 0.67, size * 0.12, 0, Math.PI * 2);
+      ctx.fill();
 
-          // Pomodorino / frutto arancio-rosso nel cesto
-          ctx.beginPath();
-          ctx.arc(245 * s, 212 * s, 42 * s, 0, Math.PI * 2);
-          ctx.fillStyle = '#ff6d00';
-          ctx.fill();
+      ctx.strokeStyle = '#1b5e20';
+      ctx.lineWidth = size * 0.032;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(size * 0.625, size * 0.67);
+      ctx.lineTo(size * 0.665, size * 0.71);
+      ctx.lineTo(size * 0.74, size * 0.625);
+      ctx.stroke();
 
-          // Cassetta / cesto ortofrutta stilizzato (trapezio arrotondato bianco/crema)
-          ctx.beginPath();
-          ctx.moveTo(118 * s, 232 * s);
-          ctx.lineTo(394 * s, 232 * s);
-          ctx.lineTo(368 * s, 386 * s);
-          ctx.quadraticCurveTo(364 * s, 404 * s, 344 * s, 404 * s);
-          ctx.lineTo(168 * s, 404 * s);
-          ctx.quadraticCurveTo(148 * s, 404 * s, 144 * s, 386 * s);
-          ctx.closePath();
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
+      return canvas.toDataURL('image/png');
+    }
 
-          // Listelli orizzontali della cassetta
-          ctx.fillStyle = '#dcedc8';
-          ctx.fillRect(142 * s, 268 * s, 228 * s, 16 * s);
-          ctx.fillRect(150 * s, 312 * s, 212 * s, 16 * s);
+    let deferredInstallPrompt = null;
 
-          // Badge spunta picking verde/oro in basso a destra
-          ctx.beginPath();
-          ctx.arc(366 * s, 366 * s, 72 * s, 0, Math.PI * 2);
-          ctx.fillStyle = '#facc15';
-          ctx.fill();
-          ctx.lineWidth = 10 * s;
-          ctx.strokeStyle = '#1b5e20';
-          ctx.stroke();
+    function initPWA() {
+      try {
+        const icon192 = buildAppIconDataURL(192);
+        const icon512 = buildAppIconDataURL(512);
 
-          // Segno di spunta ✓
-          ctx.beginPath();
-          ctx.moveTo(334 * s, 368 * s);
-          ctx.lineTo(356 * s, 390 * s);
-          ctx.lineTo(400 * s, 342 * s);
-          ctx.lineWidth = 16 * s;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = '#1b5e20';
-          ctx.stroke();
+        document.getElementById('header-logo').src = icon192;
+        document.getElementById('pwa-icon').href = icon192;
+        document.getElementById('pwa-apple-icon').href = icon192;
 
-          return canvas.toDataURL('image/png');
-        } catch (e) {
-          return '';
-        }
-      }
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const scopeUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
 
-      function initPwaResources() {
-        var icon192 = generateOrtoPickIconDataUrl(192);
-        var icon512 = generateOrtoPickIconDataUrl(512);
-
-        if (icon192) {
-          var linkIcon = document.getElementById('pwa-icon');
-          var linkApple = document.getElementById('pwa-apple-icon');
-          var headerImg = document.getElementById('header-app-icon');
-          if (linkIcon) linkIcon.href = icon192;
-          if (linkApple) linkApple.href = icon192;
-          if (headerImg) headerImg.src = icon192;
-        }
-
-        // Manifest Web App dinamico via Blob URL
-        try {
-          var startUrl = window.location.href.split('#')[0];
-          var manifestObj = {
-            name: 'OrtoPick - Gestione Ordini Ortofrutta',
-            short_name: 'OrtoPick',
-            description: 'Gestione ordini ortofrutta da WhatsApp, modalità banco e magazzino 100% locale.',
-            start_url: startUrl,
-            scope: './',
-            display: 'standalone',
-            orientation: 'portrait',
-            background_color: '#f4f7f4',
-            theme_color: '#1b5e20',
-            icons: []
-          };
-
-          if (icon192) {
-            manifestObj.icons.push({
-              src: icon192,
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any maskable'
-            });
-          }
-          if (icon512) {
-            manifestObj.icons.push({
-              src: icon512,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any maskable'
-            });
-          }
-
-          var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          var manifestUrl = URL.createObjectURL(manifestBlob);
-          var linkManifest = document.getElementById('pwa-manifest');
-          if (linkManifest) linkManifest.href = manifestUrl;
-        } catch (e) {}
-
-        // Service Worker inline tramite Blob URL (con gestione sicura try/catch)
-        try {
-          if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
-            var swCode = [
-              "const CACHE_NAME = 'ortopick-pwa-v1';",
-              "self.addEventListener('install', (event) => { self.skipWaiting(); });",
-              "self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });",
-              "self.addEventListener('fetch', (event) => {",
-              "  if (event.request.method !== 'GET') return;",
-              "  event.respondWith(",
-              "    fetch(event.request).then((response) => {",
-              "      const copy = response.clone();",
-              "      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});",
-              "      return response;",
-              "    }).catch(() => caches.match(event.request))",
-              "  );",
-              "});"
-            ].join('\n');
-
-            var swBlob = new Blob([swCode], { type: 'application/javascript' });
-            var swUrl = URL.createObjectURL(swBlob);
-            navigator.serviceWorker.register(swUrl).catch(function () {
-              // Alcuni browser limitano lo scope dei Blob SW: fallback silenzioso
-            });
-          }
-        } catch (e) {}
-      }
-
-      function isRunningStandalone() {
-        return (
-          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-          window.navigator.standalone === true
-        );
-      }
-
-      function setupInstallUi() {
-        var btnInstall = document.getElementById('btn-install-app');
-        if (!btnInstall) return;
-
-        if (isRunningStandalone()) {
-          btnInstall.classList.add('hidden');
-          return;
-        }
-
-        window.addEventListener('beforeinstallprompt', function (e) {
-          e.preventDefault();
-          deferredInstallPrompt = e;
-          btnInstall.classList.remove('hidden');
-          btnInstall.textContent = '📲 Installa App';
-        });
-
-        window.addEventListener('appinstalled', function () {
-          deferredInstallPrompt = null;
-          btnInstall.classList.add('hidden');
-          showToast('OrtoPick installata sulla schermata Home!');
-        });
-
-        btnInstall.addEventListener('click', function () {
-          if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.then(function (choice) {
-              if (choice && choice.outcome === 'accepted') {
-                btnInstall.classList.add('hidden');
-              }
-              deferredInstallPrompt = null;
-            }).catch(function () {});
-          } else {
-            document.getElementById('modal-install').classList.add('open');
-          }
-        });
-      }
-
-      // =========================================================================
-      // 2. COSTANTI & STATO APPLICAZIONE
-      // =========================================================================
-      var KEY_CLIENTS = 'ortopick_spa_clients_v1';
-      var KEY_ORDERS = 'ortopick_spa_orders_v1';
-      var KEY_CLOSINGS = 'ortopick_spa_closings_v1';
-      var KEY_SEEDED = 'ortopick_spa_seeded_v1';
-
-      // Tutte e 17 le unità di misura richieste
-      var UNITS_17 = [
-        'kg',
-        'hg',
-        'g',
-        'pz',
-        'mazzo',
-        'cespo',
-        'pianta',
-        'cassetta',
-        'busta',
-        'sacchetto',
-        'barattolo',
-        'pagnotta',
-        'confezione',
-        'lattina',
-        'bottiglietta',
-        'vaschetta',
-        'retina'
-      ];
-
-      var clients = [];
-      var orders = [];
-      var closings = [];
-      var draftRows = [];
-      var bancoFilter = 'all';
-      var dirtyHandsOn = false;
-      var wakeLockObj = null;
-      var checkedTotaleKeys = {};
-      var demoMsgIdx = 0;
-
-      // =========================================================================
-      // UTILITY DATE, FORMATTAZIONE & UI
-      // =========================================================================
-      function todayIso(offsetDays) {
-        var d = new Date();
-        if (offsetDays) d.setDate(d.getDate() + offsetDays);
-        var y = d.getFullYear();
-        var m = String(d.getMonth() + 1).padStart(2, '0');
-        var day = String(d.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + day;
-      }
-
-      function addDaysIso(isoStr, delta) {
-        var p = (isoStr || todayIso(0)).split('-');
-        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-        d.setDate(d.getDate() + delta);
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-
-      function formatItDate(isoStr) {
-        if (!isoStr) return '-';
-        var p = isoStr.split('-');
-        return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : isoStr;
-      }
-
-      function formatEuro(num) {
-        var val = Number(num) || 0;
-        return val.toFixed(2).replace('.', ',') + ' €';
-      }
-
-      function uid(prefix) {
-        return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      }
-
-      function esc(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function showToast(msg) {
-        var el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(el._t);
-        el._t = setTimeout(function () {
-          el.classList.remove('show');
-        }, 2800);
-      }
-
-      function vibrateShort() {
-        try {
-          if (navigator.vibrate) navigator.vibrate(20);
-        } catch (e) {}
-      }
-
-      function showConfirm(title, text, buttons) {
-        var modal = document.getElementById('modal-confirm');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-text').textContent = text;
-        var box = document.getElementById('confirm-actions');
-        box.innerHTML = '';
-
-        buttons.forEach(function (b) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn ' + (b.cls || 'btn-secondary');
-          btn.style.width = '100%';
-          btn.textContent = b.label;
-          btn.addEventListener('click', function () {
-            modal.classList.remove('open');
-            if (b.onClick) b.onClick();
-          });
-          box.appendChild(btn);
-        });
-
-        modal.classList.add('open');
-      }
-
-      // =========================================================================
-      // STORAGE LOCALE & DATI INIZIALI
-      // =========================================================================
-      function seedInitialData() {
-        var today = todayIso(0);
-        clients = [
-          {
-            id: 'c_demo_1',
-            name: 'Maria Rossi',
-            phone: '333 4829104',
-            notes: 'Via Mazzini 14, Int. 3 - Suonare forte'
-          },
-          {
-            id: 'c_demo_2',
-            name: 'Luca Bianchi',
-            phone: '348 7710293',
-            notes: 'Ritiro al banco ore 13:00'
-          }
-        ];
-
-        orders = [
-          {
-            id: 'o_demo_1',
-            clientId: 'c_demo_1',
-            date: today,
-            status: 'pending',
-            totalEuro: 0,
-            notes: 'Buste doppie per i barattoli',
-            items: [
-              { id: 'it_1', qty: 0.5, unit: 'kg', product: 'Pomodorini', note: 'non troppo mature', picked: false },
-              { id: 'it_2', qty: 1, unit: 'pz', product: 'Finocchio', note: '', picked: false },
-              { id: 'it_3', qty: 2, unit: 'pz', product: 'Arance', note: '', picked: false },
-              { id: 'it_4', qty: 7, unit: 'pz', product: 'Limoni', note: '', picked: false },
-              { id: 'it_5', qty: 2, unit: 'barattolo', product: 'Pelati', note: '', picked: false },
-              { id: 'it_6', qty: 1, unit: 'pagnotta', product: 'Pagnotta integrale', note: '', picked: false }
-            ]
-          },
-          {
-            id: 'o_demo_2',
-            clientId: 'c_demo_2',
-            date: today,
-            status: 'pending',
-            totalEuro: 0,
-            notes: '',
-            items: [
-              { id: 'it_7', qty: 2, unit: 'kg', product: 'Patate', note: '', picked: false },
-              { id: 'it_8', qty: 2, unit: 'cespo', product: 'Lattuga', note: 'puliti', picked: false },
-              { id: 'it_9', qty: 1, unit: 'mazzo', product: 'Prezzemolo', note: '', picked: false },
-              { id: 'it_10', qty: 3, unit: 'lattina', product: 'Coca', note: '', picked: false }
-            ]
-          }
-        ];
-
-        closings = [];
-        saveAll();
-        localStorage.setItem(KEY_SEEDED, '1');
-      }
-
-      function loadAll() {
-        try {
-          if (!localStorage.getItem(KEY_SEEDED)) {
-            seedInitialData();
-            return;
-          }
-          clients = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
-          orders = JSON.parse(localStorage.getItem(KEY_ORDERS) || '[]');
-          closings = JSON.parse(localStorage.getItem(KEY_CLOSINGS) || '[]');
-        } catch (e) {
-          seedInitialData();
-        }
-      }
-
-      function saveAll() {
-        try {
-          localStorage.setItem(KEY_CLIENTS, JSON.stringify(clients));
-          localStorage.setItem(KEY_ORDERS, JSON.stringify(orders));
-          localStorage.setItem(KEY_CLOSINGS, JSON.stringify(closings));
-        } catch (e) {
-          showToast('Errore di salvataggio nel browser');
-        }
-        refreshPendingBadge();
-      }
-
-      function getClient(id) {
-        for (var i = 0; i < clients.length; i++) {
-          if (clients[i].id === id) return clients[i];
-        }
-        return { id: '', name: 'Cliente Scollegato', phone: '', notes: '' };
-      }
-
-      function refreshPendingBadge() {
-        var count = orders.filter(function (o) { return o.status === 'pending'; }).length;
-        document.getElementById('top-pending-btn').textContent = count + ' da preparare';
-        var b = document.getElementById('nav-badge-pending');
-        b.textContent = String(count);
-        if (count > 0) b.classList.remove('hide');
-        else b.classList.add('hide');
-      }
-
-      // =========================================================================
-      // NAVIGAZIONE SCHEDE
-      // =========================================================================
-      function switchTab(tabName) {
-        document.querySelectorAll('.tab-view').forEach(function (v) {
-          v.classList.remove('active');
-        });
-        document.querySelectorAll('.nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
-        });
-
-        var view = document.getElementById('view-' + tabName);
-        if (view) view.classList.add('active');
-        window.scrollTo(0, 0);
-
-        if (tabName === 'banco') renderBanco();
-        if (tabName === 'totale') renderTotale();
-        if (tabName === 'clienti') renderCrm();
-      }
-
-      // =========================================================================
-      // PARSER TESTUALE LOCALE AVANZATO IN ITALIANO (17 UNITÀ DI MISURA)
-      // =========================================================================
-      function parseWhatsAppItalian(rawInput) {
-        var textWordsToNum = {
-          'un': 1, 'uno': 1, 'una': 1, "un'": 1,
-          'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
-          'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10,
-          'undici': 11, 'dodici': 12,
-          'mezzo': 0.5, 'mezza': 0.5
+        const manifestObj = {
+          name: 'OrtoPick - Ordini & Banco',
+          short_name: 'OrtoPick',
+          description: 'Gestione ordini WhatsApp, picking banco e chiusura cassa',
+          start_url: baseUrl,
+          scope: scopeUrl,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#1b5e20',
+          theme_color: '#1b5e20',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
         };
 
-        // Mappatura completa delle 17 unità di misura (singolare, plurale, abbreviazioni)
-        var unitPatterns = [
-          { re: /^(?:kilogrammi|kilogrammo|chilogrammi|chilogrammo|chili|chilo|kili|kilo|kg\.?)(?=\s|$)/i, unit: 'kg' },
-          { re: /^(?:ettogrammi|ettogrammo|etti|etto|hg\.?)(?=\s|$)/i, unit: 'hg' },
-          { re: /^(?:grammi|grammo|gr\.?|g\.?)(?=\s|$)/i, unit: 'g' },
-          { re: /^(?:mazzetti|mazzetto|mazzi|mazzo)(?=\s|$)/i, unit: 'mazzo' },
-          { re: /^(?:cespi|cespo)(?=\s|$)/i, unit: 'cespo' },
-          { re: /^(?:piantine|piantina|piante|pianta)(?=\s|$)/i, unit: 'pianta' },
-          { re: /^(?:cassette|cassetta)(?=\s|$)/i, unit: 'cassetta' },
-          { re: /^(?:buste|busta)(?=\s|$)/i, unit: 'busta' },
-          { re: /^(?:sacchetti|sacchetto|sacchi|sacco)(?=\s|$)/i, unit: 'sacchetto' },
-          { re: /^(?:barattoli|barattolo|vasetti|vasetto)(?=\s|$)/i, unit: 'barattolo' },
-          { re: /^(?:pagnotte|pagnotta)(?=\s|$)/i, unit: 'pagnotta', fallbackProd: 'Pagnotta' },
-          { re: /^(?:confezioni|confezione|conf\.?)(?=\s|$)/i, unit: 'confezione' },
-          { re: /^(?:lattine|lattina)(?=\s|$)/i, unit: 'lattina' },
-          { re: /^(?:bottigliette|bottiglietta|bottiglie|bottiglia)(?=\s|$)/i, unit: 'bottiglietta' },
-          { re: /^(?:vaschette|vaschetta)(?=\s|$)/i, unit: 'vaschetta' },
-          { re: /^(?:retine|retina|reti|rete)(?=\s|$)/i, unit: 'retina' },
-          { re: /^(?:pezzi|pezzo|unità|unita|unit\.?|pz\.?)(?=\s|$)/i, unit: 'pz' }
-        ];
+        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        document.getElementById('pwa-manifest').setAttribute('href', manifestDataUrl);
 
-        var qualifierRe = /\b(non troppo matur[aei]|ben matur[aei]|poco matur[aei]|matur[aei]|non troppo grand[ei]|bell[aei] grand[ei]|grand[ei]|piccol[aei]|medi[aei]|pulit[aei]|da sugo|per sugo|da insalata|per insalata|verd[ei]|freschissim[aei]|biologic[aei]|bio|senza semi)\b/i;
-
-        var clean = rawInput
-          .replace(/\r\n/g, '\n')
-          .replace(/^(?:ciao|buongiorno|buonasera|salve|ehi)[^a-zA-Z0-9\n]*[,!.]?\s*/i, '');
-
-        // Frazioni testuali e numeriche
-        clean = clean
-          .replace(/\btre\s+quarti\b/gi, '0.75')
-          .replace(/\bun\s+quarto\b/gi, '0.25')
-          .replace(/\b3\s*\/\s*4\b/g, '0.75')
-          .replace(/\b1\s*\/\s*4\b/g, '0.25')
-          .replace(/\b1\s*\/\s*2\b/g, '0.5')
-          .replace(/\b(un|uno|1)\s+(chilo|kilo|kg\.?)\s+e\s+mezzo\b/gi, '1.5 kg')
-          .replace(/\b(due|2)\s+(chili|kili|kg\.?)\s+e\s+mezzo\b/gi, '2.5 kg')
-          .replace(/\b(tre|3)\s+(chili|kili|kg\.?)\s+e\s+mezzo\b/gi, '3.5 kg')
-          .replace(/\bun\s+paio\s+di\b/gi, '2 pz');
-
-        // Spezza catene sulla stessa riga tipo "1 finocchio 2 arance 7 limoni"
-        clean = clean.replace(/([a-zA-Zàèéìòù]{3,})\s+(\d+(?:[.,]\d+)?)\s+(?=[a-zA-Zàèéìòù]{2,})/g, '$1\n$2 ');
-
-        // Spezza congiunzione " e " seguita da quantità/numero
-        clean = clean.replace(/\s+e\s+(?=(?:\d+|un|uno|una|un'|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|mezzo|mezza)\b)/gi, '\n');
-
-        // Divide per a capo, virgole, punto e virgola o " - "
-        var segments = clean.split(/[\n,;]+|\s+-\s+/);
-        var parsedItems = [];
-
-        for (var i = 0; i < segments.length; i++) {
-          var s = segments[i].trim();
-          if (!s) continue;
-
-          // Rimuove elenchi puntati/numerati iniziali
-          s = s.replace(/^(?:[-*•]+|\d+[.)])\s*/, '').trim();
-
-          // Rimuove formule introduttive
-          s = s.replace(/^(?:ciao|buongiorno|buonasera|mi prepari|mi dai|vorrei|segnami|dammi|prendo|aggiungi|anche|poi|inoltre|per favore|grazie mille|grazie)\s+/gi, '').trim();
-          s = s.replace(/^(?:mi prepari|mi dai|vorrei|segnami|dammi)\s+/gi, '').trim();
-          s = s.replace(/[.!?]+$/, '').trim();
-
-          if (!s || s.length < 2) continue;
-          if (/^(?:grazie|a dopo|a presto|fammi sapere|ok|va bene)$/i.test(s)) continue;
-
-          var rowNotes = [];
-
-          // 1. Note tra parentesi es. "(non troppo mature)"
-          s = s.replace(/\(([^)]+)\)/g, function (_, inside) {
-            if (inside && inside.trim()) rowNotes.push(inside.trim());
-            return ' ';
-          }).trim();
-
-          // 2. Note dopo due punti es. "pomodori: da sugo"
-          var colonPos = s.indexOf(':');
-          if (colonPos > 0) {
-            var after = s.slice(colonPos + 1).trim();
-            if (after) rowNotes.push(after);
-            s = s.slice(0, colonPos).trim();
-          }
-
-          // 3. Parole chiave naturali di preparazione
-          var qMatch = s.match(qualifierRe);
-          if (qMatch) {
-            rowNotes.push(qMatch[1].trim());
-            s = s.replace(qualifierRe, ' ').replace(/\s{2,}/g, ' ').trim();
-          }
-
-          // 4. Estrazione Quantità (default 1)
-          var qty = 1;
-          var unit = 'pz';
-          var fallbackProduct = '';
-
-          var numRx = s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
-          if (numRx) {
-            qty = parseFloat(numRx[1].replace(',', '.'));
-            s = numRx[2].trim();
-          } else {
-            var wordRx = s.match(/^([a-zA-Zàèéìòù']+)\s+(.*)$/);
-            if (wordRx) {
-              var wLow = wordRx[1].toLowerCase();
-              if (Object.prototype.hasOwnProperty.call(textWordsToNum, wLow)) {
-                qty = textWordsToNum[wLow];
-                s = wordRx[2].trim();
-              }
-            }
-          }
-
-          // 5. Estrazione Unità di misura tra le 17 supportate (default 'pz')
-          for (var u = 0; u < unitPatterns.length; u++) {
-            var up = unitPatterns[u];
-            var uRx = s.match(up.re);
-            if (uRx) {
-              unit = up.unit;
-              if (up.fallbackProd) fallbackProduct = up.fallbackProd;
-              s = s.slice(uRx[0].length).trim();
-              break;
-            }
-          }
-
-          // Rimuove preposizioni iniziali ("di", "d'", "del", "della", "delle", "degli", "dei")
-          s = s.replace(/^(?:di\s+|d'|del\s+|della\s+|delle\s+|degli\s+|dei\s+)/i, '').trim();
-
-          if (!s && fallbackProduct) {
-            s = fallbackProduct;
-          } else if (s && fallbackProduct === 'Pagnotta' && !/^pagnott/i.test(s)) {
-            s = 'Pagnotta ' + s;
-          }
-
-          if (!s) continue;
-
-          var prodTitle = s.charAt(0).toUpperCase() + s.slice(1);
-
-          parsedItems.push({
-            id: uid('it'),
-            qty: qty || 1,
-            unit: unit,
-            product: prodTitle,
-            note: rowNotes.join(', '),
-            picked: false
-          });
-        }
-
-        return parsedItems;
-      }
-
-      // =========================================================================
-      // SCHEDA 1: LOGICA NUOVO ORDINE
-      // =========================================================================
-      function renderClientSelect(filter, keepId) {
-        var sel = document.getElementById('select-client-new');
-        var q = (filter || '').toLowerCase().trim();
-        var targetVal = keepId !== undefined ? keepId : sel.value;
-
-        sel.innerHTML = '<option value="">-- Scegli un cliente --</option>';
-
-        clients.slice().sort(function (a, b) {
-          return (a.name || '').localeCompare(b.name || '');
-        }).forEach(function (c) {
-          var hay = ((c.name || '') + ' ' + (c.phone || '') + ' ' + (c.notes || '')).toLowerCase();
-          if (q && hay.indexOf(q) === -1) return;
-          var opt = document.createElement('option');
-          opt.value = c.id;
-          opt.textContent = c.name + (c.phone ? ' (' + c.phone + ')' : '');
-          sel.appendChild(opt);
-        });
-
-        if (targetVal) sel.value = targetVal;
-        updateSelectedClientCard();
-      }
-
-      function updateSelectedClientCard() {
-        var cid = document.getElementById('select-client-new').value;
-        var box = document.getElementById('selected-client-info');
-        if (!cid) {
-          box.style.display = 'none';
-          return;
-        }
-        var c = getClient(cid);
-        document.getElementById('sel-cli-name').textContent = c.name;
-        document.getElementById('sel-cli-meta').textContent =
-          (c.phone || 'Nessun telefono') + (c.notes ? ' • ' + c.notes : '');
-        box.style.display = 'flex';
-      }
-
-      function renderDraftList() {
-        var box = document.getElementById('draft-box');
-        var list = document.getElementById('draft-list');
-        if (draftRows.length === 0) {
-          box.style.display = 'none';
-          list.innerHTML = '';
-          return;
-        }
-
-        box.style.display = 'block';
-        list.innerHTML = '';
-
-        draftRows.forEach(function (row, idx) {
-          var card = document.createElement('div');
-          card.className = 'draft-row';
-
-          var mainGrid = document.createElement('div');
-          mainGrid.className = 'draft-row-main';
-
-          var inQty = document.createElement('input');
-          inQty.type = 'number';
-          inQty.step = '0.01';
-          inQty.min = '0';
-          inQty.value = row.qty;
-          inQty.setAttribute('aria-label', 'Quantità');
-          inQty.addEventListener('input', function () {
-            draftRows[idx].qty = parseFloat(this.value) || 0;
-          });
-
-          var selUnit = document.createElement('select');
-          selUnit.setAttribute('aria-label', 'Unità di misura');
-          UNITS_17.forEach(function (u) {
-            var opt = document.createElement('option');
-            opt.value = u;
-            opt.textContent = u;
-            if (u === row.unit) opt.selected = true;
-            selUnit.appendChild(opt);
-          });
-          selUnit.addEventListener('change', function () {
-            draftRows[idx].unit = this.value;
-          });
-
-          var inProd = document.createElement('input');
-          inProd.type = 'text';
-          inProd.value = row.product;
-          inProd.placeholder = 'Nome prodotto';
-          inProd.addEventListener('input', function () {
-            draftRows[idx].product = this.value;
-          });
-
-          var btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = 'btn btn-danger-soft';
-          btnDel.style.minHeight = '42px';
-          btnDel.style.padding = '0';
-          btnDel.textContent = '✕';
-          btnDel.setAttribute('aria-label', 'Elimina riga');
-          btnDel.addEventListener('click', function () {
-            draftRows.splice(idx, 1);
-            renderDraftList();
-          });
-
-          mainGrid.appendChild(inQty);
-          mainGrid.appendChild(selUnit);
-          mainGrid.appendChild(inProd);
-          mainGrid.appendChild(btnDel);
-
-          var noteDiv = document.createElement('div');
-          noteDiv.className = 'draft-row-note';
-          var inNote = document.createElement('input');
-          inNote.type = 'text';
-          inNote.value = row.note || '';
-          inNote.placeholder = 'Nota riga (es. non troppo mature, puliti, da sugo...)';
-          inNote.addEventListener('input', function () {
-            draftRows[idx].note = this.value;
-          });
-          noteDiv.appendChild(inNote);
-
-          card.appendChild(mainGrid);
-          card.appendChild(noteDiv);
-          list.appendChild(card);
-        });
-      }
-
-      function addEmptyRow() {
-        draftRows.push({
-          id: uid('it'),
-          qty: 1,
-          unit: 'pz',
-          product: '',
-          note: '',
-          picked: false
-        });
-        renderDraftList();
-      }
-
-      function saveNewOrder() {
-        var cid = document.getElementById('select-client-new').value;
-        if (!cid) {
-          showToast('Seleziona o crea prima un cliente!');
-          document.getElementById('select-client-new').focus();
-          return;
-        }
-
-        var cleanItems = [];
-        draftRows.forEach(function (r) {
-          if (r.product && r.product.trim()) {
-            cleanItems.push({
-              id: r.id || uid('it'),
-              qty: Number(r.qty) || 1,
-              unit: r.unit || 'pz',
-              product: r.product.trim(),
-              note: (r.note || '').trim(),
-              picked: false
+        // Registra Service Worker su Blob se supportato (necessario per criteri PWA su Chrome)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'ortopick-v3';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
             });
-          }
-        });
-
-        if (cleanItems.length === 0) {
-          showToast('Aggiungi almeno un prodotto valido');
-          return;
-        }
-
-        var orderDate = document.getElementById('input-order-date').value || todayIso(0);
-        var orderNotes = document.getElementById('input-order-notes').value.trim();
-
-        orders.unshift({
-          id: uid('ord'),
-          clientId: cid,
-          date: orderDate,
-          status: 'pending',
-          totalEuro: 0,
-          notes: orderNotes,
-          items: cleanItems
-        });
-
-        saveAll();
-        document.getElementById('banco-date').value = orderDate;
-
-        draftRows = [];
-        renderDraftList();
-        document.getElementById('textarea-whatsapp').value = '';
-        document.getElementById('input-order-notes').value = '';
-        vibrateShort();
-        showToast('Ordine salvato con successo!');
-        switchTab('banco');
-      }
-
-      // =========================================================================
-      // SCHEDA 2: BANCO, MODALITÀ MANI SPORCHE & CHIUSURA CASSA
-      // =========================================================================
-      function renderBanco() {
-        var selDate = document.getElementById('banco-date').value || todayIso(0);
-        var container = document.getElementById('banco-orders-container');
-
-        var list = orders.filter(function (o) {
-          if (o.date !== selDate) return false;
-          if (bancoFilter !== 'all' && o.status !== bancoFilter) return false;
-          return true;
-        });
-
-        if (list.length === 0) {
-          container.innerHTML =
-            '<div class="empty-box">' +
-            '<strong>Nessun ordine per il ' + formatItDate(selDate) + '</strong>' +
-            '<span>Cambia data o filtro stato, oppure crea un nuovo ordine nella prima scheda.</span>' +
-            '</div>';
-        } else {
-          container.innerHTML = '';
-
-          list.forEach(function (order) {
-            var cli = getClient(order.clientId);
-            var pickedCount = order.items.filter(function (it) { return it.picked; }).length;
-            var totalCount = order.items.length;
-
-            var statusText = order.status === 'ready'
-              ? 'Pronto (' + pickedCount + '/' + totalCount + ')'
-              : (order.status === 'cancelled'
-                ? 'Annullato'
-                : 'Da preparare (' + pickedCount + '/' + totalCount + ')');
-
-            var card = document.createElement('div');
-            card.className = 'banco-order-card st-' + order.status;
-
-            var notesArr = [];
-            if (cli.notes) notesArr.push(cli.notes);
-            if (order.notes) notesArr.push(order.notes);
-
-            var notesHtml = notesArr.length > 0
-              ? '<div class="note-banner">Note: ' + esc(notesArr.join(' • ')) + '</div>'
-              : '';
-
-            card.innerHTML =
-              '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
-                '<div>' +
-                  '<strong style="font-size:1.12rem;">' + esc(cli.name) + '</strong>' +
-                  '<div style="font-size:0.8rem; opacity:0.8; margin-top:2px;">' +
-                    (cli.phone ? 'Tel: ' + esc(cli.phone) + ' • ' : '') +
-                    totalCount + (totalCount === 1 ? ' prodotto' : ' prodotti') +
-                  '</div>' +
-                '</div>' +
-                '<span class="st-pill st-' + order.status + '">' + statusText + '</span>' +
-              '</div>' +
-              notesHtml;
-
-            // Elenco spunta rapida prodotti
-            var pickWrap = document.createElement('div');
-            pickWrap.className = 'pick-list';
-
-            order.items.forEach(function (it) {
-              var btn = document.createElement('button');
-              btn.type = 'button';
-              btn.className = 'pick-item' + (it.picked ? ' checked' : '');
-              btn.innerHTML =
-                '<span class="pick-check">' + (it.picked ? '✓' : '') + '</span>' +
-                '<div style="flex:1;">' +
-                  '<div><span class="pick-qty">' + it.qty + ' ' + esc(it.unit) + '</span>' +
-                  '<span class="pick-name">' + esc(it.product) + '</span></div>' +
-                  (it.note ? '<div class="pick-note">Nota: ' + esc(it.note) + '</div>' : '') +
-                '</div>';
-
-              btn.addEventListener('click', function () {
-                it.picked = !it.picked;
-                vibrateShort();
-                saveAll();
-                renderBanco();
-              });
-              pickWrap.appendChild(btn);
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
             });
-
-            card.appendChild(pickWrap);
-
-            // Totale Scontrino (€)
-            var euroBar = document.createElement('div');
-            euroBar.className = 'order-euro-bar';
-            euroBar.innerHTML = '<label style="font-weight:800; font-size:0.85rem; flex:1;">Totale Scontrino (€):</label>';
-
-            var inEuro = document.createElement('input');
-            inEuro.type = 'number';
-            inEuro.step = '0.01';
-            inEuro.min = '0';
-            inEuro.inputMode = 'decimal';
-            inEuro.placeholder = '0.00';
-            inEuro.value = order.totalEuro > 0 ? order.totalEuro.toFixed(2) : '';
-            inEuro.addEventListener('change', function () {
-              var v = parseFloat(this.value);
-              order.totalEuro = isNaN(v) || v < 0 ? 0 : Math.round(v * 100) / 100;
-              saveAll();
-              renderCashSection();
-              showToast('Importo aggiornato: ' + formatEuro(order.totalEuro));
-            });
-            euroBar.appendChild(inEuro);
-            card.appendChild(euroBar);
-
-            // Pulsanti Azione Ordine (Pronto / Annullato / Elimina)
-            var actRow = document.createElement('div');
-            actRow.style.display = 'flex';
-            actRow.style.gap = '6px';
-            actRow.style.marginTop = '10px';
-            actRow.style.flexWrap = 'wrap';
-
-            var btnReady = document.createElement('button');
-            btnReady.type = 'button';
-            btnReady.className = order.status === 'ready' ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
-            btnReady.style.flex = '2';
-            btnReady.style.width = 'auto';
-            btnReady.textContent = order.status === 'ready' ? 'Riapri Da Preparare' : 'Segna Pronto';
-            btnReady.addEventListener('click', function () {
-              if (order.status === 'ready') {
-                order.status = 'pending';
-              } else {
-                order.status = 'ready';
-                order.items.forEach(function (x) { x.picked = true; });
-              }
-              vibrateShort();
-              saveAll();
-              renderBanco();
-              showToast(order.status === 'ready' ? 'Ordine segnato Pronto!' : 'Ordine riaperto');
-            });
-
-            var btnCancel = document.createElement('button');
-            btnCancel.type = 'button';
-            btnCancel.className = 'btn btn-amber btn-sm';
-            btnCancel.textContent = order.status === 'cancelled' ? 'Ripristina' : 'Annullato';
-            btnCancel.addEventListener('click', function () {
-              order.status = order.status === 'cancelled' ? 'pending' : 'cancelled';
-              saveAll();
-              renderBanco();
-              showToast(order.status === 'cancelled' ? 'Ordine annullato' : 'Ordine ripristinato');
-            });
-
-            var btnDel = document.createElement('button');
-            btnDel.type = 'button';
-            btnDel.className = 'btn btn-danger-soft btn-sm';
-            btnDel.textContent = 'Elimina';
-            btnDel.addEventListener('click', function () {
-              showConfirm(
-                'Elimina Ordine',
-                'Vuoi eliminare definitivamente l\'ordine di ' + cli.name + '?',
-                [
-                  {
-                    label: 'Elimina Ordine',
-                    cls: 'btn-danger',
-                    onClick: function () {
-                      orders = orders.filter(function (x) { return x.id !== order.id; });
-                      saveAll();
-                      renderBanco();
-                      showToast('Ordine eliminato');
-                    }
-                  },
-                  { label: 'Annulla', cls: 'btn-secondary' }
-                ]
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
               );
             });
-
-            actRow.appendChild(btnReady);
-            actRow.appendChild(btnCancel);
-            actRow.appendChild(btnDel);
-            card.appendChild(actRow);
-
-            container.appendChild(card);
-          });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
         }
-
-        renderCashSection();
+      } catch (err) {
+        console.warn('PWA init warning:', err);
       }
 
-      function renderCashSection() {
-        var selDate = document.getElementById('banco-date').value || todayIso(0);
-        var sum = 0;
-        var countWithEuro = 0;
+      // Verifica se già aperta in modalità standalone
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        const btn = document.getElementById('install-app-btn');
+        btn.textContent = '✅ App Attiva';
+        btn.classList.add('installed');
+      }
+    }
 
-        orders.forEach(function (o) {
-          if (o.date === selDate && o.status !== 'cancelled' && Number(o.totalEuro) > 0) {
-            sum += Number(o.totalEuro);
-            countWithEuro++;
-          }
-        });
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-app-btn');
+      btn.textContent = '📲 Installa App';
+      btn.classList.remove('installed');
+    });
 
-        document.getElementById('cash-date-text').textContent = formatItDate(selDate);
-        document.getElementById('cash-total-val').textContent = formatEuro(sum);
-        document.getElementById('cash-orders-sub').textContent =
-          countWithEuro + (countWithEuro === 1 ? ' ordine con importo registrato' : ' ordini con importo registrato');
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('install-app-btn');
+      btn.textContent = '✅ Installata';
+      btn.classList.add('installed');
+      showToast('OrtoPick installata con successo!');
+    });
 
-        renderClosingsHistory();
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
       }
 
-      function saveDailyClosing() {
-        var selDate = document.getElementById('banco-date').value || todayIso(0);
-        var sum = 0;
-        var count = 0;
+      const ua = navigator.userAgent.toLowerCase();
+      const isIOS = /iphone|ipad|ipod/.test(ua);
+      const body = document.getElementById('install-modal-body');
 
-        orders.forEach(function (o) {
-          if (o.date === selDate && o.status !== 'cancelled' && Number(o.totalEuro) > 0) {
-            sum += Number(o.totalEuro);
-            count++;
-          }
-        });
+      if (isIOS) {
+        body.innerHTML = `
+          <p>Su <strong>iPhone / iPad (Safari)</strong>:</p>
+          <ol style="padding-left:20px; margin:8px 0;">
+            <li>Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto) nella barra in basso.</li>
+            <li>Scorri verso il basso e tocca <strong>Aggiungi a schermata Home</strong>.</li>
+            <li>Conferma toccando <strong>Aggiungi</strong> in alto a destra.</li>
+          </ol>
+        `;
+      } else {
+        body.innerHTML = `
+          <p>Per installare <strong>OrtoPick</strong> con icona e schermo intero su <strong>Android (Chrome)</strong>:</p>
+          <ol style="padding-left:20px; margin:8px 0;">
+            <li>Assicurati di aver aperto il link in <strong>Google Chrome</strong> (non dentro il browser interno di WhatsApp).</li>
+            <li>Tocca i <strong>3 puntini (⋮)</strong> in alto a destra.</li>
+            <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
+          </ol>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:0;">
+            Nota: su GitHub Pages, se hai appena aggiornato la pagina, ricarica una volta dopo 30 secondi per attivare il servizio offline.
+          </p>
+        `;
+      }
+      document.getElementById('modal-install').classList.add('open');
+    }
 
-        var rec = {
-          date: selDate,
-          totalEuro: Math.round(sum * 100) / 100,
-          ordersCount: count,
-          savedAt: new Date().toISOString()
-        };
+    /* =========================================================
+       2. STATO APPLICAZIONE & PERSISTENZA LOCALSTORAGE
+       ========================================================= */
+    const STORAGE_KEYS = {
+      CLIENTS: 'ortopick_clients_v2',
+      ORDERS: 'ortopick_orders_v2',
+      CASH: 'ortopick_cash_v2'
+    };
 
-        var idx = -1;
-        for (var i = 0; i < closings.length; i++) {
-          if (closings[i].date === selDate) { idx = i; break; }
-        }
-        if (idx >= 0) closings[idx] = rec;
-        else closings.push(rec);
+    const UNITS = [
+      'kg', 'hg', 'g', 'pz', 'mazzo', 'cespo', 'pianta',
+      'cassetta', 'busta', 'sacchetto', 'barattolo', 'pagnotta',
+      'confezione', 'lattina', 'bottiglietta', 'vaschetta', 'retina'
+    ];
 
-        closings.sort(function (a, b) { return b.date.localeCompare(a.date); });
-        saveAll();
-        renderClosingsHistory();
-        document.getElementById('closing-history-panel').style.display = 'block';
-        showToast('Chiusura cassa salvata: ' + formatEuro(rec.totalEuro));
+    let state = {
+      clients: [],
+      orders: [],
+      cashClosures: [],
+      parsedDraft: [],
+      dirtyHands: false,
+      wakeLock: null
+    };
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateIT(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`; }  function formatEuro(num) { const n = Number(num) \vert{}\vert{} 0; return '€ ' + n.toFixed(2).replace('.', ','); }  function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2600); }  function loadData() { try { state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) \vert{}\vert{} '[]'); state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) \vert{}\vert{} '[]'); state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) \vert{}\vert{} '[]'); } catch (e) { state.clients = []; state.orders = []; state.cashClosures = []; }  if (state.clients.length === 0) { state.clients = [ { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' }, { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' } ]; saveAllData(); } }  function saveAllData() { localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients)); localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders)); localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures)); updateBadges(); }  function updateBadges() { const pendingCount = state.orders.filter(o => !o.completed).length; document.getElementById('header-pending-badge').textContent = `${pendingCount} da preparare`;
+      const navBadge = document.getElementById('nav-pending-badge');
+      if (pendingCount > 0) {
+        navBadge.textContent = pendingCount;
+        navBadge.style.display = 'inline-block';
+      } else {
+        navBadge.style.display = 'none';
+      }
+    }
+
+    /* =========================================================
+       3. PARSER TESTUALE LOCALE (17 UNITÀ DI MISURA)
+       ========================================================= */
+    const UNIT_ALIASES = [
+      { unit: 'bottiglietta', rx: /^(bottigliett[ae]|bottigli[ae]|bt)\b/i },
+      { unit: 'confezione', rx: /^(confezion[ei]|conf\.?)\b/i },
+      { unit: 'sacchetto', rx: /^(sacchett[oi]|sacch\.?)\b/i },
+      { unit: 'barattolo', rx: /^(barattol[oi]|vasett[oi])\b/i },
+      { unit: 'vaschetta', rx: /^(vaschett[ae]|vasch\.?)\b/i },
+      { unit: 'cassetta', rx: /^(cassett[ae]|cass\.?)\b/i },
+      { unit: 'pagnotta', rx: /^(pagnott[ae]|filon[ei])\b/i },
+      { unit: 'lattina', rx: /^(lattin[ae]|latt\.?)\b/i },
+      { unit: 'retina', rx: /^(retin[ae]|ret[ei])\b/i },
+      { unit: 'pianta', rx: /^(piant[ae]|piantin[ae])\b/i },
+      { unit: 'mazzo', rx: /^(mazz[oi]|mazzett[oi])\b/i },
+      { unit: 'cespo', rx: /^(cesp[oi])\b/i },
+      { unit: 'busta', rx: /^(bust[ae]|bustin[ae])\b/i },
+      { unit: 'kg', rx: /^(kg|kilo|kili|chilo|chili|chilogramm[oi])\b/i },
+      { unit: 'hg', rx: /^(hg|ett[oi]|ettogramm[oi])\b/i },
+      { unit: 'g', rx: /^(g|gr|gramm[oi])\b/i },
+      { unit: 'pz', rx: /^(pz|pezz[oi]|n\.?|nr\.?)\b/i }
+    ];
+
+    function normalizeQuantityToken(raw) {
+      const s = raw.trim().toLowerCase().replace(',', '.');
+      if (s === 'mezzo' || s === 'mezza' || s === '1/2') return 0.5;
+      if (s === 'un quarto' || s === '1/4') return 0.25;
+      if (s === 'tre quarti' || s === '3/4') return 0.75;
+      if (s === 'un' || s === 'uno' || s === 'una') return 1;
+      if (s === 'due') return 2;
+      if (s === 'tre') return 3;
+      if (s === 'quattro') return 4;
+      if (s === 'cinque') return 5;
+      if (s === 'sei') return 6;
+      if (s === 'sette') return 7;
+      if (s === 'otto') return 8;
+      if (s === 'nove') return 9;
+      if (s === 'dieci') return 10;
+      const num = parseFloat(s);
+      return isNaN(num) ? 1 : num;
+    }
+
+    function parseSingleSegment(segment) {
+      let text = segment
+        .replace(/^[-•*▪︎➤👉✅✔️\d+.)\]]+\s*/, '')
+        .replace(/\b(vorrei|prendo|mi dai|mi metti|anche|poi|per favore|grazie|ciao|buongiorno|buonasera)\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!text || text.length < 2) return null;
+
+      // Estrai eventuali note tra parentesi
+      let note = '';
+      const parenMatch = text.match(/\(([^)]+)\)/);
+      if (parenMatch) {
+        note = parenMatch[1].trim();
+        text = text.replace(parenMatch[0], ' ').replace(/\s+/g, ' ').trim();
       }
 
-      function renderClosingsHistory() {
-        var box = document.getElementById('closing-history-list');
-        if (closings.length === 0) {
-          box.innerHTML = '<div style="font-size:0.82rem; opacity:0.85;">Nessuna chiusura cassa ancora salvata.</div>';
-          return;
-        }
+      // Cerca quantità iniziale (es. "2,5 kg", "mezzo kg", "1/2", "3", "un mazzo")
+      const qtyRegex = /^(mezzo|mezza|un quarto|tre quarti|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+(?:[.,]\d+)?)\s*(.*)$/i;
+      let qty = 1;
+      let rest = text;
 
-        box.innerHTML = '';
-        closings.forEach(function (c, i) {
-          var row = document.createElement('div');
-          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:rgba(0,0,0,0.22); border-radius:10px; margin-bottom:6px; font-size:0.86rem;';
-          row.innerHTML =
-            '<span><strong>' + formatItDate(c.date) + '</strong> (' + c.ordersCount + ' ordini)</span>' +
-            '<span style="display:flex; align-items:center; gap:8px;"><strong style="color:#facc15;">' + formatEuro(c.totalEuro) + '</strong></span>';
-
-          var del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '✕';
-          del.style.cssText = 'background:rgba(255,255,255,0.16); color:#fff; border:none; border-radius:6px; padding:3px 7px; cursor:pointer; font-weight:900;';
-          del.addEventListener('click', function () {
-            closings.splice(i, 1);
-            saveAll();
-            renderClosingsHistory();
-            showToast('Voce rimossa dallo storico incassi');
-          });
-          row.lastElementChild.appendChild(del);
-          box.appendChild(row);
-        });
+      const qMatch = text.match(qtyRegex);
+      if (qMatch) {
+        qty = normalizeQuantityToken(qMatch[1]);
+        rest = qMatch[2].trim();
       }
 
-      async function toggleWakeLock() {
-        var btn = document.getElementById('btn-toggle-wake');
-        if (wakeLockObj) {
-          try { await wakeLockObj.release(); } catch (e) {}
-          wakeLockObj = null;
-          btn.classList.remove('active-wake');
-          btn.textContent = '☀️ Schermo Acceso: OFF';
-          showToast('Schermo Acceso disattivato');
-          return;
-        }
-
-        btn.classList.add('active-wake');
-        try {
-          if ('wakeLock' in navigator) {
-            wakeLockObj = await navigator.wakeLock.request('screen');
-            btn.textContent = '☀️ Schermo Acceso: ON';
-            showToast('Schermo mantenuto acceso');
-            wakeLockObj.addEventListener('release', function () {
-              wakeLockObj = null;
-              btn.classList.remove('active-wake');
-              btn.textContent = '☀️ Schermo Acceso: OFF';
-            });
-          } else {
-            wakeLockObj = { fallback: true };
-            btn.textContent = '☀️ Schermo: Fallback Browser';
-            showToast('WakeLock non supportato su questo dispositivo');
-          }
-        } catch (err) {
-          wakeLockObj = { fallback: true };
-          btn.textContent = '☀️ Schermo: Fallback Browser';
-          showToast('WakeLock non disponibile in questa modalità');
-        }
-      }
-
-      // =========================================================================
-      // SCHEDA 3: TOTALE MAGAZZINO / SPESA
-      // =========================================================================
-      var currentTotaleRows = [];
-
-      function renderTotale() {
-        var targetDate = document.getElementById('totale-date').value || todayIso(0);
-        var container = document.getElementById('totale-list-container');
-
-        var agg = {};
-        var activeOrdersCount = 0;
-
-        orders.forEach(function (o) {
-          if (o.date !== targetDate || o.status === 'cancelled') return;
-          activeOrdersCount++;
-          var cli = getClient(o.clientId);
-
-          o.items.forEach(function (it) {
-            var prodClean = (it.product || '').trim();
-            if (!prodClean) return;
-            var key = prodClean.toLowerCase() + '||' + it.unit;
-
-            if (!agg[key]) {
-              agg[key] = {
-                key: key,
-                product: prodClean,
-                unit: it.unit,
-                totalQty: 0,
-                ordersCount: 0,
-                details: []
-              };
-            }
-            agg[key].totalQty += Number(it.qty) || 0;
-            agg[key].ordersCount += 1;
-
-            if (it.note && it.note.trim()) {
-              agg[key].details.push(it.qty + ' ' + it.unit + ' ' + it.note.trim() + ' [' + cli.name + ']');
-            }
-          });
-        });
-
-        var keys = Object.keys(agg).sort(function (a, b) {
-          return agg[a].product.localeCompare(agg[b].product);
-        });
-
-        currentTotaleRows = keys.map(function (k) { return agg[k]; });
-
-        if (currentTotaleRows.length === 0) {
-          container.innerHTML =
-            '<div class="empty-box">' +
-            '<strong>Nessun prodotto attivo per il ' + formatItDate(targetDate) + '</strong>' +
-            '<span>Seleziona un\'altra data oppure inserisci nuovi ordini.</span>' +
-            '</div>';
-          return;
-        }
-
-        container.innerHTML =
-          '<p style="margin:0 0 10px 4px; font-size:0.82rem; font-weight:700; color:var(--text-muted);">' +
-          'Totale su ' + activeOrdersCount + (activeOrdersCount === 1 ? ' ordine attivo' : ' ordini attivi') +
-          ' • Tocca per spuntare:</p>';
-
-        currentTotaleRows.forEach(function (item) {
-          var fullKey = targetDate + '_' + item.key;
-          var done = !!checkedTotaleKeys[fullKey];
-          var qtyRounded = Math.round(item.totalQty * 100) / 100;
-
-          var row = document.createElement('div');
-          row.className = 'tot-row' + (done ? ' done' : '');
-
-          var noteLine = item.details.length > 0
-            ? '<div style="font-size:0.78rem; font-weight:800; color:var(--amber-text); margin-top:3px;">di cui ' + esc(item.details.join(', ')) + '</div>'
-            : '';
-
-          row.innerHTML =
-            '<span class="pick-check" style="' + (done ? 'background:var(--leaf-700); border-color:var(--leaf-700); color:#fff;' : '') + '">' + (done ? '✓' : '') + '</span>' +
-            '<div style="flex:1;">' +
-              '<div class="tot-prod" style="font-weight:800; font-size:1.02rem;">' + esc(item.product) + '</div>' +
-              '<div style="font-size:0.75rem; color:var(--text-muted);">Presente in ' + item.ordersCount + (item.ordersCount === 1 ? ' ordine' : ' ordini') + '</div>' +
-              noteLine +
-            '</div>' +
-            '<div class="tot-badge">' + qtyRounded + ' ' + esc(item.unit) + '</div>';
-
-          row.addEventListener('click', function () {
-            checkedTotaleKeys[fullKey] = !checkedTotaleKeys[fullKey];
-            vibrateShort();
-            renderTotale();
-          });
-
-          container.appendChild(row);
-        });
-      }
-
-      function copyTotaleList() {
-        var targetDate = document.getElementById('totale-date').value || todayIso(0);
-        if (currentTotaleRows.length === 0) {
-          showToast('Nessuna merce in lista da copiare');
-          return;
-        }
-
-        var lines = ['LISTA SPESA ORTOPICK (' + formatItDate(targetDate) + '):'];
-        currentTotaleRows.forEach(function (r) {
-          var q = Math.round(r.totalQty * 100) / 100;
-          var line = '- ' + q + ' ' + r.unit + ' ' + r.product;
-          if (r.details.length > 0) {
-            line += ' (di cui ' + r.details.join(', ') + ')';
-          }
-          lines.push(line);
-        });
-
-        var txt = lines.join('\n');
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () {
-            showToast('Lista spesa copiata negli appunti!');
-          }).catch(function () {
-            fallbackCopyText(txt);
-          });
-        } else {
-          fallbackCopyText(txt);
+      // Cerca unità di misura subito dopo la quantità
+      let unit = 'pz';
+      for (const item of UNIT_ALIASES) {
+        const uMatch = rest.match(item.rx);
+        if (uMatch) {
+          unit = item.unit;
+          rest = rest.slice(uMatch[0].length).replace(/^(di|d')\s+/i, '').trim();
+          break;
         }
       }
 
-      function fallbackCopyText(text) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Lista spesa copiata!');
-        } catch (e) {
-          showToast('Copia manuale non riuscita');
-        }
-        document.body.removeChild(ta);
-      }
-
-      // =========================================================================
-      // SCHEDA 4: CLIENTI CRM & BACKUP JSON
-      // =========================================================================
-      function renderCrm() {
-        var container = document.getElementById('crm-list-container');
-        var q = (document.getElementById('search-crm').value || '').toLowerCase().trim();
-
-        var filtered = clients.filter(function (c) {
-          if (!q) return true;
-          var hay = ((c.name || '') + ' ' + (c.phone || '') + ' ' + (c.notes || '')).toLowerCase();
-          return hay.indexOf(q) !== -1;
-        }).sort(function (a, b) {
-          return (a.name || '').localeCompare(b.name || '');
-        });
-
-        if (filtered.length === 0) {
-          container.innerHTML =
-            '<div class="empty-box">' +
-            '<strong>Nessun cliente trovato</strong>' +
-            '<span>Premi "+ Nuovo Cliente" per registrare un cliente.</span>' +
-            '</div>';
-          return;
-        }
-
-        container.innerHTML = '';
-
-        filtered.forEach(function (cli) {
-          var cliOrders = orders.filter(function (o) { return o.clientId === cli.id; });
-          var validOrders = cliOrders.filter(function (o) { return o.status !== 'cancelled'; });
-          var paidOrders = validOrders.filter(function (o) { return Number(o.totalEuro) > 0; });
-
-          var totalSpent = 0;
-          paidOrders.forEach(function (o) { totalSpent += Number(o.totalEuro); });
-          var avgTicket = paidOrders.length > 0 ? (totalSpent / paidOrders.length) : 0;
-
-          var card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML =
-            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">' +
-              '<div>' +
-                '<strong style="font-size:1.06rem;">' + esc(cli.name) + '</strong>' +
-                '<div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">' +
-                  (cli.phone ? 'Tel: ' + esc(cli.phone) : 'Nessun telefono') +
-                  (cli.notes ? ' • ' + esc(cli.notes) : '') +
-                '</div>' +
-              '</div>' +
-              '<div style="display:flex; gap:6px;">' +
-                '<button type="button" class="btn btn-soft btn-sm btn-hist">Storico (' + cliOrders.length + ')</button>' +
-                '<button type="button" class="btn btn-secondary btn-sm btn-edit">Modifica</button>' +
-                '<button type="button" class="btn btn-danger-soft btn-sm btn-del">✕</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="crm-stats">' +
-              '<div><span>Ordini</span><strong>' + validOrders.length + '</strong></div>' +
-              '<div><span>Totale Speso</span><strong style="color:var(--leaf-700);">' + formatEuro(totalSpent) + '</strong></div>' +
-              '<div><span>Scontrino Medio</span><strong style="color:var(--amber-text);">' + formatEuro(avgTicket) + '</strong></div>' +
-            '</div>';
-
-          card.querySelector('.btn-hist').addEventListener('click', function () {
-            openClientHistoryModal(cli);
-          });
-
-          card.querySelector('.btn-edit').addEventListener('click', function () {
-            openClientModal(cli);
-          });
-
-          card.querySelector('.btn-del').addEventListener('click', function () {
-            deleteClientFlow(cli);
-          });
-
-          container.appendChild(card);
-        });
-      }
-
-      function openClientModal(cli) {
-        document.getElementById('modal-client-title').textContent = cli ? 'Modifica Cliente' : 'Nuovo Cliente';
-        document.getElementById('edit-client-id').value = cli ? cli.id : '';
-        document.getElementById('edit-client-name').value = cli ? cli.name : '';
-        document.getElementById('edit-client-phone').value = cli ? (cli.phone || '') : '';
-        document.getElementById('edit-client-notes').value = cli ? (cli.notes || '') : '';
-        document.getElementById('modal-client').classList.add('open');
-      }
-
-      function saveClientModal() {
-        var id = document.getElementById('edit-client-id').value;
-        var name = document.getElementById('edit-client-name').value.trim();
-        var phone = document.getElementById('edit-client-phone').value.trim();
-        var notes = document.getElementById('edit-client-notes').value.trim();
-
-        if (!name) {
-          showToast('Inserisci il Nome del cliente');
-          return;
-        }
-
-        var targetId = id;
-        if (id) {
-          for (var i = 0; i < clients.length; i++) {
-            if (clients[i].id === id) {
-              clients[i].name = name;
-              clients[i].phone = phone;
-              clients[i].notes = notes;
-              break;
-            }
-          }
-          showToast('Cliente aggiornato');
-        } else {
-          targetId = uid('cli');
-          clients.push({ id: targetId, name: name, phone: phone, notes: notes });
-          showToast('Nuovo cliente salvato');
-        }
-
-        saveAll();
-        renderClientSelect('', targetId);
-        renderCrm();
-        document.getElementById('modal-client').classList.remove('open');
-      }
-
-      function deleteClientFlow(cli) {
-        var linked = orders.filter(function (o) { return o.clientId === cli.id; });
-        if (linked.length === 0) {
-          showConfirm(
-            'Elimina Cliente',
-            'Vuoi eliminare ' + cli.name + ' dalla rubrica?',
-            [
-              {
-                label: 'Elimina Cliente',
-                cls: 'btn-danger',
-                onClick: function () {
-                  clients = clients.filter(function (c) { return c.id !== cli.id; });
-                  saveAll();
-                  renderClientSelect('');
-                  renderCrm();
-                  showToast('Cliente eliminato');
-                }
-              },
-              { label: 'Annulla', cls: 'btn-secondary' }
-            ]
-          );
-        } else {
-          showConfirm(
-            'Cliente con ' + linked.length + ' ordini collegati',
-            'Come vuoi procedere con gli ordini storici di ' + cli.name + '?',
-            [
-              {
-                label: 'Elimina Cliente + Ordini Collegati',
-                cls: 'btn-danger',
-                onClick: function () {
-                  clients = clients.filter(function (c) { return c.id !== cli.id; });
-                  orders = orders.filter(function (o) { return o.clientId !== cli.id; });
-                  saveAll();
-                  renderClientSelect('');
-                  renderCrm();
-                  renderBanco();
-                  showToast('Cliente e ordini eliminati');
-                }
-              },
-              {
-                label: 'Elimina Solo Cliente (Mantieni Ordini)',
-                cls: 'btn-amber',
-                onClick: function () {
-                  clients = clients.filter(function (c) { return c.id !== cli.id; });
-                  orders.forEach(function (o) {
-                    if (o.clientId === cli.id) o.clientId = '';
-                  });
-                  saveAll();
-                  renderClientSelect('');
-                  renderCrm();
-                  renderBanco();
-                  showToast('Cliente eliminato, ordini mantenuti');
-                }
-              },
-              { label: 'Annulla', cls: 'btn-secondary' }
-            ]
-          );
+      // Gestione quantità attaccata all'unità (es. "2kg patate", "500g fragole")
+      if (!qMatch) {
+        const attached = text.match(/^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz)\b\s*(.*)$/i);
+        if (attached) {
+          qty = parseFloat(attached[1].replace(',', '.'));
+          const uRaw = attached[2].toLowerCase();
+          unit = uRaw === 'gr' ? 'g' : uRaw;
+          rest = attached[3].replace(/^(di|d')\s+/i, '').trim();
         }
       }
 
-      function openClientHistoryModal(cli) {
-        document.getElementById('hist-client-name').textContent = cli.name;
-        document.getElementById('hist-client-sub').textContent =
-          (cli.phone || 'Nessun telefono') + (cli.notes ? ' • ' + cli.notes : '');
-
-        var list = document.getElementById('hist-orders-list');
-        var cliOrders = orders.filter(function (o) { return o.clientId === cli.id; });
-
-        if (cliOrders.length === 0) {
-          list.innerHTML = '<div class="empty-box"><strong>Nessun ordine</strong><span>Questo cliente non ha ancora ordini salvati.</span></div>';
-        } else {
-          list.innerHTML = '';
-          cliOrders.forEach(function (o) {
-            var rowsTxt = o.items.map(function (it) {
-              return it.qty + ' ' + it.unit + ' ' + it.product + (it.note ? ' (' + it.note + ')' : '');
-            }).join(', ');
-
-            var card = document.createElement('div');
-            card.className = 'card';
-            card.style.marginBottom = '10px';
-            card.innerHTML =
-              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
-                '<strong style="font-size:0.86rem;">Data: ' + formatItDate(o.date) + '</strong>' +
-                '<strong style="color:var(--leaf-700);">' +
-                  (o.status === 'cancelled' ? 'Annullato' : formatEuro(o.totalEuro)) +
-                '</strong>' +
-              '</div>' +
-              '<div style="font-size:0.85rem; color:var(--text-muted);">' + esc(rowsTxt) + '</div>';
-            list.appendChild(card);
-          });
-        }
-
-        document.getElementById('modal-history').classList.add('open');
+      // Estrai eventuali note dopo trattino o "ben maturi / non troppo..."
+      const dashSplit = rest.split(/\s+-\s+/);
+      if (dashSplit.length > 1) {
+        rest = dashSplit[0].trim();
+        note = [note, dashSplit.slice(1).join(' - ')].filter(Boolean).join('; ');
       }
 
-      function exportJsonBackup() {
-        var payload = {
-          app: 'OrtoPick',
-          version: '1.1-pwa',
-          exportedAt: new Date().toISOString(),
-          clients: clients,
-          orders: orders,
-          closings: closings
-        };
-        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'ortopick_backup_' + todayIso(0) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Backup .json esportato!');
+      if (!rest) return null;
+
+      return {
+        qty: qty,
+        unit: unit,
+        name: rest.charAt(0).toUpperCase() + rest.slice(1),
+        note: note
+      };
+    }
+
+    function parseWhatsAppText() {
+      const raw = document.getElementById('wa-text').value;
+      if (!raw.trim()) {
+        showToast('Incolla prima un messaggio WhatsApp');
+        return;
       }
 
-      function importJsonBackup(e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          try {
-            var data = JSON.parse(ev.target.result);
-            if (!Array.isArray(data.clients) || !Array.isArray(data.orders)) {
-              throw new Error('Struttura non valida');
-            }
-            clients = data.clients;
-            orders = data.orders;
-            closings = Array.isArray(data.closings) ? data.closings : [];
-            saveAll();
-            renderClientSelect('');
-            renderBanco();
-            renderTotale();
-            renderCrm();
-            showToast('Backup importato con successo!');
-          } catch (err) {
-            showToast('File backup .json non valido');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-      }
+      // Divide per righe, virgole, punto e virgola, e catene tipo "1 finocchio 2 arance 7 limoni"
+      const lines = raw.split(/\n|;/);
+      const segments = [];
 
-      // =========================================================================
-      // INIZIALIZZAZIONE EVENTI
-      // =========================================================================
-      document.addEventListener('DOMContentLoaded', function () {
-        initPwaResources();
-        setupInstallUi();
-        loadAll();
-        refreshPendingBadge();
-
-        var today = todayIso(0);
-        document.getElementById('input-order-date').value = today;
-        document.getElementById('banco-date').value = today;
-        document.getElementById('totale-date').value = today;
-
-        renderClientSelect('');
-
-        // Modale Installazione PWA
-        document.getElementById('btn-close-modal-install').addEventListener('click', function () {
-          document.getElementById('modal-install').classList.remove('open');
-        });
-        document.getElementById('btn-ok-modal-install').addEventListener('click', function () {
-          document.getElementById('modal-install').classList.remove('open');
-        });
-
-        // Navigazione inferiore
-        document.querySelectorAll('.nav-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            switchTab(btn.getAttribute('data-tab'));
+      lines.forEach(line => {
+        const commaParts = line.split(/,(?!\d)/);
+        commaParts.forEach(part => {
+          // Spezza catene multi-prodotto sulla stessa riga es. "1 finocchio 2 arance"
+          const subParts = part.split(/\s+(?=(?:\d+(?:[.,]\d+)?|mezzo|mezza|1\/2|1\/4|3\/4)\s+(?:kg|hg|g|gr|pz|mazz|cesp|piant|cassett|bust|sacchett|barattol|pagnott|confezion|lattin|bottigli|vaschett|retin|[a-zàèéìòù]{3,}))/i);
+          subParts.forEach(sp => {
+            if (sp.trim()) segments.push(sp.trim());
           });
         });
-
-        document.getElementById('top-pending-btn').addEventListener('click', function () {
-          switchTab('banco');
-        });
-
-        // Scheda 1: Nuovo Ordine
-        document.getElementById('search-client-new').addEventListener('input', function () {
-          renderClientSelect(this.value);
-        });
-        document.getElementById('select-client-new').addEventListener('change', updateSelectedClientCard);
-        document.getElementById('btn-quick-new-client').addEventListener('click', function () {
-          openClientModal(null);
-        });
-
-        document.getElementById('btn-date-today').addEventListener('click', function () {
-          document.getElementById('input-order-date').value = todayIso(0);
-        });
-        document.getElementById('btn-date-tomorrow').addEventListener('click', function () {
-          document.getElementById('input-order-date').value = todayIso(1);
-        });
-
-        var sampleMessages = [
-          'Ciao! Mezzo kg di pomodorini (non troppo mature), 1 finocchio 2 arance 7 limoni, 2 barattoli di pelati, 1 pagnotta integrale, 3 lattine di coca',
-          'Buongiorno vorrei 1,5 kg patate, 2 etti di rucola, 250 g ciliegie, 2 mazzi prezzemolo, 1 cespo lattuga - puliti e 1 pianta di basilico',
-          'Segnami 1 cassetta fragole, 2 buste insalata, 1 sacchetto patate novelle, 2 conf. mirtilli, 4 bottigliette acqua, 1 vaschetta lamponi e 1 retina cipolle'
-        ];
-
-        document.getElementById('btn-demo-msg').addEventListener('click', function () {
-          document.getElementById('textarea-whatsapp').value = sampleMessages[demoMsgIdx % sampleMessages.length];
-          demoMsgIdx++;
-        });
-
-        document.getElementById('btn-paste-msg').addEventListener('click', function () {
-          if (navigator.clipboard && navigator.clipboard.readText) {
-            navigator.clipboard.readText().then(function (txt) {
-              if (txt) {
-                document.getElementById('textarea-whatsapp').value = txt;
-                showToast('Messaggio incollato!');
-              }
-            }).catch(function () {
-              document.getElementById('textarea-whatsapp').focus();
-              showToast('Tieni premuto nel campo e seleziona Incolla');
-            });
-          } else {
-            document.getElementById('textarea-whatsapp').focus();
-            showToast('Tieni premuto nel campo e seleziona Incolla');
-          }
-        });
-
-        document.getElementById('btn-clear-msg').addEventListener('click', function () {
-          document.getElementById('textarea-whatsapp').value = '';
-          document.getElementById('textarea-whatsapp').focus();
-        });
-
-        document.getElementById('btn-analyze-msg').addEventListener('click', function () {
-          var raw = document.getElementById('textarea-whatsapp').value.trim();
-          if (!raw) {
-            showToast('Incolla prima il messaggio WhatsApp');
-            return;
-          }
-          var extracted = parseWhatsAppItalian(raw);
-          if (extracted.length === 0) {
-            showToast('Nessun prodotto riconosciuto, aggiungi una riga manuale');
-            addEmptyRow();
-            return;
-          }
-          draftRows = extracted;
-          renderDraftList();
-          vibrateShort();
-          showToast('Analizzati ' + extracted.length + ' prodotti!');
-          document.getElementById('draft-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-
-        document.getElementById('btn-add-row-empty').addEventListener('click', addEmptyRow);
-        document.getElementById('btn-add-row-more').addEventListener('click', addEmptyRow);
-        document.getElementById('btn-save-order').addEventListener('click', saveNewOrder);
-
-        // Scheda 2: Banco
-        document.getElementById('banco-date').addEventListener('change', renderBanco);
-        document.getElementById('btn-banco-prev').addEventListener('click', function () {
-          var cur = document.getElementById('banco-date').value || todayIso(0);
-          document.getElementById('banco-date').value = addDaysIso(cur, -1);
-          renderBanco();
-        });
-        document.getElementById('btn-banco-next').addEventListener('click', function () {
-          var cur = document.getElementById('banco-date').value || todayIso(0);
-          document.getElementById('banco-date').value = addDaysIso(cur, 1);
-          renderBanco();
-        });
-        document.getElementById('btn-banco-today').addEventListener('click', function () {
-          document.getElementById('banco-date').value = todayIso(0);
-          renderBanco();
-        });
-
-        document.getElementById('btn-toggle-dirty').addEventListener('click', function () {
-          dirtyHandsOn = !dirtyHandsOn;
-          document.body.classList.toggle('dirty-hands-mode', dirtyHandsOn);
-          this.classList.toggle('active-dirty', dirtyHandsOn);
-          this.textContent = dirtyHandsOn ? '🧤 Mani Sporche: ON' : '🧤 Mani Sporche: OFF';
-          showToast(dirtyHandsOn ? 'Modalità Mani Sporche attivata' : 'Modalità Mani Sporche disattivata');
-        });
-
-        document.getElementById('btn-toggle-wake').addEventListener('click', toggleWakeLock);
-
-        document.querySelectorAll('.filter-tab').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            document.querySelectorAll('.filter-tab').forEach(function (b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            bancoFilter = btn.getAttribute('data-filter');
-            renderBanco();
-          });
-        });
-
-        document.getElementById('btn-save-closing').addEventListener('click', saveDailyClosing);
-        document.getElementById('btn-toggle-closing-history').addEventListener('click', function () {
-          var p = document.getElementById('closing-history-panel');
-          p.style.display = p.style.display === 'none' ? 'block' : 'none';
-        });
-
-        document.getElementById('btn-purge-cancelled').addEventListener('click', function () {
-          var canc = orders.filter(function (o) { return o.status === 'cancelled'; });
-          if (canc.length === 0) {
-            showToast('Nessun ordine annullato da eliminare');
-            return;
-          }
-          showConfirm(
-            'Elimina Ordini Annullati',
-            'Confermi l\'eliminazione definitiva di ' + canc.length + ' ordini annullati?',
-            [
-              {
-                label: 'Conferma Eliminazione (' + canc.length + ')',
-                cls: 'btn-danger',
-                onClick: function () {
-                  orders = orders.filter(function (o) { return o.status !== 'cancelled'; });
-                  saveAll();
-                  renderBanco();
-                  showToast('Eliminati ' + canc.length + ' ordini annullati');
-                }
-              },
-              { label: 'Annulla', cls: 'btn-secondary' }
-            ]
-          );
-        });
-
-        document.getElementById('btn-purge-old').addEventListener('click', function () {
-          var t = todayIso(0);
-          var old = orders.filter(function (o) { return o.date < t; });
-          if (old.length === 0) {
-            showToast('Nessun ordine precedente a oggi');
-            return;
-          }
-          showConfirm(
-            'Pulisci Ordini Vecchi',
-            'Verranno eliminati ' + old.length + ' ordini precedenti alla data odierna (' + formatItDate(t) + '). Lo storico incassi salvato resterà intatto.',
-            [
-              {
-                label: 'Elimina Ordini Vecchi (' + old.length + ')',
-                cls: 'btn-danger',
-                onClick: function () {
-                  orders = orders.filter(function (o) { return o.date >= t; });
-                  saveAll();
-                  renderBanco();
-                  renderCrm();
-                  showToast('Eliminati ' + old.length + ' ordini vecchi');
-                }
-              },
-              { label: 'Annulla', cls: 'btn-secondary' }
-            ]
-          );
-        });
-
-        // Scheda 3: Totale
-        document.getElementById('totale-date').addEventListener('change', renderTotale);
-        document.getElementById('btn-totale-today').addEventListener('click', function () {
-          document.getElementById('totale-date').value = todayIso(0);
-          renderTotale();
-        });
-        document.getElementById('btn-totale-tomorrow').addEventListener('click', function () {
-          document.getElementById('totale-date').value = todayIso(1);
-          renderTotale();
-        });
-        document.getElementById('btn-copy-totale').addEventListener('click', copyTotaleList);
-
-        // Scheda 4: Clienti CRM & Backup
-        document.getElementById('search-crm').addEventListener('input', renderCrm);
-        document.getElementById('btn-crm-new-client').addEventListener('click', function () {
-          openClientModal(null);
-        });
-        document.getElementById('btn-close-modal-client').addEventListener('click', function () {
-          document.getElementById('modal-client').classList.remove('open');
-        });
-        document.getElementById('btn-cancel-modal-client').addEventListener('click', function () {
-          document.getElementById('modal-client').classList.remove('open');
-        });
-        document.getElementById('btn-save-modal-client').addEventListener('click', saveClientModal);
-
-        document.getElementById('btn-close-modal-history').addEventListener('click', function () {
-          document.getElementById('modal-history').classList.remove('open');
-        });
-
-        document.getElementById('btn-export-json').addEventListener('click', exportJsonBackup);
-        document.getElementById('input-import-json').addEventListener('change', importJsonBackup);
       });
-    })();
+
+      const results = [];
+      segments.forEach(seg => {
+        const parsed = parseSingleSegment(seg);
+        if (parsed) results.push(parsed);
+      });
+
+      if (results.length === 0) {
+        showToast('Nessun prodotto riconosciuto, aggiungi una riga manualmente');
+        return;
+      }
+
+      state.parsedDraft = results;
+      renderParsedDraft();
+      showToast(`Estratti ${results.length} prodotti!`);
+    }
+
+    function renderParsedDraft() {
+      const container = document.getElementById('parsed-container');
+      if (state.parsedDraft.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">
+          Prodotti riconosciuti (${state.parsedDraft.length}) — controlla o modifica:
+        </div>
+        <div class="parsed-list">
+          ${state.parsedDraft.map((item, idx) => `
+            <div class="parsed-row">
+              <input type="number" step="any" min="0" value="${item.qty}" onchange="updateDraftItem(${idx}, 'qty', this.value)" aria-label="Quantità" />
+              <select onchange="updateDraftItem(${idx}, 'unit', this.value)" aria-label="Unità">
+                ${UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+              <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraftItem(${idx}, 'name', this.value)" placeholder="Prodotto" />
+              <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})" title="Elimina riga">✕</button>
+              <div class="parsed-note">
+                <input type="text" value="${escapeHtml(item.note || '')}" onchange="updateDraftItem(${idx}, 'note', this.value)" placeholder="Nota preparazione (es. maturi, puliti...)" />
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateDraftItem(index, field, value) {
+      if (!state.parsedDraft[index]) return;
+      if (field === 'qty') {
+        state.parsedDraft[index].qty = parseFloat(value) || 0;
+      } else {
+        state.parsedDraft[index][field] = value;
+      }
+    }
+
+    function removeDraftItem(index) {
+      state.parsedDraft.splice(index, 1);
+      renderParsedDraft();
+    }
+
+    function addEmptyParsedRow() {
+      state.parsedDraft.push({ qty: 1, unit: 'kg', name: '', note: '' });
+      renderParsedDraft();
+    }
+
+    function fillExampleMessage() {
+      document.getElementById('wa-text').value =
+        "Ciao! Per oggi vorrei:\n" +
+        "2 kg patate gialle\n" +
+        "mezzo kg limoni (non trattati)\n" +
+        "3 mazzi prezzemolo, 1 cassetta fragole\n" +
+        "2 cespi insalata gentile 4 pz zucchine romanesche\n" +
+        "1 barattolo miele millefiori";
+      parseWhatsAppText();
+    }
+
+    /* =========================================================
+       4. SALVATAGGIO ORDINI, CLIENTI E NAVIGAZIONE
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setOrderDateOffset(days) {
+      document.getElementById('order-date').value = todayISO(days);
+    }
+
+    function renderClientSelect(selectedId = null) {
+      const search = (document.getElementById('client-search').value || '').toLowerCase().trim();
+      const select = document.getElementById('order-client');
+      const currentVal = selectedId || select.value;
+
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(search) || (c.phone && c.phone.toLowerCase().includes(search))
+      );
+
+      select.innerHTML = filtered.map(c =>
+        `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>` ).join(''); }  function openQuickClientModal() { document.getElementById('new-client-name').value = ''; document.getElementById('new-client-phone').value = ''; document.getElementById('new-client-notes').value = ''; document.getElementById('modal-client').classList.add('open'); }  function closeModal(id) { document.getElementById(id).classList.remove('open'); }  function saveNewClient() { const name = document.getElementById('new-client-name').value.trim(); const phone = document.getElementById('new-client-phone').value.trim(); const notes = document.getElementById('new-client-notes').value.trim();  if (!name) { showToast('Inserisci il nome del cliente'); return; }  const newClient = { id: 'c_' + Date.now(), name, phone, notes };  state.clients.unshift(newClient); saveAllData(); renderClientSelect(newClient.id); renderClientsCRM(); closeModal('modal-client'); showToast('Cliente salvato!'); }  function saveOrder() { const clientId = document.getElementById('order-client').value; const client = state.clients.find(c => c.id === clientId) \vert{}\vert{} { id: 'c_banco', name: 'Cliente Banco' }; const date = document.getElementById('order-date').value \vert{}\vert{} todayISO(0); const note = document.getElementById('order-note').value.trim();  if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) { parseWhatsAppText(); }  const validItems = state.parsedDraft .filter(i => i.name && i.name.trim().length > 0) .map((i, idx) => ({ id: 'item_' + Date.now() + '_' + idx, qty: Number(i.qty) \vert{}\vert{} 1, unit: i.unit \vert{}\vert{} 'pz', name: i.name.trim(), note: (i.note \vert{}\vert{} '').trim(), picked: false }));  if (validItems.length === 0) { showToast('Aggiungi almeno un prodotto prima di salvare'); return; }  const newOrder = { id: 'ord_' + Date.now(), clientId: client.id, clientName: client.name, date: date, note: note, items: validItems, receiptAmount: 0, completed: false, createdAt: new Date().toISOString() };  state.orders.unshift(newOrder); saveAllData();  // Reset form document.getElementById('wa-text').value = ''; document.getElementById('order-note').value = ''; state.parsedDraft = []; renderParsedDraft();  showToast('Ordine salvato! Passato al Banco'); switchTab('banco'); }  function switchTab(tabName) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));  const targetView = document.getElementById('view-' + tabName); const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (targetView) targetView.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      if (tabName === 'banco') renderBanco();
+      if (tabName === 'totale') renderTotale();
+      if (tabName === 'clienti') renderClientsCRM();
+    }
+
+    /* =========================================================
+       5. BANCO (PICKING, MANI SPORCHE, SCHERMO ACCESO, CASSA)
+       ========================================================= */
+    function toggleDirtyHands() {
+      state.dirtyHands = !state.dirtyHands;
+      document.body.classList.toggle('dirty-hands', state.dirtyHands);
+      document.getElementById('btn-dirty-hands').classList.toggle('active', state.dirtyHands);
+      showToast(state.dirtyHands ? 'Modalità Mani Sporche ATTIVA' : 'Modalità standard');
+    }
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById('btn-wake-lock');
+      if (state.wakeLock) {
+        try { await state.wakeLock.release(); } catch (e) {}
+        state.wakeLock = null;
+        btn.classList.remove('active');
+        showToast('Blocco schermo automatico ripristinato');
+        return;
+      }
+
+      if ('wakeLock' in navigator) {
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          btn.classList.add('active');
+          showToast('Schermo mantenuto acceso');
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+            btn.classList.remove('active');
+          });
+        } catch (err) {
+          btn.classList.add('active');
+          showToast('Schermo attivo (modalità banco)');
+        }
+      } else {
+        btn.classList.toggle('active');
+        showToast('Schermo attivo (usa luminosità alta al banco)');
+      }
+    }
+
+    function clearBancoDateFilter() {
+      document.getElementById('banco-filter-date').value = '';
+      renderBanco();
+    }
+
+    function renderBanco() {
+      const filterDate = document.getElementById('banco-filter-date').value;
+      const filterStatus = document.getElementById('banco-filter-status').value;
+      const container = document.getElementById('banco-orders-list');
+
+      let list = state.orders.slice();
+      if (filterDate) {
+        list = list.filter(o => o.date === filterDate);
+      }
+      if (filterStatus === 'pending') {
+        list = list.filter(o => !o.completed);
+      } else if (filterStatus === 'completed') {
+        list = list.filter(o => o.completed);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="card empty-state">Nessun ordine trovato per questo filtro.</div>`;
+      } else {
+        container.innerHTML = list.map(order => {
+          const pickedCount = order.items.filter(i => i.picked).length;
+          return `
+            <div class="order-card ${order.completed ? 'completed' : ''}">
+              <div class="order-top">
+                <div>
+                  <div class="order-client">${escapeHtml(order.clientName)}</div>
+                  <div class="order-meta">📅 ${formatDateIT(order.date)} • ${pickedCount}/${order.items.length} preparati</div>
+                </div>
+                <button type="button" class="btn btn-sm ${order.completed ? 'btn-soft' : 'btn-primary'}" onclick="toggleOrderCompleted('${order.id}')">
+                  ${order.completed ? '↩️ Riapri' : '✅ Chiudi Ordine'}
+                </button>
+              </div>
+
+              ${order.note ? `<div class="order-note-banner">📌 ${escapeHtml(order.note)}</div>` : ''}
+
+              <div>
+                ${order.items.map(item => `
+                  <div class="pick-item ${item.picked ? 'checked' : ''}" onclick="togglePickItem('${order.id}', '${item.id}')">
+                    <div class="pick-check">${item.picked ? '✓' : ''}</div>
+                    <div class="pick-qty">${item.qty} ${escapeHtml(item.unit)}</div>
+                    <div class="pick-label">
+                      ${escapeHtml(item.name)}
+                      ${item.note ? `<span class="pick-subnote">Nota: ${escapeHtml(item.note)}</span>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="order-footer">
+                <div class="receipt-box">
+                  <span style="font-weight:800; font-size:13px;">Scontrino €:</span>
+                  <input type="number" step="0.01" min="0" value="${order.receiptAmount || ''}" placeholder="0.00"
+                    onchange="updateOrderReceipt('${order.id}', this.value)" />
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${order.id}')">🗑️ Elimina</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCashBox();
+    }
+
+    function togglePickItem(orderId, itemId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      const item = order.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.picked = !item.picked;
+      saveAllData();
+      renderBanco();
+    }
+
+    function toggleOrderCompleted(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.completed = !order.completed;
+      if (order.completed) {
+        order.items.forEach(i => i.picked = true);
+      }
+      saveAllData();
+      renderBanco();
+      showToast(order.completed ? 'Ordine segnato come completato' : 'Ordine riaperto');
+    }
+
+    function updateOrderReceipt(orderId, val) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.receiptAmount = parseFloat(val) || 0;
+      saveAllData();
+      renderCashBox();
+      showToast('Importo scontrino aggiornato');
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm('Eliminare definitivamente questo ordine?')) return;
+      state.orders = state.orders.filter(o => o.id !== orderId);
+      saveAllData();
+      renderBanco();
+      showToast('Ordine eliminato');
+    }
+
+    function confirmClearCompleted() {
+      const completedCount = state.orders.filter(o => o.completed).length;
+      if (completedCount === 0) {
+        showToast('Nessun ordine completato da rimuovere');
+        return;
+      }
+      if (!confirm(`Vuoi eliminare ${completedCount} ordini già completati?`)) return;
+      state.orders = state.orders.filter(o => !o.completed);
+      saveAllData();
+      renderBanco();
+      showToast('Ordini completati rimossi');
+    }
+
+    function renderCashBox() {
+      const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
+      const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
+      const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
+      const avg = dayOrders.length > 0 ? total / dayOrders.length : 0;
+
+      document.getElementById('cash-today-total').textContent = formatEuro(total);
+      document.getElementById('cash-today-orders').textContent = dayOrders.length;
+      document.getElementById('cash-today-avg').textContent = formatEuro(avg);
+
+      const historyEl = document.getElementById('cash-history-list');
+      if (state.cashClosures.length === 0) {
+        historyEl.innerHTML = '';
+        return;
+      }
+
+      historyEl.innerHTML = `
+        <div style="font-size:13px; font-weight:800; margin-bottom:6px; color:var(--text-muted);">Ultime chiusure registrate:</div>
+        ${state.cashClosures.slice(0, 5).map(c => `
+          <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-alt); border-radius:8px; margin-bottom:5px; font-size:13px; font-weight:700;">
+            <span>📅 ${formatDateIT(c.date)} (${c.ordersCount} ordini)</span>
+            <span style="color:var(--primary); font-weight:900;">${formatEuro(c.total)}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function closeDailyCash() {
+      const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
+      const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
+      const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
+
+      const closure = {
+        id: 'cash_' + Date.now(),
+        date: refDate,
+        total: total,
+        ordersCount: dayOrders.length,
+        closedAt: new Date().toISOString()
+      };
+
+      state.cashClosures.unshift(closure);
+      saveAllData();
+      renderCashBox();
+      showToast(`Chiusura cassa ${formatDateIT(refDate)} salvata:${formatEuro(total)}`);
+    }
+
+    /* =========================================================
+       6. TOTALE MAGAZZINO AGGREGATO
+       ========================================================= */
+    function clearTotaleDate() {
+      document.getElementById('totale-date').value = '';
+      renderTotale();
+    }
+
+    function getAggregatedItems() {
+      const filterDate = document.getElementById('totale-date').value;
+      const scope = document.getElementById('totale-scope').value;
+      const map = new Map();
+
+      state.orders.forEach(order => {
+        if (filterDate && order.date !== filterDate) return;
+        if (scope !== 'all_orders' && order.completed) return;
+
+        order.items.forEach(item => {
+          if (scope === 'unpicked' && item.picked) return;
+          const key = `${item.name.trim().toLowerCase()}__${item.unit}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              name: item.name.trim(),
+              unit: item.unit,
+              qty: 0
+            });
+          }
+          map.get(key).qty += Number(item.qty) || 0;
+        });
+      });
+
+      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function renderTotale() {
+      const items = getAggregatedItems();
+      const card = document.getElementById('totale-list-card');
+
+      if (items.length === 0) {
+        card.innerHTML = `<div class="empty-state">Nessun articolo da riepilogare con i filtri attuali.</div>`;
+        return;
+      }
+
+      card.innerHTML = items.map(it => `
+        <div class="agg-row">
+          <div class="agg-name">${escapeHtml(it.name)}</div>
+          <div class="agg-qty">${Number(it.qty.toFixed(3))}${escapeHtml(it.unit)}</div>
+        </div>
+      `).join('');
+    }
+
+    function copyShoppingList() {
+      const items = getAggregatedItems();
+      if (items.length === 0) {
+        showToast('Lista vuota da copiare');
+        return;
+      }
+
+      const d = document.getElementById('totale-date').value;
+      const header = `📋 LISTA PREPARAZIONE ORTOPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`; const lines = items.map(it => `- ${Number(it.qty.toFixed(3))} ${it.unit}${it.name}`).join('\n');
+      const fullText = header + lines;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText)
+          .then(() => showToast('Lista copiata negli appunti!'))
+          .catch(() => fallbackCopyText(fullText));
+      } else {
+        fallbackCopyText(fullText);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Lista copiata!');
+    }
+
+    /* =========================================================
+       7. CRM CLIENTI & BACKUP JSON
+       ========================================================= */
+    function renderClientsCRM() {
+      const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
+      const container = document.getElementById('crm-clients-list');
+
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        (c.phone && c.phone.toLowerCase().includes(q)) ||
+        (c.notes && c.notes.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">Nessun cliente trovato.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const clientOrders = state.orders.filter(o => o.clientId === c.id);
+        const totalSpent = clientOrders.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+        const avgSpent = clientOrders.length > 0 ? totalSpent / clientOrders.length : 0;
+
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
+                ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
+              </div>
+              ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Elimina</button>` : ''}
+            </div>
+            <div style="display:flex; gap:12px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; font-weight:800; color:var(--text-muted);">
+              <span>Ordini: ${clientOrders.length}</span>
+              <span>Speso: ${formatEuro(totalSpent)}</span>
+              <span>Media: ${formatEuro(avgSpent)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm('Eliminare questo cliente dall\'anagrafica?')) return;
+      state.clients = state.clients.filter(c => c.id !== clientId);
+      saveAllData();
+      renderClientSelect();
+      renderClientsCRM();
+      showToast('Cliente rimosso');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'OrtoPick',
+        exportedAt: new Date().toISOString(),
+        clients: state.clients,
+        orders: state.orders,
+        cashClosures: state.cashClosures
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ortopick-backup-${todayISO(0)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON scaricato!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.orders) || !Array.isArray(data.clients)) {
+            throw new Error('Formato non valido');
+          }
+          if (!confirm(`Importare ${data.orders.length} ordini e${data.clients.length} clienti? I dati attuali verranno sostituiti.`)) {
+            return;
+          }
+          state.clients = data.clients;
+          state.orders = data.orders;
+          state.cashClosures = Array.isArray(data.cashClosures) ? data.cashClosures : [];
+          saveAllData();
+          renderClientSelect();
+          renderBanco();
+          renderTotale();
+          renderClientsCRM();
+          showToast('Backup importato correttamente!');
+        } catch (err) {
+          showToast('Errore: file backup non valido');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================
+       8. INIZIALIZZAZIONE
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadData();
+      document.getElementById('order-date').value = todayISO(0);
+      document.getElementById('banco-filter-date').value = todayISO(0);
+      document.getElementById('totale-date').value = todayISO(0);
+      renderClientSelect();
+      updateBadges();
+    });
   </script>
 </body>
 </html>
-```
