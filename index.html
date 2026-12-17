@@ -132,6 +132,7 @@
     .agg-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--border); gap: 10px; }
     .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
     .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; }
+    .client-actions { display: flex; gap: 6px; flex-shrink: 0; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -268,10 +269,10 @@
     <section id="view-clienti" class="view">
       <div class="card">
         <div class="card-header">
-          <div class="step-title">👥 Clienti</div>
+          <div class="step-title">👥 Clienti (A–Z)</div>
           <button type="button" class="btn btn-primary btn-sm" onclick="openQuickClientModal()">+ Aggiungi</button>
         </div>
-        <input type="text" id="crm-search" placeholder="Cerca cliente..." oninput="renderClientsCRM()" />
+        <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
       </div>
       <div id="crm-clients-list"></div>
       <div class="card">
@@ -294,13 +295,14 @@
 
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
-      <h3 class="modal-title">Nuovo Cliente</h3>
+      <h3 id="modal-client-title" class="modal-title">Nuovo Cliente</h3>
+      <input type="hidden" id="edit-client-id" />
       <div style="margin-bottom:10px;"><label for="new-client-name">Nome *</label><input type="text" id="new-client-name" /></div>
       <div style="margin-bottom:10px;"><label for="new-client-phone">Telefono</label><input type="tel" id="new-client-phone" /></div>
       <div style="margin-bottom:14px;"><label for="new-client-notes">Note</label><input type="text" id="new-client-notes" /></div>
       <div class="row">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-client')">Annulla</button>
-        <button type="button" class="btn btn-primary" onclick="saveNewClient()">Salva</button>
+        <button type="button" class="btn btn-primary" onclick="saveClientModal()">Salva</button>
       </div>
     </div>
   </div>
@@ -375,17 +377,29 @@
       clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
+    function sortClientsAlpha() {
+      state.clients.sort((a, b) => {
+        if (a.id === 'c_banco' && b.id !== 'c_banco') return 1;
+        if (b.id === 'c_banco' && a.id !== 'c_banco') return -1;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'it', { sensitivity: 'base' });
+      });
+    }
+
     function loadData() {
       try {
         state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
         state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
         state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
       } catch (e) {}
-      if (!state.clients.length) state.clients = [{ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }];
+      if (!state.clients.some(c => c.id === 'c_banco')) {
+        state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+      }
+      sortClientsAlpha();
       saveAllData();
     }
 
     function saveAllData() {
+      sortClientsAlpha();
       localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
       localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
@@ -466,7 +480,6 @@
       let s = String(spec || '').trim();
       let qty = null, unit = '', notes = [];
 
-      // 1) Quantità attaccata all'unità: 500g, 2kg, 6hg, 1/2kg
       const att = s.match(/(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b/i);
       if (att) {
         const rawN = att[1];
@@ -474,14 +487,12 @@
         unit = mapUnitToken(att[2]);
         s = s.replace(att[0], ' ').trim();
       } else {
-        // 2) Numero / frazione / parola-numero
         const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)/i);
         if (numMatch) {
           const rawN = numMatch[1].toLowerCase();
           qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
           s = s.replace(numMatch[0], ' ').trim();
         }
-        // 3) Unità separata
         const unitMatch = s.match(UNIT_WORDS_RX);
         if (unitMatch) {
           unit = mapUnitToken(unitMatch[1]);
@@ -497,12 +508,9 @@
     function parseLine(rawLine) {
       if (shouldSkipLine(rawLine)) return null;
       const orig = String(rawLine || '').trim();
-
-      // Rimuove SOLO simboli elenco (•, -, *) o elenchi puntati tipo "1. ", SENZA cancellare "2 " in "2 minestroni"
       let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
       if (!clean) return null;
 
-      // Caso "_" -> "prodotto_ quantità unità" (es. "mele_ ½ kg. di ciascuna tip.")
       const uIdx = clean.indexOf('_');
       if (uIdx !== -1) {
         const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
@@ -514,28 +522,20 @@
 
       let qty = 1, unit = '', name = '', noteParts = [];
 
-      // Caso speciale "1 o 2 piante d' insalata se non sono troppo grandi"
       const rangeMatch = clean.match(/^(\d+\s+o\s+\d+)\s+(.+)$/i);
       if (rangeMatch) {
         noteParts.push(rangeMatch[1]);
         qty = parseFloat(rangeMatch[1]) || 1;
         clean = rangeMatch[2].trim();
         const uM = clean.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
-        if (uM) {
-          unit = mapUnitToken(uM[1]);
-          clean = clean.slice(uM[0].length).trim();
-        }
+        if (uM) { unit = mapUnitToken(uM[1]); clean = clean.slice(uM[0].length).trim(); }
         const condIdx = clean.search(/\b(se\s+|non\s+gross|piccol|grand|altrimenti)/i);
-        if (condIdx !== -1) {
-          noteParts.push(clean.slice(condIdx).trim());
-          clean = clean.slice(0, condIdx).trim();
-        }
+        if (condIdx !== -1) { noteParts.push(clean.slice(condIdx).trim()); clean = clean.slice(0, condIdx).trim(); }
         name = cleanPrepAndPunct(clean);
         if (!name) return null;
         return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
       }
 
-      // Caso "N. 6 clementine" / "Nr. 2 limoni"
       const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
       if (nLead) {
         qty = parseFloat(nLead[1].replace(',', '.'));
@@ -544,7 +544,6 @@
         return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: '' };
       }
 
-      // Quantità + unità opzionale ALL'INIZIO (es. "2 minestroni", "1/2kg di biete", "Mezzo chilo di noci", "2 kg di.mele annurche")
       const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.+)$/i);
       const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
 
@@ -558,31 +557,21 @@
         qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
         let rest = leadSep[2].trim();
         const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
-        if (uMatch) {
-          unit = mapUnitToken(uMatch[1]);
-          rest = rest.slice(uMatch[0].length);
-        }
+        if (uMatch) { unit = mapUnitToken(uMatch[1]); rest = rest.slice(uMatch[0].length); }
         name = rest.trim();
       } else {
-        // Quantità + unità opzionale DOPO il nome (es. "cime di rapa 300 gr", "finocchi 1 se grande altrimenti 2")
         const trail = clean.match(/^(.+?)\s+(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?(?:\s*(?:kg|hg|gr|g|pz|nr|n|etto|etti))?)\b(.*)$/i);
         if (trail) {
           name = trail[1].trim();
           const p = parseQtyFromSpec(trail[2] + (trail[3] || ''));
-          qty = p.qty;
-          unit = p.unit;
-          noteParts.push(...p.notes);
+          qty = p.qty; unit = p.unit; noteParts.push(...p.notes);
         } else {
           name = clean;
         }
       }
 
-      // Estrae note finali condizionali (es. "se stanno a 2,50...", "non grosso", "piccolo")
       const condMatch = name.match(/\b(se\s+.+|non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|altrimenti\s+.+)$/i);
-      if (condMatch) {
-        noteParts.push(condMatch[1].trim());
-        name = name.slice(0, condMatch.index).trim();
-      }
+      if (condMatch) { noteParts.push(condMatch[1].trim()); name = name.slice(0, condMatch.index).trim(); }
 
       name = cleanPrepAndPunct(name);
       if (!name) return null;
@@ -630,17 +619,93 @@
 
     function setOrderDateOffset(d) { document.getElementById('order-date').value = todayISO(d); }
     function renderClientSelect(sel=null) {
+      sortClientsAlpha();
       const q = (document.getElementById('client-search').value||'').toLowerCase().trim();
       const s = document.getElementById('order-client'); const cur = sel || s.value;
-      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q));
+      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
       s.innerHTML = list.map(c => `<option value="${c.id}" ${c.id===cur?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
     }
-    function openQuickClientModal() { document.getElementById('new-client-name').value=''; document.getElementById('modal-client').classList.add('open'); }
+
+    function openQuickClientModal() {
+      document.getElementById('modal-client-title').textContent = 'Nuovo Cliente';
+      document.getElementById('edit-client-id').value = '';
+      document.getElementById('new-client-name').value = '';
+      document.getElementById('new-client-phone').value = '';
+      document.getElementById('new-client-notes').value = '';
+      document.getElementById('modal-client').classList.add('open');
+      setTimeout(() => document.getElementById('new-client-name').focus(), 60);
+    }
+
+    function openEditClientModal(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('modal-client-title').textContent = 'Modifica Cliente';
+      document.getElementById('edit-client-id').value = c.id;
+      document.getElementById('new-client-name').value = c.name || '';
+      document.getElementById('new-client-phone').value = c.phone || '';
+      document.getElementById('new-client-notes').value = c.notes || '';
+      document.getElementById('modal-client').classList.add('open');
+      setTimeout(() => document.getElementById('new-client-name').focus(), 60);
+    }
+
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function saveNewClient() {
-      const name = document.getElementById('new-client-name').value.trim(); if (!name) return;
-      const nc = { id: 'c_'+Date.now(), name, phone: document.getElementById('new-client-phone').value.trim(), notes: document.getElementById('new-client-notes').value.trim() };
-      state.clients.unshift(nc); saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client');
+
+    function saveClientModal() {
+      const name = document.getElementById('new-client-name').value.trim();
+      if (!name) { showToast('Inserisci il nome del cliente'); return; }
+      const editId = document.getElementById('edit-client-id').value;
+      const phone = document.getElementById('new-client-phone').value.trim();
+      const notes = document.getElementById('new-client-notes').value.trim();
+
+      if (editId) {
+        const c = state.clients.find(x => x.id === editId);
+        if (!c) return;
+        c.name = name;
+        c.phone = phone;
+        c.notes = notes;
+        state.orders.forEach(o => { if (o.clientId === editId) o.clientName = name; });
+        saveAllData();
+        renderClientSelect(editId);
+        renderClientsCRM();
+        renderBanco();
+        closeModal('modal-client');
+        showToast('Cliente aggiornato (A–Z)!');
+        return;
+      }
+
+      const nc = { id: 'c_'+Date.now(), name, phone, notes };
+      state.clients.push(nc);
+      saveAllData();
+      renderClientSelect(nc.id);
+      renderClientsCRM();
+      closeModal('modal-client');
+      showToast('Cliente salvato (A–Z)!');
+    }
+
+    function deleteClient(id) {
+      if (id === 'c_banco') { showToast('Cliente Banco non può essere eliminato'); return; }
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      const hasOrders = state.orders.some(o => o.clientId === id);
+      const msg = hasOrders
+        ? `Eliminare "${c.name}"? I suoi ordini esistenti verranno riassegnati a Cliente Banco.`
+        : `Eliminare definitivamente "${c.name}"?`;
+      if (!confirm(msg)) return;
+
+      if (hasOrders) {
+        state.orders.forEach(o => {
+          if (o.clientId === id) {
+            o.clientId = 'c_banco';
+            if (!o.note) o.note = `Ex cliente: ${c.name}`;
+          }
+        });
+      }
+      state.clients = state.clients.filter(x => x.id !== id);
+      saveAllData();
+      renderClientSelect();
+      renderClientsCRM();
+      renderBanco();
+      showToast('Cliente eliminato');
     }
 
     function saveOrder() {
@@ -676,6 +741,7 @@
         <div class="order-card ${o.completed?'completed':''}">
           <div class="order-top"><div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
           <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button></div>
+          ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
           ${o.items.map(it=>`<div class="pick-item ${it.picked?'checked':''}" onclick="togglePickItem('${o.id}','${it.id}')"><div class="pick-check">${it.picked?'✓':''}</div><div class="pick-qty">${it.qty}${it.unit?' '+escapeHtml(it.unit):''}</div><div class="pick-label">${escapeHtml(it.name)}${it.note?`<span class="pick-subnote">${escapeHtml(it.note)}</span>`:''}</div></div>`).join('')}
           <div class="order-footer"><div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount||''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️</button></div>
         </div>`).join('');
@@ -719,10 +785,36 @@
     }
 
     function renderClientsCRM() {
+      sortClientsAlpha();
       const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
-      const list = state.clients.filter(c=>c.name.toLowerCase().includes(q));
-      document.getElementById('crm-clients-list').innerHTML = list.map(c=>`<div class="card"><div style="font-weight:900;">${escapeHtml(c.name)}</div><div style="font-size:13px;color:var(--text-muted);">${escapeHtml(c.phone||'')}</div></div>`).join('');
+      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.notes||'').toLowerCase().includes(q));
+      document.getElementById('crm-clients-list').innerHTML = !list.length
+        ? `<div class="card empty-state">Nessun cliente trovato.</div>`
+        : list.map(c => {
+            const ord = state.orders.filter(o => o.clientId === c.id);
+            const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+            return `
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <div style="font-weight:900; font-size:17px;">${escapeHtml(c.name)}</div>
+                    ${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
+                    ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
+                  </div>
+                  <div class="client-actions">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openEditClientModal('${c.id}')">✏️ Modifica</button>
+                    ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">🗑️</button>` : ''}
+                  </div>
+                </div>
+                <div style="display:flex; gap:12px; margin-top:8px; font-size:12px; font-weight:800; color:var(--text-muted);">
+                  <span>Ordini: ${ord.length}</span>
+                  <span>Speso: ${formatEuro(tot)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
     }
+
     function exportBackupJSON() {
       const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'});
       const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
