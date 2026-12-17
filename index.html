@@ -14,127 +14,76 @@
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <style>
     :root {
-      --bg: #f3f6f2;
-      --surface: #ffffff;
-      --surface-alt: #eef3ed;
-      --text: #162118;
-      --text-muted: #526356;
-      --primary: #1b5e20;
-      --primary-light: #e6f2e7;
-      --accent: #f59e0b;
-      --accent-text: #1f1600;
-      --danger: #c62828;
-      --danger-light: #ffebee;
-      --border: #d5dfd6;
-      --shadow: 0 2px 8px rgba(15, 35, 18, 0.08);
-      --radius: 14px;
-      --nav-height: 70px;
+      --bg: #f3f6f2; --surface: #ffffff; --surface-alt: #eef3ed;
+      --text: #162118; --text-muted: #526356; --primary: #1b5e20;
+      --primary-light: #e6f2e7; --accent: #f59e0b; --accent-text: #1f1600;
+      --danger: #c62828; --danger-light: #ffebee; --border: #d5dfd6;
+      --shadow: 0 2px 8px rgba(15, 35, 18, 0.08); --radius: 14px; --nav-height: 70px;
     }
-
     body.dirty-hands {
-      --bg: #000000;
-      --surface: #111111;
-      --surface-alt: #1d1d1d;
-      --text: #ffffff;
-      --text-muted: #ffe082;
-      --primary: #ffd600;
-      --primary-light: #2b2400;
-      --accent: #00e676;
-      --accent-text: #000000;
-      --danger: #ff5252;
-      --danger-light: #330a0a;
-      --border: #ffd600;
-      --shadow: none;
+      --bg: #000000; --surface: #111111; --surface-alt: #1d1d1d;
+      --text: #ffffff; --text-muted: #ffe082; --primary: #ffd600;
+      --primary-light: #2b2400; --accent: #00e676; --accent-text: #000000;
+      --danger: #ff5252; --danger-light: #330a0a; --border: #ffd600; --shadow: none;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 16px; line-height: 1.4; min-height: 100vh;
-      overscroll-behavior-y: contain;
+      font-size: 16px; line-height: 1.4; min-height: 100vh; overscroll-behavior-y: contain;
     }
-
     body { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px); }
-
     header.topbar {
       position: sticky; top: 0; z-index: 900;
       background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
-      color: #ffffff;
-      padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
+      color: #ffffff; padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
-
     body.dirty-hands header.topbar { background: #000000; border-bottom: 2px solid #ffd600; color: #ffd600; }
-
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand img { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: #ffffff; }
-    .brand-text { min-width: 0; }
     .brand-title { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; }
     .brand-sub { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
     .btn-install {
       background: #ffffff; color: #1b5e20; border: none; border-radius: 999px;
       padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
-
     .btn-install.installed { background: rgba(255,255,255,0.2); color: #ffffff; }
-
     .badge-pending {
       background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
       padding: 7px 10px; border-radius: 999px; white-space: nowrap;
     }
-
     main { max-width: 720px; margin: 0 auto; padding: 12px; }
     .view { display: none; }
     .view.active { display: block; }
-
     .card {
       background: var(--surface); border: 1.5px solid var(--border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
-
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-
-    .step-title {
-      display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;
-      text-transform: uppercase; letter-spacing: 0.3px; color: var(--primary);
-    }
-
+    .step-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; color: var(--primary); }
     .step-num {
       width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #ffffff;
       display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
     }
-
     body.dirty-hands .step-num { color: #000000; }
-
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
-
     input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select, textarea {
       width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       background: var(--surface); color: var(--text); font-size: 16px; font-family: inherit; outline: none;
     }
-
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
-
+    textarea { min-height: 135px; resize: vertical; line-height: 1.45; }
     .row { display: flex; gap: 8px; align-items: center; }
     .row > * { flex: 1; }
-
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 12px 14px; border-radius: 11px; border: 1.5px solid transparent;
-      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; text-align: center;
-      transition: transform 0.06s ease;
+      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
-
-    .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #ffffff; }
     body.dirty-hands .btn-primary { color: #000000; }
     .btn-accent { background: var(--accent); color: var(--accent-text); }
@@ -143,142 +92,71 @@
     .btn-danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
     .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
     .btn-block { width: 100%; }
-
     .parsed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-
     .parsed-row {
       background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 11px;
-      padding: 9px; display: grid; grid-template-columns: 74px 124px 1fr 36px; gap: 6px; align-items: center;
+      padding: 9px; display: grid; grid-template-columns: 78px 132px 1fr 36px; gap: 6px; align-items: center;
     }
-
     .parsed-row input, .parsed-row select { padding: 8px 7px; font-size: 14px; border-radius: 8px; }
     .parsed-note { grid-column: 1 / -1; margin-top: 2px; }
     .parsed-note input { font-size: 13px; padding: 6px 9px; background: var(--surface); }
-
     .icon-btn {
       width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--danger-light); color: var(--danger); font-weight: 800; font-size: 16px;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--danger-light); color: var(--danger); font-weight: 800; font-size: 16px; cursor: pointer;
     }
-
     .banco-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-
     .toggle-pill {
       padding: 12px 10px; border-radius: 12px; border: 2px solid var(--border);
-      background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer;
     }
-
     .toggle-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     body.dirty-hands .toggle-pill.active { color: #000000; }
-
     .order-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 12px; }
     .order-card.completed { opacity: 0.72; border-style: dashed; }
-
     .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .order-client { font-size: 18px; font-weight: 900; }
     .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
-
-    .order-note-banner {
-      background: var(--primary-light); color: var(--text); border-left: 4px solid var(--accent);
-      padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 9px;
-    }
-
-    .pick-item {
-      display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px;
-      border: 1.5px solid var(--border); background: var(--surface-alt); margin-bottom: 7px; cursor: pointer; user-select: none;
-    }
-
-    body.dirty-hands .pick-item { padding: 15px 12px; border-width: 2px; }
+    .order-note-banner { background: var(--primary-light); border-left: 4px solid var(--accent); padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 9px; }
+    .pick-item { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-alt); margin-bottom: 7px; cursor: pointer; }
     .pick-item.checked { background: var(--primary-light); border-color: var(--primary); }
     .pick-item.checked .pick-label { text-decoration: line-through; opacity: 0.68; }
-
-    .pick-check {
-      width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
-      flex-shrink: 0; background: var(--surface); color: var(--primary);
-    }
-
-    body.dirty-hands .pick-check { width: 34px; height: 34px; }
+    .pick-check { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: var(--primary); background: var(--surface); }
     .pick-item.checked .pick-check { background: var(--primary); color: #ffffff; }
-    body.dirty-hands .pick-item.checked .pick-check { color: #000000; }
-
     .pick-qty { font-weight: 900; font-size: 17px; color: var(--primary); white-space: nowrap; }
-    body.dirty-hands .pick-qty { font-size: 20px; }
     .pick-label { font-size: 16px; font-weight: 700; flex: 1; }
-    body.dirty-hands .pick-label { font-size: 19px; }
     .pick-subnote { display: block; font-size: 13px; color: var(--text-muted); font-weight: 600; }
-
     .order-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
     .receipt-box { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; }
     .receipt-box input { max-width: 115px; font-weight: 800; }
-
     .agg-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--border); gap: 10px; }
-    .agg-row:last-child { border-bottom: none; }
     .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
-    .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
-
+    .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
-      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--surface); border-top: 2px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr); box-shadow: 0 -3px 12px rgba(0,0,0,0.08);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface); border-top: 2px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
     }
-
-    .nav-btn {
-      border: none; background: transparent; color: var(--text-muted); font-family: inherit;
-      font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 3px; cursor: pointer; position: relative;
-    }
-
-    .nav-btn .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
     .nav-btn.active { color: var(--primary); background: var(--primary-light); }
-
-    .nav-badge {
-      position: absolute; top: 6px; right: 22%; background: var(--danger); color: #ffffff;
-      font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
-    }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-
+    .nav-badge { position: absolute; top: 6px; right: 22%; background: var(--danger); color: #ffffff; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 999px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--surface); color: var(--text); border: 2px solid var(--border);
-      border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
-    }
-
+    .modal-card { background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
     .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
-
-    .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; z-index: 2500; box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-      display: none; max-width: 90vw; text-align: center;
-    }
-
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 2500; display: none; }
     .toast.show { display: block; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-
-    @media (max-width: 400px) {
-      .parsed-row { grid-template-columns: 64px 108px 1fr 34px; }
-    }
   </style>
 </head>
 <body>
-
   <header class="topbar">
     <div class="brand">
       <img id="header-logo" alt="Logo FreshPick" />
-      <div class="brand-text">
+      <div>
         <div class="brand-title">FreshPick</div>
         <div class="brand-sub">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
       </div>
@@ -288,7 +166,6 @@
       <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
     </div>
   </header>
-
   <div id="toast" class="toast"></div>
 
   <main>
@@ -298,24 +175,20 @@
           <div class="step-title"><span class="step-num">1</span> Cliente</div>
           <button type="button" class="btn btn-soft btn-sm" onclick="openQuickClientModal()">+ Nuovo Cliente</button>
         </div>
-        <label for="client-search">Cerca cliente (nome o telefono)</label>
+        <label for="client-search">Cerca cliente</label>
         <input type="text" id="client-search" placeholder="Scrivi per filtrare..." oninput="renderClientSelect()" style="margin-bottom:8px;" />
         <label for="order-client">Seleziona cliente</label>
         <select id="order-client"></select>
       </div>
 
       <div class="card">
-        <div class="card-header">
-          <div class="step-title"><span class="step-num">2</span> Data Consegna / Ritiro &amp; Note</div>
-        </div>
-        <label for="order-date">Data preparazione</label>
+        <div class="card-header"><div class="step-title"><span class="step-num">2</span> Data &amp; Note</div></div>
         <div class="row" style="margin-bottom:10px;">
           <input type="date" id="order-date" />
           <button type="button" class="btn btn-outline btn-sm" style="max-width:82px;" onclick="setOrderDateOffset(0)">Oggi</button>
           <button type="button" class="btn btn-outline btn-sm" style="max-width:96px;" onclick="setOrderDateOffset(1)">Domani</button>
         </div>
-        <label for="order-note">Note generali ordine (opzionale)</label>
-        <input type="text" id="order-note" placeholder="Es. Ritiro ore 17:30, sacchetti separati, citofono" />
+        <input type="text" id="order-note" placeholder="Note generali ordine (opzionale)" />
       </div>
 
       <div class="card">
@@ -323,8 +196,7 @@
           <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
-        <label for="wa-text">Incolla qui il messaggio del cliente</label>
-        <textarea id="wa-text" placeholder="Es. *Valerie*&#10;1 kg di clementine&#10;4 kiwi&#10;1 ministrone&#10;2 finocchi&#10;4 carote"></textarea>
+        <textarea id="wa-text" placeholder="Es. *Patricia*&#10;• mele_ ½ kg. di ciascuna tip.&#10;• clementine_ 1kg&#10;• kiwi_ 1 kg&#10;• uova_ 12"></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
@@ -342,12 +214,9 @@
       </div>
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
+          <div><label for="banco-filter-date">Data</label><input type="date" id="banco-filter-date" onchange="renderBanco()" /></div>
           <div>
-            <label for="banco-filter-date">Filtra per data</label>
-            <input type="date" id="banco-filter-date" onchange="renderBanco()" />
-          </div>
-          <div>
-            <label for="banco-filter-status">Stato ordini</label>
+            <label for="banco-filter-status">Stato</label>
             <select id="banco-filter-status" onchange="renderBanco()">
               <option value="pending">Da preparare</option>
               <option value="all">Tutti</option>
@@ -364,9 +233,9 @@
       <div class="card">
         <div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
         <div class="stat-grid">
-          <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso Giorno</div></div>
-          <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini Chiusi</div></div>
-          <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media Scontrino</div></div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso</div></div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini</div></div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media</div></div>
         </div>
         <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
         <div id="cash-history-list" style="margin-top:12px;"></div>
@@ -376,21 +245,21 @@
     <section id="view-totale" class="view">
       <div class="card">
         <div class="card-header">
-          <div class="step-title">📋 Riepilogo Prodotti da Preparare</div>
+          <div class="step-title">📋 Totale Magazzino</div>
           <button type="button" class="btn btn-primary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <div><label for="totale-date">Data preparazione</label><input type="date" id="totale-date" onchange="renderTotale()" /></div>
+          <div><label for="totale-date">Data</label><input type="date" id="totale-date" onchange="renderTotale()" /></div>
           <div>
             <label for="totale-scope">Includi</label>
             <select id="totale-scope" onchange="renderTotale()">
-              <option value="unpicked">Solo articoli non spuntati</option>
-              <option value="pending_orders">Tutti gli articoli ordini aperti</option>
-              <option value="all_orders">Tutti gli ordini della data</option>
+              <option value="unpicked">Non spuntati</option>
+              <option value="pending_orders">Ordini aperti</option>
+              <option value="all_orders">Tutti</option>
             </select>
           </div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Mostra tutte le date</button>
+        <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Tutte le date</button>
       </div>
       <div class="card" id="totale-list-card"></div>
     </section>
@@ -398,20 +267,17 @@
     <section id="view-clienti" class="view">
       <div class="card">
         <div class="card-header">
-          <div class="step-title">👥 Anagrafica Clienti</div>
+          <div class="step-title">👥 Clienti</div>
           <button type="button" class="btn btn-primary btn-sm" onclick="openQuickClientModal()">+ Aggiungi</button>
         </div>
-        <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
+        <input type="text" id="crm-search" placeholder="Cerca cliente..." oninput="renderClientsCRM()" />
       </div>
       <div id="crm-clients-list"></div>
       <div class="card">
-        <div class="card-header"><div class="step-title">💾 Backup &amp; Condivisione Dati</div></div>
-        <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
-          I dati sono salvati sul tuo dispositivo. Esporta il file JSON per fare una copia di sicurezza o inviarlo su WhatsApp a un collega.
-        </p>
+        <div class="card-header"><div class="step-title">💾 Backup JSON</div></div>
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta Backup</button>
-          <button type="button" class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆️ Importa Backup</button>
+          <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆️ Importa</button>
           <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
         </div>
       </div>
@@ -419,119 +285,68 @@
   </main>
 
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')"><span class="nav-icon">➕</span><span>Nuovo</span></button>
-    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')"><span class="nav-icon">🧺</span><span>Banco</span><span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span></button>
-    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span class="nav-icon">📋</span><span>Totale</span></button>
-    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span class="nav-icon">👥</span><span>Clienti</span></button>
+    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')"><span>➕</span><span>Nuovo</span></button>
+    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')"><span>🧺</span><span>Banco</span><span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span></button>
+    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span>📋</span><span>Totale</span></button>
+    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
 
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
       <h3 class="modal-title">Nuovo Cliente</h3>
-      <div style="margin-bottom:10px;"><label for="new-client-name">Nome e Cognome *</label><input type="text" id="new-client-name" placeholder="Es. Maria Bianchi" /></div>
-      <div style="margin-bottom:10px;"><label for="new-client-phone">Telefono / WhatsApp</label><input type="tel" id="new-client-phone" placeholder="Es. 333 1234567" /></div>
-      <div style="margin-bottom:14px;"><label for="new-client-notes">Indirizzo / Preferenze</label><input type="text" id="new-client-notes" placeholder="Es. Via Roma 12, suonare interno 3" /></div>
+      <div style="margin-bottom:10px;"><label for="new-client-name">Nome *</label><input type="text" id="new-client-name" /></div>
+      <div style="margin-bottom:10px;"><label for="new-client-phone">Telefono</label><input type="tel" id="new-client-phone" /></div>
+      <div style="margin-bottom:14px;"><label for="new-client-notes">Note</label><input type="text" id="new-client-notes" /></div>
       <div class="row">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-client')">Annulla</button>
-        <button type="button" class="btn btn-primary" onclick="saveNewClient()">Salva Cliente</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewClient()">Salva</button>
       </div>
     </div>
   </div>
 
   <div id="modal-install" class="modal-backdrop">
     <div class="modal-card">
-      <h3 class="modal-title">📲 Installa FreshPick su Smartphone</h3>
-      <div id="install-modal-body" style="font-size:14px; line-height:1.5; margin-bottom:14px;"></div>
-      <button type="button" class="btn btn-primary btn-block" onclick="closeModal('modal-install')">Ho capito</button>
+      <h3 class="modal-title">📲 Installa FreshPick</h3>
+      <div id="install-modal-body" style="font-size:14px; margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeModal('modal-install')">OK</button>
     </div>
   </div>
 
   <script>
     function buildAppIconDataURL(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const r = size * 0.22;
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const ctx = c.getContext('2d'), r = size * 0.22;
       ctx.fillStyle = '#1b5e20';
-      ctx.beginPath();
-      ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath(); ctx.fill();
-
-      ctx.fillStyle = '#f1f8e9';
-      ctx.beginPath(); ctx.arc(size * 0.5, size * 0.5, size * 0.35, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = '#2e7d32';
-      ctx.beginPath();
-      ctx.moveTo(size * 0.31, size * 0.62);
-      ctx.quadraticCurveTo(size * 0.34, size * 0.27, size * 0.69, size * 0.29);
-      ctx.quadraticCurveTo(size * 0.67, size * 0.64, size * 0.31, size * 0.62);
-      ctx.closePath(); ctx.fill();
-
-      ctx.strokeStyle = '#c8e6c9'; ctx.lineWidth = Math.max(2, size * 0.024); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(size * 0.34, size * 0.59); ctx.lineTo(size * 0.64, size * 0.34); ctx.stroke();
-
-      ctx.fillStyle = '#ffd600';
-      ctx.beginPath(); ctx.arc(size * 0.69, size * 0.69, size * 0.13, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = '#144918'; ctx.lineWidth = Math.max(2, size * 0.032); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(size * 0.635, size * 0.69); ctx.lineTo(size * 0.675, size * 0.735); ctx.lineTo(size * 0.75, size * 0.645); ctx.stroke();
-      return canvas.toDataURL('image/png');
+      ctx.beginPath(); ctx.moveTo(r,0); ctx.lineTo(size-r,0); ctx.quadraticCurveTo(size,0,size,r);
+      ctx.lineTo(size,size-r); ctx.quadraticCurveTo(size,size,size-r,size); ctx.lineTo(r,size);
+      ctx.quadraticCurveTo(0,size,0,size-r); ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0); ctx.fill();
+      ctx.fillStyle = '#f1f8e9'; ctx.beginPath(); ctx.arc(size*0.5,size*0.5,size*0.35,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2e7d32'; ctx.beginPath();
+      ctx.moveTo(size*0.31,size*0.62); ctx.quadraticCurveTo(size*0.34,size*0.27,size*0.69,size*0.29);
+      ctx.quadraticCurveTo(size*0.67,size*0.64,size*0.31,size*0.62); ctx.fill();
+      return c.toDataURL('image/png');
     }
 
     let deferredInstallPrompt = null;
-
     function initPWA() {
       try {
-        const icon192 = buildAppIconDataURL(192);
-        const icon512 = buildAppIconDataURL(512);
-        document.getElementById('header-logo').src = icon192;
-        document.getElementById('pwa-icon').href = icon192;
-        document.getElementById('pwa-apple-icon').href = icon192;
+        const icon = buildAppIconDataURL(192);
+        document.getElementById('header-logo').src = icon;
+        document.getElementById('pwa-icon').href = icon;
+        document.getElementById('pwa-apple-icon').href = icon;
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
-        const scopeUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
-        const manifestObj = {
-          name: 'FreshPick - Ordini Freschi & Banco', short_name: 'FreshPick',
-          description: 'Gestione ordini WhatsApp, picking banco e cassa per freschi e sfusi',
-          start_url: baseUrl, scope: scopeUrl, display: 'standalone', orientation: 'portrait',
-          background_color: '#1b5e20', theme_color: '#1b5e20',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        document.getElementById('pwa-manifest').setAttribute(
-          'href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj))
-        );
-      } catch (err) {}
-
-      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-        const btn = document.getElementById('install-app-btn');
-        btn.textContent = '✅ App Attiva'; btn.classList.add('installed');
-      }
+        const manifest = { name: 'FreshPick', short_name: 'FreshPick', start_url: baseUrl, display: 'standalone', background_color: '#1b5e20', theme_color: '#1b5e20', icons: [{ src: icon, sizes: '192x192', type: 'image/png' }] };
+        document.getElementById('pwa-manifest').setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
+      } catch (e) {}
     }
-
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
-    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; showToast('FreshPick installata!'); });
-
     async function handleInstallClick() {
       if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
-      const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
-      document.getElementById('install-modal-body').innerHTML = isIOS
-        ? '<p>Su <strong>iPhone / iPad (Safari)</strong>: tocca <strong>Condividi</strong> -> <strong>Aggiungi a schermata Home</strong>.</p>'
-        : '<p>Su <strong>Android (Chrome)</strong>: tocca i <strong>3 puntini (⋮)</strong> -> <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.</p>';
+      document.getElementById('install-modal-body').innerHTML = 'Usa il menu del browser (⋮ o Condividi) -> <strong>Aggiungi a schermata Home</strong>.';
       document.getElementById('modal-install').classList.add('open');
     }
 
-    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v1', ORDERS: 'freshpick_orders_v1', CASH: 'freshpick_cash_v1' };
-    const LEGACY_KEYS = {
-      CLIENTS: ['ortopick_clients_v3', 'ortopick_clients_v2'],
-      ORDERS: ['ortopick_orders_v3', 'ortopick_orders_v2'],
-      CASH: ['ortopick_cash_v3', 'ortopick_cash_v2']
-    };
-
+    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v2', ORDERS: 'freshpick_orders_v2', CASH: 'freshpick_cash_v2' };
     const UNITS = [
       '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
       'mazzo', 'mazzetto', 'cespo', 'pianta', 'piantina',
@@ -547,604 +362,277 @@
 
     let state = { clients: [], orders: [], cashClosures: [], parsedDraft: [], dirtyHands: false, wakeLock: null };
 
-    function todayISO(offsetDays = 0) {
-      const d = new Date(); d.setDate(d.getDate() + offsetDays);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function todayISO(offset = 0) {
+      const d = new Date(); d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
-
-    function formatDateIT(iso) {
-      if (!iso) return '-';
-      const p = iso.split('-');
-      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
-    }
-
-    function formatEuro(num) { return '€ ' + (Number(num) || 0).toFixed(2).replace('.', ','); }
-
+    function formatDateIT(iso) { const p = (iso||'').split('-'); return p.length===3 ? `${p[2]}/${p[1]}/${p[0]}` : (iso||'-'); }
+    function formatEuro(n) { return '€ ' + (Number(n)||0).toFixed(2).replace('.', ','); }
+    function escapeHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    function readFirstAvailable(primaryKey, fallbackKeys) {
-      const rawP = localStorage.getItem(primaryKey);
-      if (rawP !== null) { try { return JSON.parse(rawP); } catch (e) {} }
-      for (const k of fallbackKeys) {
-        const raw = localStorage.getItem(k);
-        if (raw !== null) { try { return JSON.parse(raw); } catch (e) {} }
-      }
-      return [];
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
     function loadData() {
-      state.clients = readFirstAvailable(STORAGE_KEYS.CLIENTS, LEGACY_KEYS.CLIENTS);
-      state.orders = readFirstAvailable(STORAGE_KEYS.ORDERS, LEGACY_KEYS.ORDERS);
-      state.cashClosures = readFirstAvailable(STORAGE_KEYS.CASH, LEGACY_KEYS.CASH);
-      if (!Array.isArray(state.clients) || state.clients.length === 0) {
-        state.clients = [
-          { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' },
-          { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' }
-        ];
-      }
+      try {
+        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
+        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
+      } catch (e) {}
+      if (!state.clients.length) state.clients = [{ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }];
       saveAllData();
     }
 
     function saveAllData() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
-        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
-        localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
-      } catch (e) {}
+      localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+      localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
       updateBadges();
     }
 
     function updateBadges() {
-      const pendingCount = state.orders.filter(o => !o.completed).length;
-      document.getElementById('header-pending-badge').textContent = `${pendingCount} da preparare`;
-      const navBadge = document.getElementById('nav-pending-badge');
-      navBadge.textContent = pendingCount;
-      navBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      const n = state.orders.filter(o => !o.completed).length;
+      document.getElementById('header-pending-badge').textContent = `${n} da preparare`;
+      const b = document.getElementById('nav-pending-badge'); b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
     }
 
     /* =========================================================
-       PARSER LOCALE: QUANTITÀ REALE, UNITÀ OPZIONALE (""), PULIZIA "DI"
+       PARSER SEMPLICE E AFFIDABILE (QUANTITÀ PRIMA O DOPO)
        ========================================================= */
-    const UNIT_MATCHERS = [
-      { unit: 'trancio_pizza', rx: /^tranci(?:o)?\s+(?:di\s+|d')?pizza\b/i },
-      { unit: 'bottiglietta', rx: /^(?:bottigliett[ae]|bottigli[ae]|bt)\b/i },
-      { unit: 'confezione', rx: /^(?:confezion[ei]|conf\.?)\b/i },
-      { unit: 'sacchetto', rx: /^(?:sacchett[oi]|sacch\.?)\b/i },
-      { unit: 'barattolo', rx: /^(?:barattol[oi]|baratt\.?)\b/i },
-      { unit: 'vaschetta', rx: /^(?:vaschett[ae]|vasch\.?)\b/i },
-      { unit: 'cassetta', rx: /^(?:cassett[ae]|cass\.?)\b/i },
-      { unit: 'pagnotta', rx: /^(?:pagnott[ae]|pagnot\.?)\b/i },
-      { unit: 'porzione', rx: /^(?:porzion[ei]|porz\.?)\b/i },
-      { unit: 'mazzetto', rx: /^(?:mazzett[oi])\b/i },
-      { unit: 'piantina', rx: /^(?:piantin[ae])\b/i },
-      { unit: 'bustina', rx: /^(?:bustin[ae])\b/i },
-      { unit: 'grappolo', rx: /^(?:grappol[oi])\b/i },
-      { unit: 'spicchio', rx: /^(?:spicchi[oi])\b/i },
-      { unit: 'fettina', rx: /^(?:fettin[ae])\b/i },
-      { unit: 'bistecca', rx: /^(?:bistecc[ae])\b/i },
-      { unit: 'trancio', rx: /^(?:tranci[oi])\b/i },
-      { unit: 'filetto', rx: /^(?:filett[oi])\b/i },
-      { unit: 'costata', rx: /^(?:costat[ae])\b/i },
-      { unit: 'braciola', rx: /^(?:braciol[ae])\b/i },
-      { unit: 'spiedino', rx: /^(?:spiedin[oi])\b/i },
-      { unit: 'involtino', rx: /^(?:involtin[oi])\b/i },
-      { unit: 'polpetta', rx: /^(?:polpett[ae])\b/i },
-      { unit: 'salsiccia', rx: /^(?:salsicci[ae]|salsicc\.?)\b/i },
-      { unit: 'coscia', rx: /^(?:cosci[ae])\b/i },
-      { unit: 'coniglio', rx: /^(?:conigli[oi])\b/i },
-      { unit: 'ciabatta', rx: /^(?:ciabatt[ae])\b/i },
-      { unit: 'focaccia', rx: /^(?:focacci[ae])\b/i },
-      { unit: 'ciambella', rx: /^(?:ciambell[ae])\b/i },
-      { unit: 'crostata', rx: /^(?:crostat[ae])\b/i },
-      { unit: 'bottiglia', rx: /^(?:bottigli[ae])\b/i },
-      { unit: 'vasetto', rx: /^(?:vasett[oi])\b/i },
-      { unit: 'lattina', rx: /^(?:lattin[ae]|latt\.?)\b/i },
-      { unit: 'cartone', rx: /^(?:carton[ei])\b/i },
-      { unit: 'scatola', rx: /^(?:scatol[ae])\b/i },
-      { unit: 'cornetto', rx: /^(?:cornett[oi]|brioche[s]?)\b/i },
-      { unit: 'panino', rx: /^(?:panin[oi])\b/i },
-      { unit: 'filone', rx: /^(?:filon[ei])\b/i },
-      { unit: 'retina', rx: /^(?:retin[ae]|ret[ei])\b/i },
-      { unit: 'pianta', rx: /^(?:piant[ae])\b/i },
-      { unit: 'mazzo', rx: /^(?:mazz[oi])\b/i },
-      { unit: 'cespo', rx: /^(?:cesp[oi])\b/i },
-      { unit: 'busta', rx: /^(?:bust[ae])\b/i },
-      { unit: 'pollo', rx: /^(?:poll[oi])\b/i },
-      { unit: 'pesce', rx: /^(?:pesc[ei])\b/i },
-      { unit: 'pizza', rx: /^(?:pizz[ae])\b/i },
-      { unit: 'torta', rx: /^(?:tort[ae])\b/i },
-      { unit: 'forma', rx: /^(?:form[ae])\b/i },
-      { unit: 'rotolo', rx: /^(?:rotol[oi])\b/i },
-      { unit: 'casco', rx: /^(?:casch[oi])\b/i },
-      { unit: 'fetta', rx: /^(?:fett[ae])\b/i },
-      { unit: 'uovo', rx: /^(?:uov[ao])\b/i },
-      { unit: 'ala', rx: /^(?:al[ai])\b/i },
-      { unit: 'etto', rx: /^(?:ett[oi])\b/i },
-      { unit: 'kg', rx: /^(?:kg|kilo|kili|chilo|chili|chilogramm[oi])\b/i },
-      { unit: 'hg', rx: /^(?:hg|ettogramm[oi])\b/i },
-      { unit: 'g', rx: /^(?:g|gr|gramm[oi])\b/i },
-      { unit: 'numero', rx: /^(?:numero|numeri|nr\.?|n\.)(?=\s|$)/i },
-      { unit: 'pz', rx: /^(?:pz|pezz[oi])\b/i }
-    ];
-
-    const NUMBER_WORDS = {
-      'mezzo': 0.5, 'mezza': 0.5, 'mezzi': 0.5, 'mezze': 0.5,
-      'un quarto': 0.25, 'una quarta': 0.25, '1/4': 0.25,
-      'tre quarti': 0.75, '3/4': 0.75, '1/2': 0.5,
-      'un': 1, 'uno': 1, 'una': 1, 'due': 2, 'tre': 3, 'quattro': 4,
-      'cinque': 5, 'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10
+    const WORD_NUMS = {
+      'mezzo':0.5,'mezza':0.5,'mezzi':0.5,'mezze':0.5,'½':0.5,'¼':0.25,'¾':0.75,
+      '1/2':0.5,'1/4':0.25,'3/4':0.75,'un':1,'uno':1,'una':1,'due':2,'tre':3,
+      'quattro':4,'cinque':5,'sei':6,'sette':7,'otto':8,'nove':9,'dieci':10
     };
 
-    const PREP_NOTE_PATTERNS = [
-      /\b(senza\s+(?:spine|lische|semi|nocciolo|ossa|pelle|buccia)|gi[àa]\s+(?:spinate?|pulit[aeoi]|tagliat[aeoi]|affettat[aeoi]|sfilettat[aeoi]|eviscerat[aeoi]|squamat[aeoi])|tagliat[aeoi]\s+(?:fine|finemente|a\s+fette|a\s+dadini|a\s+pezz[oi]|a\s+straccetti|a\s+bastoncini)|non\s+tropp[ao]\s+(?:matur[aeoi]|acerba?)|ben\s+matur[aeoi]|molto\s+matur[aeoi]|non\s+trattat[aeoi]|biologic[hoaie]|freschissim[aeoi])\b/gi
-    ];
-
-    function parseQuantityValue(token) {
-      if (!token) return null;
-      const clean = token.trim().toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, clean)) return NUMBER_WORDS[clean];
-      const frac = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (frac) {
-        const den = parseFloat(frac[2]);
-        return den ? parseFloat(frac[1]) / den : null;
-      }
-      const num = parseFloat(clean.replace(',', '.'));
-      return isNaN(num) ? null : num;
+    function mapUnitToken(tok) {
+      if (!tok) return '';
+      const t = tok.toLowerCase().replace(/\.$/, '');
+      if (['n','nr','numero','numeri'].includes(t)) return 'numero';
+      if (['kg','kilo','kili','chilo','chili'].includes(t)) return 'kg';
+      if (['hg','etto','etti'].includes(t)) return t.startsWith('ett') ? 'etto' : 'hg';
+      if (['g','gr','grammi','grammo'].includes(t)) return 'g';
+      if (['pz','pezzo','pezzi'].includes(t)) return 'pz';
+      if (['mazzo','mazzi'].includes(t)) return 'mazzo';
+      if (['mazzetto','mazzetti'].includes(t)) return 'mazzetto';
+      if (['cespo','cespi'].includes(t)) return 'cespo';
+      if (['vaschetta','vaschette'].includes(t)) return 'vaschetta';
+      if (['cassetta','cassette'].includes(t)) return 'cassetta';
+      if (['busta','buste'].includes(t)) return 'busta';
+      if (['sacchetto','sacchetti'].includes(t)) return 'sacchetto';
+      if (['pagnotta','pagnotte'].includes(t)) return 'pagnotta';
+      if (['filone','filoni'].includes(t)) return 'filone';
+      if (['trancio','tranci'].includes(t)) return 'trancio';
+      if (['fetta','fette'].includes(t)) return 'fetta';
+      if (['fettina','fettine'].includes(t)) return 'fettina';
+      if (['uovo','uova'].includes(t)) return 'uovo';
+      if (['barattolo','barattoli'].includes(t)) return 'barattolo';
+      if (['bottiglia','bottiglie'].includes(t)) return 'bottiglia';
+      if (['lattina','lattine'].includes(t)) return 'lattina';
+      if (['confezione','confezioni'].includes(t)) return 'confezione';
+      return '';
     }
 
-    function cleanPrepositions(str) {
-      return String(str || '').replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '').trim();
-    }
+    function parseQtyFromSpec(spec) {
+      let s = String(spec || '').trim();
+      let qty = null, unit = '', notes = [];
 
-    function parseSingleLine(line) {
-      let text = String(line || '')
-        .replace(/^[-•*▪︎➤👉✅✔️•\d+.)\]/]+\s*/, '')
-        .replace(/\b(?:vorrei|prendo|mi\s+dai|mi\s+metti|mi\s+fai|aggiungi|per\s+favore|grazie)\b/gi, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      if (!text || text.length < 2) return null;
-      // Ignora intestazioni tipo *Valerie* o saluti
-      if (/^\*[^*]+\*$/.test(line.trim())) return null;
-      if (/^(?:ciao|buongiorno|buonasera|salve|ok|va bene|perfetto|grazie)$/i.test(text)) return null;
-
-      const extractedNotes = [];
-      text = text.replace(/[\[(]([^\]\)]+)[\])]/g, (_, inner) => {
-        if (inner.trim()) extractedNotes.push(inner.trim());
-        return ' ';
-      }).replace(/\s+/g, ' ').trim();
-
-      const dashParts = text.split(/\s+-\s+/);
-      if (dashParts.length > 1) {
-        text = dashParts[0].trim();
-        for (let i = 1; i < dashParts.length; i++) {
-          if (dashParts[i].trim()) extractedNotes.push(dashParts[i].trim());
-        }
-      }
-
-      let qty = 1;
-      let unit = '';
-      let rest = text;
-
-      // Quantità attaccata all'unità (es. 500g, 2kg, 3nr)
-      const attachedMatch = rest.match(/^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.*)$/i);
-      if (attachedMatch) {
-        const qVal = parseQuantityValue(attachedMatch[1]);
-        if (qVal !== null) qty = qVal;
-        const uRaw = attachedMatch[2].toLowerCase();
-        if (uRaw === 'gr') unit = 'g';
-        else if (uRaw === 'nr' || uRaw === 'n') unit = 'numero';
-        else if (uRaw === 'etti') unit = 'etto';
-        else unit = uRaw;
-        rest = cleanPrepositions(attachedMatch[3]);
+      // 1) Quantità attaccata all'unità: 500g, 2kg, 3nr
+      const att = s.match(/(\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti|mazzi|mazzo|vaschette|vaschetta|cassette|cassetta|pagnotte|pagnotta|tranci|trancio|fette|fetta)\b/i);
+      if (att) {
+        qty = parseFloat(att[1].replace(',', '.'));
+        unit = mapUnitToken(att[2]);
+        s = s.replace(att[0], ' ').trim();
       } else {
-        // Quantità iniziale separata (es. "1 kg di clementine", "4 kiwi", "2 finocchi")
-        const qtyMatch = rest.match(/^(un\s+quarto|una\s+quarta|tre\s+quarti|mezzo|mezza|mezzi|mezze|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\b\s*(.*)$/i);
-        if (qtyMatch) {
-          const qVal = parseQuantityValue(qtyMatch[1]);
-          if (qVal !== null) qty = qVal;
-          rest = qtyMatch[2].trim();
+        // 2) Numero / frazione / parola-numero
+        const numMatch = s.match(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)/i);
+        if (numMatch) {
+          const rawN = numMatch[1].toLowerCase();
+          qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
+          s = s.replace(numMatch[0], ' ').trim();
         }
-
-        const nDirectMatch = rest.match(/^(?:n\.?|nr\.?|numero)(?:\s+|$)(.*)$/i);
-        if (nDirectMatch) {
-          unit = 'numero';
-          rest = cleanPrepositions(nDirectMatch[1]);
-        } else {
-          for (const matcher of UNIT_MATCHERS) {
-            const uMatch = rest.match(matcher.rx);
-            if (uMatch) {
-              unit = matcher.unit;
-              rest = cleanPrepositions(rest.slice(uMatch[0].length));
-              break;
-            }
-          }
-          rest = cleanPrepositions(rest);
+        // 3) Unità separata
+        const unitMatch = s.match(/\b(kg|kilo|kili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|vaschetta|vaschette|cassetta|cassette|busta|buste|sacchetto|sacchetti|pagnotta|pagnotte|filone|filoni|trancio|tranci|fetta|fette|fettina|fettine|uovo|uova|barattolo|barattoli|bottiglia|bottiglie|lattina|lattine|confezione|confezioni)\b/i);
+        if (unitMatch) {
+          unit = mapUnitToken(unitMatch[1]);
+          s = s.replace(unitMatch[0], ' ').trim();
         }
       }
 
-      for (const rx of PREP_NOTE_PATTERNS) {
-        rest = rest.replace(rx, (m) => { extractedNotes.push(m.trim()); return ' '; }).replace(/\s+/g, ' ').trim();
+      s = s.replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim();
+      if (s) notes.push(s);
+      return { qty: (typeof qty === 'number' && !isNaN(qty) && qty > 0) ? qty : 1, unit, notes };
+    }
+
+    function parseLine(rawLine) {
+      const orig = String(rawLine || '').trim();
+      if (!orig || /^\*[^*]+\*$/.test(orig)) return null;
+      const clean = orig.replace(/^[-•*▪︎➤👉✅✔️\d+.)\]/]+\s*/, '').trim();
+      if (!clean || /^(?:ciao|buongiorno|grazie|ok)$/i.test(clean)) return null;
+
+      // Caso "_" -> "prodotto_ quantità unità"
+      const uIdx = clean.indexOf('_');
+      if (uIdx !== -1) {
+        const name = clean.slice(0, uIdx).replace(/[*]+/g, '').replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+        const spec = clean.slice(uIdx + 1).replace(/[*]+/g, '').trim();
+        const p = parseQtyFromSpec(spec);
+        if (!name) return null;
+        return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; ') };
       }
 
-      rest = cleanPrepositions(rest.replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim());
-      if (!rest) return null;
+      // Caso classico -> prova quantità all'inizio, altrimenti in fondo
+      const p = parseQtyFromSpec(clean);
+      const nameOnly = clean
+        .replace(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?\s*(?:kg|hg|gr|g|pz|nr|n|etto|etti)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|kg|kilo|kili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|cespo|cespi|vaschetta|vaschette|cassetta|cassette|busta|buste|pagnotta|pagnotte|trancio|tranci|fetta|fette|uovo|uova)\b)/gi, ' ')
+        .replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '')
+        .replace(/\s+/g, ' ').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim();
 
-      return {
-        qty: qty,
-        unit: UNITS.includes(unit) ? unit : '',
-        name: rest.charAt(0).toUpperCase() + rest.slice(1),
-        note: extractedNotes.join('; ')
-      };
+      const finalName = nameOnly || clean;
+      return { qty: p.qty, unit: p.unit, name: finalName.charAt(0).toUpperCase() + finalName.slice(1), note: '' };
     }
 
     function parseWhatsAppText() {
       const raw = document.getElementById('wa-text').value;
-      if (!raw.trim()) { showToast('Incolla prima un messaggio WhatsApp'); return; }
-
+      if (!raw.trim()) { showToast('Incolla prima un messaggio'); return; }
       const lines = raw.replace(/\r\n/g, '\n').split(/\n+|;/);
-      const results = [];
-
-      for (const line of lines) {
-        const commaParts = line.split(/,(?!\d)/);
-        for (const cp of commaParts) {
-          const parsed = parseSingleLine(cp);
-          if (parsed && parsed.name) results.push(parsed);
-        }
+      const out = [];
+      for (const l of lines) {
+        const item = parseLine(l);
+        if (item && item.name) out.push(item);
       }
-
-      if (results.length === 0) {
-        showToast('Nessun prodotto riconosciuto: aggiungi o modifica una riga');
-        addEmptyParsedRow();
-        return;
-      }
-
-      state.parsedDraft = results;
+      state.parsedDraft = out;
       renderParsedDraft();
-      showToast(`Estratti ${results.length} prodotti!`);
+      showToast(`Estratti ${out.length} prodotti!`);
     }
 
     function renderParsedDraft() {
-      const container = document.getElementById('parsed-container');
-      if (state.parsedDraft.length === 0) { container.innerHTML = ''; return; }
-
-      container.innerHTML = `
-        <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">
-          Prodotti estratti (${state.parsedDraft.length}) — controlla, modifica o aggiungi:
+      const c = document.getElementById('parsed-container');
+      if (!state.parsedDraft.length) { c.innerHTML = ''; return; }
+      c.innerHTML = `<div class="parsed-list">` + state.parsedDraft.map((it, idx) => `
+        <div class="parsed-row">
+          <input type="number" step="any" min="0" value="${it.qty}" onchange="updateDraftItem(${idx},'qty',this.value)" />
+          <select onchange="updateDraftItem(${idx},'unit',this.value)">
+            ${UNITS.map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u===''?'— (nessuna)':u}</option>`).join('')}
+          </select>
+          <input type="text" value="${escapeHtml(it.name)}" onchange="updateDraftItem(${idx},'name',this.value)" />
+          <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})">✕</button>
+          <div class="parsed-note"><input type="text" value="${escapeHtml(it.note||'')}" onchange="updateDraftItem(${idx},'note',this.value)" placeholder="Nota" /></div>
         </div>
-        <div class="parsed-list">
-          ${state.parsedDraft.map((item, idx) => `
-            <div class="parsed-row">
-              <input type="number" step="any" min="0" value="${item.qty}" onchange="updateDraftItem(${idx}, 'qty', this.value)" aria-label="Quantità" />
-              <select onchange="updateDraftItem(${idx}, 'unit', this.value)" aria-label="Unità di misura">
-                ${UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u === '' ? '— (nessuna)' : u}</option>`).join('')}
-              </select>
-              <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraftItem(${idx}, 'name', this.value)" placeholder="Nome prodotto" />
-              <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})" title="Elimina riga">✕</button>
-              <div class="parsed-note">
-                <input type="text" value="${escapeHtml(item.note || '')}" onchange="updateDraftItem(${idx}, 'note', this.value)" placeholder="Nota (es. tagliato fine, spinate, non troppo mature...)" />
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      `;
+      `).join('') + `</div>`;
     }
 
-    function updateDraftItem(index, field, value) {
-      if (!state.parsedDraft[index]) return;
-      state.parsedDraft[index][field] = field === 'qty' ? (parseFloat(value) || 0) : value;
-    }
-
-    function removeDraftItem(index) { state.parsedDraft.splice(index, 1); renderParsedDraft(); }
+    function updateDraftItem(i, f, v) { if (state.parsedDraft[i]) state.parsedDraft[i][f] = f==='qty' ? (parseFloat(v)||0) : v; }
+    function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
     function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
-
     function fillExampleMessage() {
-      document.getElementById('wa-text').value =
-        "*Valerie*\n" +
-        "1 kg di clementine\n" +
-        "1 kg di arance\n" +
-        "4 kiwi\n" +
-        "1 ministrone\n" +
-        "2 finocchi\n" +
-        "4 carote";
+      document.getElementById('wa-text').value = "*Patricia*\n• mele_ ½ kg. di ciascuna tip.\n• clementine_ 1kg\n• kiwi_ 1 kg\n• noci_ 500g\n• rucola_ 2 mazzi\n• carote_ 500 g\n• patate_ 2 kg\n• uova_ 12";
       parseWhatsAppText();
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function setOrderDateOffset(d) { document.getElementById('order-date').value = todayISO(d); }
+    function renderClientSelect(sel=null) {
+      const q = (document.getElementById('client-search').value||'').toLowerCase().trim();
+      const s = document.getElementById('order-client'); const cur = sel || s.value;
+      const list = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q));
+      s.innerHTML = list.map(c => `<option value="${c.id}" ${c.id===cur?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
     }
-
-    function setOrderDateOffset(days) { document.getElementById('order-date').value = todayISO(days); }
-
-    function renderClientSelect(selectedId = null) {
-      const search = (document.getElementById('client-search').value || '').toLowerCase().trim();
-      const select = document.getElementById('order-client');
-      const currentVal = selectedId || select.value;
-      const filtered = state.clients.filter(c => c.name.toLowerCase().includes(search) || (c.phone && c.phone.toLowerCase().includes(search)));
-      select.innerHTML = filtered.map(c =>
-        `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`
-      ).join('');
-    }
-
-    function openQuickClientModal() {
-      document.getElementById('new-client-name').value = '';
-      document.getElementById('new-client-phone').value = '';
-      document.getElementById('new-client-notes').value = '';
-      document.getElementById('modal-client').classList.add('open');
-      setTimeout(() => { const inp = document.getElementById('new-client-name'); if (inp) inp.focus(); }, 60);
-    }
-
+    function openQuickClientModal() { document.getElementById('new-client-name').value=''; document.getElementById('modal-client').classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
     function saveNewClient() {
-      const name = document.getElementById('new-client-name').value.trim();
-      if (!name) { showToast('Inserisci il nome del cliente'); return; }
-      const newClient = {
-        id: 'c_' + Date.now(), name,
-        phone: document.getElementById('new-client-phone').value.trim(),
-        notes: document.getElementById('new-client-notes').value.trim()
-      };
-      state.clients.unshift(newClient);
-      saveAllData(); renderClientSelect(newClient.id); renderClientsCRM(); closeModal('modal-client');
-      showToast('Cliente salvato!');
+      const name = document.getElementById('new-client-name').value.trim(); if (!name) return;
+      const nc = { id: 'c_'+Date.now(), name, phone: document.getElementById('new-client-phone').value.trim(), notes: document.getElementById('new-client-notes').value.trim() };
+      state.clients.unshift(nc); saveAllData(); renderClientSelect(nc.id); renderClientsCRM(); closeModal('modal-client');
     }
 
     function saveOrder() {
-      const clientId = document.getElementById('order-client').value;
-      const client = state.clients.find(c => c.id === clientId) || { id: 'c_banco', name: 'Cliente Banco' };
-      const date = document.getElementById('order-date').value || todayISO(0);
-      const note = document.getElementById('order-note').value.trim();
-
-      if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) parseWhatsAppText();
-
-      const validItems = state.parsedDraft
-        .filter(i => i.name && i.name.trim().length > 0)
-        .map((i, idx) => ({
-          id: 'item_' + Date.now() + '_' + idx,
-          qty: Number(i.qty) || 1,
-          unit: i.unit || '',
-          name: i.name.trim(),
-          note: (i.note || '').trim(),
-          picked: false
-        }));
-
-      if (validItems.length === 0) { showToast('Aggiungi almeno un prodotto prima di salvare'); return; }
-
-      state.orders.unshift({
-        id: 'ord_' + Date.now(), clientId: client.id, clientName: client.name,
-        date, note, items: validItems, receiptAmount: 0, completed: false, createdAt: new Date().toISOString()
-      });
-      saveAllData();
-
-      document.getElementById('wa-text').value = '';
-      document.getElementById('order-note').value = '';
-      state.parsedDraft = [];
-      renderParsedDraft();
-      showToast('Ordine salvato! Passato al Banco');
-      switchTab('banco');
+      if (!state.parsedDraft.length && document.getElementById('wa-text').value.trim()) parseWhatsAppText();
+      const items = state.parsedDraft.filter(i=>i.name.trim()).map((i,idx)=>({ id:'it_'+Date.now()+'_'+idx, qty:Number(i.qty)||1, unit:i.unit||'', name:i.name.trim(), note:(i.note||'').trim(), picked:false }));
+      if (!items.length) { showToast('Nessun prodotto'); return; }
+      const cid = document.getElementById('order-client').value;
+      const cl = state.clients.find(c=>c.id===cid) || { id:'c_banco', name:'Cliente Banco' };
+      state.orders.unshift({ id:'ord_'+Date.now(), clientId:cl.id, clientName:cl.name, date:document.getElementById('order-date').value||todayISO(0), note:document.getElementById('order-note').value.trim(), items, receiptAmount:0, completed:false });
+      saveAllData(); document.getElementById('wa-text').value=''; state.parsedDraft=[]; renderParsedDraft(); switchTab('banco');
     }
 
-    function switchTab(tabName) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('view-' + tabName)?.classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tabName}"]`)?.classList.add('active');
-      if (tabName === 'banco') renderBanco();
-      if (tabName === 'totale') renderTotale();
-      if (tabName === 'clienti') renderClientsCRM();
+    function switchTab(t) {
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById('view-'+t)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${t}"]`)?.classList.add('active');
+      if (t==='banco') renderBanco(); if (t==='totale') renderTotale(); if (t==='clienti') renderClientsCRM();
     }
 
-    function toggleDirtyHands() {
-      state.dirtyHands = !state.dirtyHands;
-      document.body.classList.toggle('dirty-hands', state.dirtyHands);
-      document.getElementById('btn-dirty-hands').classList.toggle('active', state.dirtyHands);
-      showToast(state.dirtyHands ? 'Modalità Mani Sporche ATTIVA' : 'Modalità standard');
-    }
-
+    function toggleDirtyHands() { state.dirtyHands=!state.dirtyHands; document.body.classList.toggle('dirty-hands',state.dirtyHands); document.getElementById('btn-dirty-hands').classList.toggle('active',state.dirtyHands); }
     async function toggleWakeLock() {
-      const btn = document.getElementById('btn-wake-lock');
-      if (state.wakeLock) {
-        try { await state.wakeLock.release(); } catch (e) {}
-        state.wakeLock = null; btn.classList.remove('active'); showToast('Blocco schermo ripristinato'); return;
-      }
-      if ('wakeLock' in navigator) {
-        try {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          btn.classList.add('active'); showToast('Schermo mantenuto acceso');
-          state.wakeLock.addEventListener('release', () => { state.wakeLock = null; btn.classList.remove('active'); });
-        } catch (err) { btn.classList.add('active'); showToast('Schermo attivo'); }
-      } else { btn.classList.toggle('active'); showToast('Schermo attivo'); }
+      const b = document.getElementById('btn-wake-lock');
+      if (state.wakeLock) { try{await state.wakeLock.release();}catch(e){} state.wakeLock=null; b.classList.remove('active'); return; }
+      try { state.wakeLock = await navigator.wakeLock.request('screen'); b.classList.add('active'); } catch(e) { b.classList.toggle('active'); }
     }
-
-    function clearBancoDateFilter() { document.getElementById('banco-filter-date').value = ''; renderBanco(); }
+    function clearBancoDateFilter() { document.getElementById('banco-filter-date').value=''; renderBanco(); }
 
     function renderBanco() {
-      const filterDate = document.getElementById('banco-filter-date').value;
-      const filterStatus = document.getElementById('banco-filter-status').value;
-      const container = document.getElementById('banco-orders-list');
-      let list = state.orders.slice();
-      if (filterDate) list = list.filter(o => o.date === filterDate);
-      if (filterStatus === 'pending') list = list.filter(o => !o.completed);
-      else if (filterStatus === 'completed') list = list.filter(o => o.completed);
-
-      if (list.length === 0) {
-        container.innerHTML = `<div class="card empty-state">Nessun ordine trovato per questo filtro.</div>`;
-      } else {
-        container.innerHTML = list.map(order => {
-          const pickedCount = order.items.filter(i => i.picked).length;
-          return `
-            <div class="order-card ${order.completed ? 'completed' : ''}">
-              <div class="order-top">
-                <div>
-                  <div class="order-client">${escapeHtml(order.clientName)}</div>
-                  <div class="order-meta">📅 ${formatDateIT(order.date)} • ${pickedCount}/${order.items.length} preparati</div>
-                </div>
-                <button type="button" class="btn btn-sm ${order.completed ? 'btn-soft' : 'btn-primary'}" onclick="toggleOrderCompleted('${order.id}')">
-                  ${order.completed ? '↩️ Riapri' : '✅ Chiudi Ordine'}
-                </button>
-              </div>
-              ${order.note ? `<div class="order-note-banner">📌 ${escapeHtml(order.note)}</div>` : ''}
-              <div>
-                ${order.items.map(item => `
-                  <div class="pick-item ${item.picked ? 'checked' : ''}" onclick="togglePickItem('${order.id}', '${item.id}')">
-                    <div class="pick-check">${item.picked ? '✓' : ''}</div>
-                    <div class="pick-qty">${item.qty}${item.unit ? ' ' + escapeHtml(item.unit) : ''}</div>
-                    <div class="pick-label">
-                      ${escapeHtml(item.name)}
-                      ${item.note ? `<span class="pick-subnote">Nota: ${escapeHtml(item.note)}</span>` : ''}
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-              <div class="order-footer">
-                <div class="receipt-box">
-                  <span style="font-weight:800; font-size:13px;">Scontrino €:</span>
-                  <input type="number" step="0.01" min="0" value="${order.receiptAmount || ''}" placeholder="0.00" onchange="updateOrderReceipt('${order.id}', this.value)" />
-                </div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${order.id}')">🗑️ Elimina</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
+      const fd = document.getElementById('banco-filter-date').value, fs = document.getElementById('banco-filter-status').value;
+      const list = state.orders.filter(o => (!fd||o.date===fd) && (fs==='all' || (fs==='pending'?!o.completed:o.completed)));
+      document.getElementById('banco-orders-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun ordine.</div>` : list.map(o=>`
+        <div class="order-card ${o.completed?'completed':''}">
+          <div class="order-top"><div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button></div>
+          ${o.items.map(it=>`<div class="pick-item ${it.picked?'checked':''}" onclick="togglePickItem('${o.id}','${it.id}')"><div class="pick-check">${it.picked?'✓':''}</div><div class="pick-qty">${it.qty}${it.unit?' '+escapeHtml(it.unit):''}</div><div class="pick-label">${escapeHtml(it.name)}${it.note?`<span class="pick-subnote">${escapeHtml(it.note)}</span>`:''}</div></div>`).join('')}
+          <div class="order-footer"><div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount||''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️</button></div>
+        </div>`).join('');
       renderCashBox();
     }
 
-    function togglePickItem(orderId, itemId) {
-      const item = state.orders.find(o => o.id === orderId)?.items.find(i => i.id === itemId);
-      if (!item) return;
-      item.picked = !item.picked; saveAllData(); renderBanco();
-    }
-
-    function toggleOrderCompleted(orderId) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) return;
-      order.completed = !order.completed;
-      if (order.completed) order.items.forEach(i => i.picked = true);
-      saveAllData(); renderBanco(); showToast(order.completed ? 'Ordine completato' : 'Ordine riaperto');
-    }
-
-    function updateOrderReceipt(orderId, val) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) return;
-      order.receiptAmount = parseFloat(val) || 0; saveAllData(); renderCashBox(); showToast('Scontrino aggiornato');
-    }
-
-    function deleteOrder(orderId) {
-      if (!confirm('Eliminare definitivamente questo ordine?')) return;
-      state.orders = state.orders.filter(o => o.id !== orderId); saveAllData(); renderBanco(); showToast('Ordine eliminato');
-    }
-
-    function confirmClearCompleted() {
-      const n = state.orders.filter(o => o.completed).length;
-      if (n === 0) { showToast('Nessun ordine completato'); return; }
-      if (!confirm(`Eliminare ${n} ordini completati?`)) return;
-      state.orders = state.orders.filter(o => !o.completed); saveAllData(); renderBanco(); showToast('Completati rimossi');
-    }
-
+    function togglePickItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it)return; it.picked=!it.picked; saveAllData(); renderBanco(); }
+    function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
+    function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
+    function deleteOrder(oid) { state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
+    function confirmClearCompleted() { state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco(); }
     function renderCashBox() {
-      const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
-      const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
-      const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
-      document.getElementById('cash-today-total').textContent = formatEuro(total);
-      document.getElementById('cash-today-orders').textContent = dayOrders.length;
-      document.getElementById('cash-today-avg').textContent = formatEuro(dayOrders.length ? total / dayOrders.length : 0);
-      const hist = document.getElementById('cash-history-list');
-      hist.innerHTML = state.cashClosures.length === 0 ? '' :
-        `<div style="font-size:13px; font-weight:800; margin-bottom:6px; color:var(--text-muted);">Ultime chiusure:</div>` +
-        state.cashClosures.slice(0, 5).map(c =>
-          `<div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-alt); border-radius:8px; margin-bottom:5px; font-size:13px; font-weight:700;"><span>📅 ${formatDateIT(c.date)} (${c.ordersCount})</span><span style="color:var(--primary); font-weight:900;">${formatEuro(c.total)}</span></div>`
-        ).join('');
+      const d = document.getElementById('banco-filter-date').value || todayISO(0);
+      const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
+      const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
+      document.getElementById('cash-today-total').textContent = formatEuro(tot);
+      document.getElementById('cash-today-orders').textContent = day.length;
+      document.getElementById('cash-today-avg').textContent = formatEuro(day.length?tot/day.length:0);
     }
-
     function closeDailyCash() {
-      const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
-      const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
-      const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
-      state.cashClosures.unshift({ id: 'cash_' + Date.now(), date: refDate, total, ordersCount: dayOrders.length, closedAt: new Date().toISOString() });
-      saveAllData(); renderCashBox(); showToast(`Chiusura cassa ${formatDateIT(refDate)}: ${formatEuro(total)}`);
+      const d = document.getElementById('banco-filter-date').value || todayISO(0);
+      const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
+      const tot = day.reduce((s,o)=>s+(Number(o.receiptAmount)||0),0);
+      state.cashClosures.unshift({ id:'cash_'+Date.now(), date:d, total:tot, ordersCount:day.length });
+      saveAllData(); showToast(`Chiusura ${formatDateIT(d)}: ${formatEuro(tot)}`);
     }
 
-    function clearTotaleDate() { document.getElementById('totale-date').value = ''; renderTotale(); }
-
+    function clearTotaleDate() { document.getElementById('totale-date').value=''; renderTotale(); }
     function getAggregatedItems() {
-      const filterDate = document.getElementById('totale-date').value;
-      const scope = document.getElementById('totale-scope').value;
-      const map = new Map();
-      state.orders.forEach(order => {
-        if (filterDate && order.date !== filterDate) return;
-        if (scope !== 'all_orders' && order.completed) return;
-        order.items.forEach(item => {
-          if (scope === 'unpicked' && item.picked) return;
-          const key = `${item.name.trim().toLowerCase()}__${item.unit}`;
-          if (!map.has(key)) map.set(key, { name: item.name.trim(), unit: item.unit, qty: 0 });
-          map.get(key).qty += Number(item.qty) || 0;
-        });
-      });
-      return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+      const fd = document.getElementById('totale-date').value, sc = document.getElementById('totale-scope').value, m = new Map();
+      state.orders.forEach(o=>{ if(fd&&o.date!==fd)return; if(sc!=='all_orders'&&o.completed)return; o.items.forEach(it=>{ if(sc==='unpicked'&&it.picked)return; const k=it.name.toLowerCase()+'__'+it.unit; if(!m.has(k))m.set(k,{name:it.name,unit:it.unit,qty:0}); m.get(k).qty+=Number(it.qty)||0; }); });
+      return Array.from(m.values()).sort((a,b)=>a.name.localeCompare(b.name));
     }
-
     function renderTotale() {
       const items = getAggregatedItems();
-      const card = document.getElementById('totale-list-card');
-      card.innerHTML = items.length === 0
-        ? `<div class="empty-state">Nessun articolo da riepilogare.</div>`
-        : items.map(it => `<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div></div>`).join('');
+      document.getElementById('totale-list-card').innerHTML = !items.length ? `<div class="empty-state">Vuoto.</div>` : items.map(it=>`<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit?' '+escapeHtml(it.unit):''}</div></div>`).join('');
     }
-
     function copyShoppingList() {
-      const items = getAggregatedItems();
-      if (items.length === 0) { showToast('Lista vuota'); return; }
-      const d = document.getElementById('totale-date').value;
-      const fullText = `📋 LISTA PREPARAZIONE FRESHPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n` +
-        items.map(it => `- ${Number(it.qty.toFixed(3))}${it.unit ? ' ' + it.unit : ''} ${it.name}`).join('\n');
-      navigator.clipboard?.writeText(fullText).then(() => showToast('Lista copiata!')).catch(() => {});
+      const items = getAggregatedItems(); if(!items.length)return;
+      navigator.clipboard?.writeText(items.map(it=>`- ${Number(it.qty.toFixed(3))}${it.unit?' '+it.unit:''} ${it.name}`).join('\n')).then(()=>showToast('Copiata!'));
     }
 
     function renderClientsCRM() {
-      const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
-      const container = document.getElementById('crm-clients-list');
-      const filtered = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone && c.phone.toLowerCase().includes(q)));
-      container.innerHTML = filtered.length === 0 ? `<div class="card empty-state">Nessun cliente trovato.</div>` :
-        filtered.map(c => {
-          const ord = state.orders.filter(o => o.clientId === c.id);
-          const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
-          return `<div class="card"><div style="display:flex; justify-content:space-between;"><div><div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}</div>${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Elimina</button>` : ''}</div><div style="display:flex; gap:12px; margin-top:8px; font-size:12px; font-weight:800; color:var(--text-muted);"><span>Ordini: ${ord.length}</span><span>Speso: ${formatEuro(tot)}</span></div></div>`;
-        }).join('');
+      const q = (document.getElementById('crm-search').value||'').toLowerCase().trim();
+      const list = state.clients.filter(c=>c.name.toLowerCase().includes(q));
+      document.getElementById('crm-clients-list').innerHTML = list.map(c=>`<div class="card"><div style="font-weight:900;">${escapeHtml(c.name)}</div><div style="font-size:13px;color:var(--text-muted);">${escapeHtml(c.phone||'')}</div></div>`).join('');
     }
-
-    function deleteClient(id) {
-      if (!confirm('Eliminare cliente?')) return;
-      state.clients = state.clients.filter(c => c.id !== id); saveAllData(); renderClientSelect(); renderClientsCRM();
-    }
-
     function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify({ app: 'FreshPick', clients: state.clients, orders: state.orders, cashClosures: state.cashClosures }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `freshpick-backup-${todayISO(0)}.json`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast('Backup scaricato!');
+      const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'});
+      const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
     }
-
-    function importBackupJSON(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.orders) || !Array.isArray(data.clients)) throw new Error();
-          state.clients = data.clients; state.orders = data.orders; state.cashClosures = data.cashClosures || [];
-          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
-          showToast('Backup importato!');
-        } catch (err) { showToast('File backup non valido'); }
-        finally { event.target.value = ''; }
-      };
-      reader.readAsText(file);
+    function importBackupJSON(ev) {
+      const f = ev.target.files[0]; if(!f)return; const r = new FileReader();
+      r.onload = e => { try{const d=JSON.parse(e.target.result); state.clients=d.clients||[]; state.orders=d.orders||[]; state.cashClosures=d.cashClosures||[]; saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();}catch(err){} };
+      r.readAsText(f);
     }
 
     function bootApp() {
@@ -1154,9 +642,7 @@
       document.getElementById('totale-date').value = todayISO(0);
       renderClientSelect(); updateBadges();
     }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
-    else bootApp();
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootApp); else bootApp();
   </script>
 </body>
 </html>
