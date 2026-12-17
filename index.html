@@ -51,7 +51,6 @@
       padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
-    .btn-install.installed { background: rgba(255,255,255,0.2); color: #ffffff; }
     .badge-pending {
       background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
       padding: 7px 10px; border-radius: 999px; white-space: nowrap;
@@ -132,7 +131,7 @@
     .agg-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--border); gap: 10px; }
     .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
     .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; }
-    .client-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .client-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -293,6 +292,7 @@
     <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
 
+  <!-- Modal Aggiungi / Modifica Cliente -->
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
       <h3 id="modal-client-title" class="modal-title">Nuovo Cliente</h3>
@@ -303,6 +303,19 @@
       <div class="row">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-client')">Annulla</button>
         <button type="button" class="btn btn-primary" onclick="saveClientModal()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Conferma Eliminazione Cliente -->
+  <div id="modal-delete-client" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="modal-title" style="color:var(--danger);">Elimina Cliente</h3>
+      <input type="hidden" id="delete-client-id" />
+      <p id="delete-client-msg" style="font-size:15px; margin:0 0 16px; line-height:1.45;"></p>
+      <div class="row">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-delete-client')">Annulla</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteClient()">🗑️ Elimina</button>
       </div>
     </div>
   </div>
@@ -391,6 +404,7 @@
         state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
         state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
       } catch (e) {}
+      if (!Array.isArray(state.clients)) state.clients = [];
       if (!state.clients.some(c => c.id === 'c_banco')) {
         state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
       }
@@ -413,14 +427,13 @@
     }
 
     /* =========================================================
-       PARSER PROGETTATO SUI TUOI 8 ORDINI REALI
+       PARSER
        ========================================================= */
     const WORD_NUMS = {
       'mezzo':0.5,'mezza':0.5,'mezzi':0.5,'mezze':0.5,'½':0.5,'¼':0.25,'¾':0.75,
       '1/2':0.5,'1/4':0.25,'3/4':0.75,'un':1,'uno':1,'una':1,'due':2,'tre':3,
       'quattro':4,'cinque':5,'sei':6,'sette':7,'otto':8,'nove':9,'dieci':10
     };
-
     const UNIT_WORDS_RX = /\b(kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|ceppo|ceppi|costa|coste|gambo|gambi|pianta|piante|piantina|piantine|vaschetta|vaschette|cassetta|cassette|busta|buste|sacchetto|sacchetti|pagnotta|pagnotte|filone|filoni|trancio|tranci|fetta|fette|fettina|fettine|uovo|uova|barattolo|barattoli|bottiglia|bottiglie|lattina|lattine|confezione|confezioni)\b/i;
 
     function mapUnitToken(tok) {
@@ -456,15 +469,9 @@
       if (['confezione','confezioni'].includes(t)) return 'confezione';
       return '';
     }
-
     function cleanPrepAndPunct(s) {
-      return String(s || '')
-        .replace(/^(?:di|d'|del|della|dei|degli|delle|da)[\s.]+/i, '')
-        .replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(s || '').replace(/^(?:di|d'|del|della|dei|degli|delle|da)[\s.]+/i, '').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').replace(/\s+/g, ' ').trim();
     }
-
     function shouldSkipLine(raw) {
       const t = raw.trim();
       if (!t || t.length < 2) return true;
@@ -475,11 +482,8 @@
       if (/^brunelli,\s*padre\s+di\s+giulia$/i.test(t)) return true;
       return false;
     }
-
     function parseQtyFromSpec(spec) {
-      let s = String(spec || '').trim();
-      let qty = null, unit = '', notes = [];
-
+      let s = String(spec || '').trim(), qty = null, unit = '', notes = [];
       const att = s.match(/(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b/i);
       if (att) {
         const rawN = att[1];
@@ -494,39 +498,28 @@
           s = s.replace(numMatch[0], ' ').trim();
         }
         const unitMatch = s.match(UNIT_WORDS_RX);
-        if (unitMatch) {
-          unit = mapUnitToken(unitMatch[1]);
-          s = s.replace(unitMatch[0], ' ').trim();
-        }
+        if (unitMatch) { unit = mapUnitToken(unitMatch[1]); s = s.replace(unitMatch[0], ' ').trim(); }
       }
-
       s = cleanPrepAndPunct(s);
       if (s) notes.push(s);
       return { qty: (typeof qty === 'number' && !isNaN(qty) && qty > 0) ? qty : 1, unit, notes };
     }
-
     function parseLine(rawLine) {
       if (shouldSkipLine(rawLine)) return null;
       const orig = String(rawLine || '').trim();
       let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
       if (!clean) return null;
-
       const uIdx = clean.indexOf('_');
       if (uIdx !== -1) {
         const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
-        const spec = clean.slice(uIdx + 1).replace(/[*]+/g, '').trim();
-        const p = parseQtyFromSpec(spec);
+        const p = parseQtyFromSpec(clean.slice(uIdx + 1).replace(/[*]+/g, '').trim());
         if (!name) return null;
         return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; ') };
       }
-
       let qty = 1, unit = '', name = '', noteParts = [];
-
       const rangeMatch = clean.match(/^(\d+\s+o\s+\d+)\s+(.+)$/i);
       if (rangeMatch) {
-        noteParts.push(rangeMatch[1]);
-        qty = parseFloat(rangeMatch[1]) || 1;
-        clean = rangeMatch[2].trim();
+        noteParts.push(rangeMatch[1]); qty = parseFloat(rangeMatch[1]) || 1; clean = rangeMatch[2].trim();
         const uM = clean.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
         if (uM) { unit = mapUnitToken(uM[1]); clean = clean.slice(uM[0].length).trim(); }
         const condIdx = clean.search(/\b(se\s+|non\s+gross|piccol|grand|altrimenti)/i);
@@ -535,23 +528,17 @@
         if (!name) return null;
         return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
       }
-
       const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
       if (nLead) {
-        qty = parseFloat(nLead[1].replace(',', '.'));
-        unit = 'numero';
-        name = cleanPrepAndPunct(nLead[2]);
+        qty = parseFloat(nLead[1].replace(',', '.')); unit = 'numero'; name = cleanPrepAndPunct(nLead[2]);
         return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: '' };
       }
-
       const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.+)$/i);
       const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
-
       if (leadAtt) {
         const rawN = leadAtt[1];
         qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
-        unit = mapUnitToken(leadAtt[2]);
-        name = leadAtt[3].trim();
+        unit = mapUnitToken(leadAtt[2]); name = leadAtt[3].trim();
       } else if (leadSep) {
         const rawN = leadSep[1].toLowerCase();
         qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
@@ -565,33 +552,24 @@
           name = trail[1].trim();
           const p = parseQtyFromSpec(trail[2] + (trail[3] || ''));
           qty = p.qty; unit = p.unit; noteParts.push(...p.notes);
-        } else {
-          name = clean;
-        }
+        } else { name = clean; }
       }
-
       const condMatch = name.match(/\b(se\s+.+|non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|altrimenti\s+.+)$/i);
       if (condMatch) { noteParts.push(condMatch[1].trim()); name = name.slice(0, condMatch.index).trim(); }
-
       name = cleanPrepAndPunct(name);
       if (!name) return null;
       return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
     }
-
     function parseWhatsAppText() {
       const raw = document.getElementById('wa-text').value;
       if (!raw.trim()) { showToast('Incolla prima un messaggio'); return; }
-      const lines = raw.replace(/\r\n/g, '\n').split(/\n+|;/);
       const out = [];
-      for (const l of lines) {
+      for (const l of raw.replace(/\r\n/g, '\n').split(/\n+|;/)) {
         const item = parseLine(l);
         if (item && item.name) out.push(item);
       }
-      state.parsedDraft = out;
-      renderParsedDraft();
-      showToast(`Estratti ${out.length} prodotti!`);
+      state.parsedDraft = out; renderParsedDraft(); showToast(`Estratti ${out.length} prodotti!`);
     }
-
     function renderParsedDraft() {
       const c = document.getElementById('parsed-container');
       if (!state.parsedDraft.length) { c.innerHTML = ''; return; }
@@ -607,13 +585,11 @@
         </div>
       `).join('') + `</div>`;
     }
-
     function updateDraftItem(i, f, v) { if (state.parsedDraft[i]) state.parsedDraft[i][f] = f==='qty' ? (parseFloat(v)||0) : v; }
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
     function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
     function fillExampleMessage() {
-      document.getElementById('wa-text').value =
-        "*Monica Guidotti*\nN. 6 clementine\n1/2kg di biete\nN. 1 cavolfiore\n\n*Brunelli*\nMezzo chilo di noci\n2 minestroni\n\nBuona sera\nOrdine x Ivana domani:\n2 finocchi se stanno a 2,50 come domenica scorsa\n6hg di cicoria.\n1 o 2 piante d' insalata se non sono troppo grandi.\nGrazie.";
+      document.getElementById('wa-text').value = "*Monica Guidotti*\nN. 6 clementine\n1/2kg di biete\n2 minestroni";
       parseWhatsAppText();
     }
 
@@ -637,8 +613,8 @@
     }
 
     function openEditClientModal(id) {
-      const c = state.clients.find(x => x.id === id);
-      if (!c) return;
+      const c = state.clients.find(x => String(x.id) === String(id));
+      if (!c) { showToast('Cliente non trovato'); return; }
       document.getElementById('modal-client-title').textContent = 'Modifica Cliente';
       document.getElementById('edit-client-id').value = c.id;
       document.getElementById('new-client-name').value = c.name || '';
@@ -648,22 +624,24 @@
       setTimeout(() => document.getElementById('new-client-name').focus(), 60);
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+      if (id === 'modal-client') document.getElementById('edit-client-id').value = '';
+      if (id === 'modal-delete-client') document.getElementById('delete-client-id').value = '';
+    }
 
     function saveClientModal() {
       const name = document.getElementById('new-client-name').value.trim();
       if (!name) { showToast('Inserisci il nome del cliente'); return; }
-      const editId = document.getElementById('edit-client-id').value;
+      const editId = document.getElementById('edit-client-id').value.trim();
       const phone = document.getElementById('new-client-phone').value.trim();
       const notes = document.getElementById('new-client-notes').value.trim();
 
       if (editId) {
-        const c = state.clients.find(x => x.id === editId);
-        if (!c) return;
-        c.name = name;
-        c.phone = phone;
-        c.notes = notes;
-        state.orders.forEach(o => { if (o.clientId === editId) o.clientName = name; });
+        const c = state.clients.find(x => String(x.id) === editId);
+        if (!c) { showToast('Errore: cliente non trovato'); return; }
+        c.name = name; c.phone = phone; c.notes = notes;
+        state.orders.forEach(o => { if (String(o.clientId) === editId) o.clientName = name; });
         saveAllData();
         renderClientSelect(editId);
         renderClientsCRM();
@@ -673,7 +651,7 @@
         return;
       }
 
-      const nc = { id: 'c_'+Date.now(), name, phone, notes };
+      const nc = { id: 'c_' + Date.now(), name, phone, notes };
       state.clients.push(nc);
       saveAllData();
       renderClientSelect(nc.id);
@@ -682,29 +660,34 @@
       showToast('Cliente salvato (A–Z)!');
     }
 
-    function deleteClient(id) {
-      if (id === 'c_banco') { showToast('Cliente Banco non può essere eliminato'); return; }
-      const c = state.clients.find(x => x.id === id);
-      if (!c) return;
-      const hasOrders = state.orders.some(o => o.clientId === id);
-      const msg = hasOrders
-        ? `Eliminare "${c.name}"? I suoi ordini esistenti verranno riassegnati a Cliente Banco.`
-        : `Eliminare definitivamente "${c.name}"?`;
-      if (!confirm(msg)) return;
+    function openDeleteClientModal(id) {
+      if (String(id) === 'c_banco') { showToast('Cliente Banco non può essere eliminato'); return; }
+      const c = state.clients.find(x => String(x.id) === String(id));
+      if (!c) { showToast('Cliente non trovato'); return; }
+      const ordCount = state.orders.filter(o => String(o.clientId) === String(id)).length;
+      document.getElementById('delete-client-id').value = c.id;
+      document.getElementById('delete-client-msg').textContent = ordCount > 0
+        ? `Eliminare "${c.name}"? Ha ${ordCount} ordini salvati che verranno riassegnati a Cliente Banco.`
+        : `Eliminare definitivamente "${c.name}" dalla lista clienti?`;
+      document.getElementById('modal-delete-client').classList.add('open');
+    }
 
-      if (hasOrders) {
-        state.orders.forEach(o => {
-          if (o.clientId === id) {
-            o.clientId = 'c_banco';
-            if (!o.note) o.note = `Ex cliente: ${c.name}`;
-          }
-        });
-      }
-      state.clients = state.clients.filter(x => x.id !== id);
+    function confirmDeleteClient() {
+      const id = document.getElementById('delete-client-id').value.trim();
+      if (!id || id === 'c_banco') return;
+      const c = state.clients.find(x => String(x.id) === id);
+      state.orders.forEach(o => {
+        if (String(o.clientId) === id) {
+          o.clientId = 'c_banco';
+          if (c && !o.note) o.note = `Ex cliente: ${c.name}`;
+        }
+      });
+      state.clients = state.clients.filter(x => String(x.id) !== id);
       saveAllData();
       renderClientSelect();
       renderClientsCRM();
       renderBanco();
+      closeModal('modal-delete-client');
       showToast('Cliente eliminato');
     }
 
@@ -791,7 +774,7 @@
       document.getElementById('crm-clients-list').innerHTML = !list.length
         ? `<div class="card empty-state">Nessun cliente trovato.</div>`
         : list.map(c => {
-            const ord = state.orders.filter(o => o.clientId === c.id);
+            const ord = state.orders.filter(o => String(o.clientId) === String(c.id));
             const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
             return `
               <div class="card">
@@ -803,7 +786,7 @@
                   </div>
                   <div class="client-actions">
                     <button type="button" class="btn btn-outline btn-sm" onclick="openEditClientModal('${c.id}')">✏️ Modifica</button>
-                    ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">🗑️</button>` : ''}
+                    ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="openDeleteClientModal('${c.id}')">🗑️ Elimina</button>` : ''}
                   </div>
                 </div>
                 <div style="display:flex; gap:12px; margin-top:8px; font-size:12px; font-weight:800; color:var(--text-muted);">
@@ -821,7 +804,17 @@
     }
     function importBackupJSON(ev) {
       const f = ev.target.files[0]; if(!f)return; const r = new FileReader();
-      r.onload = e => { try{const d=JSON.parse(e.target.result); state.clients=d.clients||[]; state.orders=d.orders||[]; state.cashClosures=d.cashClosures||[]; saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();}catch(err){} };
+      r.onload = e => {
+        try {
+          const d = JSON.parse(e.target.result);
+          state.clients = d.clients || [];
+          state.orders = d.orders || [];
+          state.cashClosures = d.cashClosures || [];
+          if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
+          showToast('Backup importato!');
+        } catch(err) { showToast('File JSON non valido'); }
+      };
       r.readAsText(f);
     }
 
