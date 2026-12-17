@@ -47,697 +47,229 @@
       --shadow: none;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 16px;
-      line-height: 1.4;
-      min-height: 100vh;
+      font-size: 16px; line-height: 1.4; min-height: 100vh;
       overscroll-behavior-y: contain;
     }
 
-    body {
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px);
-    }
+    body { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px); }
 
     header.topbar {
-      position: sticky;
-      top: 0;
-      z-index: 900;
+      position: sticky; top: 0; z-index: 900;
       background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
       color: #ffffff;
       padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
 
-    body.dirty-hands header.topbar {
-      background: #000000;
-      border-bottom: 2px solid #ffd600;
-      color: #ffd600;
-    }
+    body.dirty-hands header.topbar { background: #000000; border-bottom: 2px solid #ffd600; color: #ffd600; }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: #ffffff; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      flex-shrink: 0;
-      background: #ffffff;
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: -0.2px;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      opacity: 0.9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .btn-install {
-      background: #ffffff;
-      color: #1b5e20;
-      border: none;
-      border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      background: #ffffff; color: #1b5e20; border: none; border-radius: 999px;
+      padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    .btn-install.installed {
-      background: rgba(255,255,255,0.2);
-      color: #ffffff;
-    }
+    .btn-install.installed { background: rgba(255,255,255,0.2); color: #ffffff; }
 
     .badge-pending {
-      background: #f59e0b;
-      color: #1a1200;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 7px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
+      background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
+      padding: 7px 10px; border-radius: 999px; white-space: nowrap;
     }
 
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
+    main { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
 
     .card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 
     .step-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: var(--primary);
+      display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;
+      text-transform: uppercase; letter-spacing: 0.3px; color: var(--primary);
     }
 
     .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      flex-shrink: 0;
+      width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #ffffff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
     }
 
-    body.dirty-hands .step-num {
-      color: #000000;
+    body.dirty-hands .step-num { color: #000000; }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+
+    input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select, textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text); font-size: 16px; font-family: inherit; outline: none;
     }
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 
-    input[type="text"],
-    input[type="number"],
-    input[type="tel"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 16px;
-      font-family: inherit;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .row > * {
-      flex: 1;
-    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 14px;
-      border-radius: 11px;
-      border: 1.5px solid transparent;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-      text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 14px; border-radius: 11px; border: 1.5px solid transparent;
+      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; text-align: center;
       transition: transform 0.06s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    body.dirty-hands .btn-primary { color: #000000; }
+    .btn-accent { background: var(--accent); color: var(--accent-text); }
+    .btn-soft { background: var(--primary-light); color: var(--primary); border-color: var(--border); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
+    .btn-block { width: 100%; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    body.dirty-hands .btn-primary {
-      color: #000000;
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .btn-soft {
-      background: var(--primary-light);
-      color: var(--primary);
-      border-color: var(--border);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger-light);
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 13px;
-      border-radius: 9px;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .parsed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .parsed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 
     .parsed-row {
-      background: var(--surface-alt);
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      padding: 9px;
-      display: grid;
-      grid-template-columns: 74px 124px 1fr 36px;
-      gap: 6px;
-      align-items: center;
+      background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 9px; display: grid; grid-template-columns: 74px 124px 1fr 36px; gap: 6px; align-items: center;
     }
 
-    .parsed-row input,
-    .parsed-row select {
-      padding: 8px 7px;
-      font-size: 14px;
-      border-radius: 8px;
-    }
-
-    .parsed-note {
-      grid-column: 1 / -1;
-      margin-top: 2px;
-    }
-
-    .parsed-note input {
-      font-size: 13px;
-      padding: 6px 9px;
-      background: var(--surface);
-    }
+    .parsed-row input, .parsed-row select { padding: 8px 7px; font-size: 14px; border-radius: 8px; }
+    .parsed-note { grid-column: 1 / -1; margin-top: 2px; }
+    .parsed-note input { font-size: 13px; padding: 6px 9px; background: var(--surface); }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--danger-light);
-      color: var(--danger);
-      font-weight: 800;
-      font-size: 16px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--danger-light); color: var(--danger); font-weight: 800; font-size: 16px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
 
-    .banco-toolbar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .banco-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 
     .toggle-pill {
-      padding: 12px 10px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      padding: 12px 10px; border-radius: 12px; border: 2px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
     }
 
-    .toggle-pill.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
+    .toggle-pill.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dirty-hands .toggle-pill.active { color: #000000; }
 
-    body.dirty-hands .toggle-pill.active {
-      color: #000000;
-    }
+    .order-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 12px; }
+    .order-card.completed { opacity: 0.72; border-style: dashed; }
 
-    .order-card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px;
-      margin-bottom: 12px;
-    }
-
-    .order-card.completed {
-      opacity: 0.72;
-      border-style: dashed;
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .order-client {
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .order-meta {
-      font-size: 13px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
+    .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .order-client { font-size: 18px; font-weight: 900; }
+    .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
 
     .order-note-banner {
-      background: var(--primary-light);
-      color: var(--text);
-      border-left: 4px solid var(--accent);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 9px;
+      background: var(--primary-light); color: var(--text); border-left: 4px solid var(--accent);
+      padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 9px;
     }
 
     .pick-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 11px 10px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-alt);
-      margin-bottom: 7px;
-      cursor: pointer;
-      user-select: none;
+      display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px;
+      border: 1.5px solid var(--border); background: var(--surface-alt); margin-bottom: 7px; cursor: pointer; user-select: none;
     }
 
-    body.dirty-hands .pick-item {
-      padding: 15px 12px;
-      border-width: 2px;
-    }
-
-    .pick-item.checked {
-      background: var(--primary-light);
-      border-color: var(--primary);
-    }
-
-    .pick-item.checked .pick-label {
-      text-decoration: line-through;
-      opacity: 0.68;
-    }
+    body.dirty-hands .pick-item { padding: 15px 12px; border-width: 2px; }
+    .pick-item.checked { background: var(--primary-light); border-color: var(--primary); }
+    .pick-item.checked .pick-label { text-decoration: line-through; opacity: 0.68; }
 
     .pick-check {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: 2px solid var(--primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 900;
-      flex-shrink: 0;
-      background: var(--surface);
-      color: var(--primary);
+      width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--primary);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+      flex-shrink: 0; background: var(--surface); color: var(--primary);
     }
 
-    body.dirty-hands .pick-check {
-      width: 34px;
-      height: 34px;
-    }
+    body.dirty-hands .pick-check { width: 34px; height: 34px; }
+    .pick-item.checked .pick-check { background: var(--primary); color: #ffffff; }
+    body.dirty-hands .pick-item.checked .pick-check { color: #000000; }
 
-    .pick-item.checked .pick-check {
-      background: var(--primary);
-      color: #ffffff;
-    }
+    .pick-qty { font-weight: 900; font-size: 17px; color: var(--primary); white-space: nowrap; }
+    body.dirty-hands .pick-qty { font-size: 20px; }
+    .pick-label { font-size: 16px; font-weight: 700; flex: 1; }
+    body.dirty-hands .pick-label { font-size: 19px; }
+    .pick-subnote { display: block; font-size: 13px; color: var(--text-muted); font-weight: 600; }
 
-    body.dirty-hands .pick-item.checked .pick-check {
-      color: #000000;
-    }
+    .order-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .receipt-box { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; }
+    .receipt-box input { max-width: 115px; font-weight: 800; }
 
-    .pick-qty {
-      font-weight: 900;
-      font-size: 17px;
-      color: var(--primary);
-      white-space: nowrap;
-    }
-
-    body.dirty-hands .pick-qty {
-      font-size: 20px;
-    }
-
-    .pick-label {
-      font-size: 16px;
-      font-weight: 700;
-      flex: 1;
-    }
-
-    body.dirty-hands .pick-label {
-      font-size: 19px;
-    }
-
-    .pick-subnote {
-      display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .order-footer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .receipt-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-      min-width: 170px;
-    }
-
-    .receipt-box input {
-      max-width: 115px;
-      font-weight: 800;
-    }
-
-    .agg-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-
-    .agg-row:last-child {
-      border-bottom: none;
-    }
-
-    .agg-name {
-      font-weight: 800;
-      font-size: 16px;
-      text-transform: capitalize;
-    }
-
-    .agg-qty {
-      font-weight: 900;
-      font-size: 16px;
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
+    .agg-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border-bottom: 1px solid var(--border); gap: 10px; }
+    .agg-row:last-child { border-bottom: none; }
+    .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
+    .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
 
     nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 1000;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--surface);
-      border-top: 2px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      box-shadow: 0 -3px 12px rgba(0,0,0,0.08);
+      background: var(--surface); border-top: 2px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); box-shadow: 0 -3px 12px rgba(0,0,0,0.08);
     }
 
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-      position: relative;
+      border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; cursor: pointer; position: relative;
     }
 
-    .nav-btn .nav-icon {
-      font-size: 21px;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-      background: var(--primary-light);
-    }
+    .nav-btn .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); background: var(--primary-light); }
 
     .nav-badge {
-      position: absolute;
-      top: 6px;
-      right: 22%;
-      background: var(--danger);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 999px;
+      position: absolute; top: 6px; right: 22%; background: var(--danger); color: #ffffff;
+      font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
     }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.65);
-      z-index: 2000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000;
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      background: var(--surface);
-      color: var(--text);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      max-width: 440px;
-      width: 100%;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+      border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
     }
 
-    .modal-title {
-      font-size: 18px;
-      font-weight: 900;
-      margin: 0 0 10px;
-      color: var(--primary);
-    }
+    .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
 
     .toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #162118;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      z-index: 2500;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-      display: none;
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; z-index: 2500; box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+      display: none; max-width: 90vw; text-align: center;
     }
 
-    .toast.show {
-      display: block;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--surface-alt);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--primary);
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
+    .toast.show { display: block; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
+    .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 
     @media (max-width: 400px) {
-      .parsed-row {
-        grid-template-columns: 64px 108px 1fr 34px;
-      }
+      .parsed-row { grid-template-columns: 64px 108px 1fr 34px; }
     }
   </style>
 </head>
@@ -792,12 +324,11 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
         <label for="wa-text">Incolla qui il messaggio del cliente</label>
-        <textarea id="wa-text" placeholder="Es. 2 kg patate gialle, 3 n mele, 2 nr meloni, 600g macinato scelto tagliato fine, 1 kg alici spinate, 2 pagnotte..."></textarea>
+        <textarea id="wa-text" placeholder="Es. *Valerie*&#10;1 kg di clementine&#10;4 kiwi&#10;1 ministrone&#10;2 finocchi&#10;4 carote"></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
         </div>
-
         <div id="parsed-container" style="margin-top:12px;"></div>
       </div>
 
@@ -809,7 +340,6 @@
         <button type="button" id="btn-dirty-hands" class="toggle-pill" onclick="toggleDirtyHands()">🖐️ Mani Sporche</button>
         <button type="button" id="btn-wake-lock" class="toggle-pill" onclick="toggleWakeLock()">☀️ Schermo Acceso</button>
       </div>
-
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <div>
@@ -830,26 +360,13 @@
           <button type="button" class="btn btn-danger btn-sm" onclick="confirmClearCompleted()">🗑️ Svuota completati</button>
         </div>
       </div>
-
       <div id="banco-orders-list"></div>
-
       <div class="card">
-        <div class="card-header">
-          <div class="step-title">💶 Chiusura Cassa Giornaliera</div>
-        </div>
+        <div class="card-header"><div class="step-title">💶 Chiusura Cassa Giornaliera</div></div>
         <div class="stat-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="cash-today-total">€ 0,00</div>
-            <div class="stat-lbl">Incasso Giorno</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="cash-today-orders">0</div>
-            <div class="stat-lbl">Ordini Chiusi</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="cash-today-avg">€ 0,00</div>
-            <div class="stat-lbl">Media Scontrino</div>
-          </div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-total">€ 0,00</div><div class="stat-lbl">Incasso Giorno</div></div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-orders">0</div><div class="stat-lbl">Ordini Chiusi</div></div>
+          <div class="stat-box"><div class="stat-val" id="cash-today-avg">€ 0,00</div><div class="stat-lbl">Media Scontrino</div></div>
         </div>
         <button type="button" class="btn btn-primary btn-block" onclick="closeDailyCash()">🔒 Registra Chiusura Cassa di Oggi</button>
         <div id="cash-history-list" style="margin-top:12px;"></div>
@@ -863,10 +380,7 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="copyShoppingList()">📋 Copia Lista</button>
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <div>
-            <label for="totale-date">Data preparazione</label>
-            <input type="date" id="totale-date" onchange="renderTotale()" />
-          </div>
+          <div><label for="totale-date">Data preparazione</label><input type="date" id="totale-date" onchange="renderTotale()" /></div>
           <div>
             <label for="totale-scope">Includi</label>
             <select id="totale-scope" onchange="renderTotale()">
@@ -878,7 +392,6 @@
         </div>
         <button type="button" class="btn btn-outline btn-sm btn-block" onclick="clearTotaleDate()">Mostra tutte le date</button>
       </div>
-
       <div class="card" id="totale-list-card"></div>
     </section>
 
@@ -890,13 +403,9 @@
         </div>
         <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
       </div>
-
       <div id="crm-clients-list"></div>
-
       <div class="card">
-        <div class="card-header">
-          <div class="step-title">💾 Backup &amp; Condivisione Dati</div>
-        </div>
+        <div class="card-header"><div class="step-title">💾 Backup &amp; Condivisione Dati</div></div>
         <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
           I dati sono salvati sul tuo dispositivo. Esporta il file JSON per fare una copia di sicurezza o inviarlo su WhatsApp a un collega.
         </p>
@@ -910,40 +419,18 @@
   </main>
 
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')">
-      <span class="nav-icon">➕</span>
-      <span>Nuovo</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')">
-      <span class="nav-icon">🧺</span>
-      <span>Banco</span>
-      <span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')">
-      <span class="nav-icon">📋</span>
-      <span>Totale</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')">
-      <span class="nav-icon">👥</span>
-      <span>Clienti</span>
-    </button>
+    <button type="button" class="nav-btn active" data-tab="nuovo" onclick="switchTab('nuovo')"><span class="nav-icon">➕</span><span>Nuovo</span></button>
+    <button type="button" class="nav-btn" data-tab="banco" onclick="switchTab('banco')"><span class="nav-icon">🧺</span><span>Banco</span><span class="nav-badge" id="nav-pending-badge" style="display:none;">0</span></button>
+    <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span class="nav-icon">📋</span><span>Totale</span></button>
+    <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span class="nav-icon">👥</span><span>Clienti</span></button>
   </nav>
 
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
       <h3 class="modal-title">Nuovo Cliente</h3>
-      <div style="margin-bottom:10px;">
-        <label for="new-client-name">Nome e Cognome *</label>
-        <input type="text" id="new-client-name" placeholder="Es. Maria Bianchi" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label for="new-client-phone">Telefono / WhatsApp</label>
-        <input type="tel" id="new-client-phone" placeholder="Es. 333 1234567" />
-      </div>
-      <div style="margin-bottom:14px;">
-        <label for="new-client-notes">Indirizzo / Preferenze</label>
-        <input type="text" id="new-client-notes" placeholder="Es. Via Roma 12, suonare interno 3" />
-      </div>
+      <div style="margin-bottom:10px;"><label for="new-client-name">Nome e Cognome *</label><input type="text" id="new-client-name" placeholder="Es. Maria Bianchi" /></div>
+      <div style="margin-bottom:10px;"><label for="new-client-phone">Telefono / WhatsApp</label><input type="tel" id="new-client-phone" placeholder="Es. 333 1234567" /></div>
+      <div style="margin-bottom:14px;"><label for="new-client-notes">Indirizzo / Preferenze</label><input type="text" id="new-client-notes" placeholder="Es. Via Roma 12, suonare interno 3" /></div>
       <div class="row">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-client')">Annulla</button>
         <button type="button" class="btn btn-primary" onclick="saveNewClient()">Salva Cliente</button>
@@ -960,70 +447,37 @@
   </div>
 
   <script>
-    /* =========================================================
-       1. PWA MANIFEST & ICONA FRESHPICK
-       ========================================================= */
     function buildAppIconDataURL(size) {
       const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
+      canvas.width = size; canvas.height = size;
       const ctx = canvas.getContext('2d');
-
       const r = size * 0.22;
       ctx.fillStyle = '#1b5e20';
       ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(size - r, 0);
-      ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r);
-      ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size);
-      ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath(); ctx.fill();
 
-      // Medaglione chiaro interno
       ctx.fillStyle = '#f1f8e9';
-      ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.5, size * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(size * 0.5, size * 0.5, size * 0.35, 0, Math.PI * 2); ctx.fill();
 
-      // Foglia fresca centrale (identità FreshPick)
       ctx.fillStyle = '#2e7d32';
       ctx.beginPath();
       ctx.moveTo(size * 0.31, size * 0.62);
       ctx.quadraticCurveTo(size * 0.34, size * 0.27, size * 0.69, size * 0.29);
       ctx.quadraticCurveTo(size * 0.67, size * 0.64, size * 0.31, size * 0.62);
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
 
-      // Nervatura centrale della foglia
-      ctx.strokeStyle = '#c8e6c9';
-      ctx.lineWidth = Math.max(2, size * 0.024);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(size * 0.34, size * 0.59);
-      ctx.lineTo(size * 0.64, size * 0.34);
-      ctx.stroke();
+      ctx.strokeStyle = '#c8e6c9'; ctx.lineWidth = Math.max(2, size * 0.024); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(size * 0.34, size * 0.59); ctx.lineTo(size * 0.64, size * 0.34); ctx.stroke();
 
-      // Badge spunta giallo oro in basso a destra
       ctx.fillStyle = '#ffd600';
-      ctx.beginPath();
-      ctx.arc(size * 0.69, size * 0.69, size * 0.13, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(size * 0.69, size * 0.69, size * 0.13, 0, Math.PI * 2); ctx.fill();
 
-      ctx.strokeStyle = '#144918';
-      ctx.lineWidth = Math.max(2, size * 0.032);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(size * 0.635, size * 0.69);
-      ctx.lineTo(size * 0.675, size * 0.735);
-      ctx.lineTo(size * 0.75, size * 0.645);
-      ctx.stroke();
-
+      ctx.strokeStyle = '#144918'; ctx.lineWidth = Math.max(2, size * 0.032); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(size * 0.635, size * 0.69); ctx.lineTo(size * 0.675, size * 0.735); ctx.lineTo(size * 0.75, size * 0.645); ctx.stroke();
       return canvas.toDataURL('image/png');
     }
 
@@ -1033,105 +487,45 @@
       try {
         const icon192 = buildAppIconDataURL(192);
         const icon512 = buildAppIconDataURL(512);
-
         document.getElementById('header-logo').src = icon192;
         document.getElementById('pwa-icon').href = icon192;
         document.getElementById('pwa-apple-icon').href = icon192;
-
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
         const scopeUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
-
         const manifestObj = {
-          name: 'FreshPick - Ordini Freschi & Banco',
-          short_name: 'FreshPick',
+          name: 'FreshPick - Ordini Freschi & Banco', short_name: 'FreshPick',
           description: 'Gestione ordini WhatsApp, picking banco e cassa per freschi e sfusi',
-          start_url: baseUrl,
-          scope: scopeUrl,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#1b5e20',
-          theme_color: '#1b5e20',
+          start_url: baseUrl, scope: scopeUrl, display: 'standalone', orientation: 'portrait',
+          background_color: '#1b5e20', theme_color: '#1b5e20',
           icons: [
             { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
             { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
+        document.getElementById('pwa-manifest').setAttribute(
+          'href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj))
+        );
+      } catch (err) {}
 
-        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        document.getElementById('pwa-manifest').setAttribute('href', manifestDataUrl);
-      } catch (err) {
-        console.warn('PWA init warning:', err);
-      }
-
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) {
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
         const btn = document.getElementById('install-app-btn');
-        btn.textContent = '✅ App Attiva';
-        btn.classList.add('installed');
+        btn.textContent = '✅ App Attiva'; btn.classList.add('installed');
       }
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('install-app-btn');
-      btn.textContent = '📲 Installa App';
-      btn.classList.remove('installed');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById('install-app-btn');
-      btn.textContent = '✅ Installata';
-      btn.classList.add('installed');
-      showToast('FreshPick installata con successo!');
-    });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+    window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; showToast('FreshPick installata!'); });
 
     async function handleInstallClick() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          deferredInstallPrompt = null;
-        }
-        return;
-      }
-
-      const ua = navigator.userAgent.toLowerCase();
-      const isIOS = /iphone|ipad|ipod/.test(ua);
-      const body = document.getElementById('install-modal-body');
-
-      if (isIOS) {
-        body.innerHTML = `
-          <p>Su <strong>iPhone / iPad (Safari)</strong>:</p>
-          <ol style="padding-left:20px; margin:8px 0;">
-            <li>Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto) nella barra in basso.</li>
-            <li>Scorri verso il basso e tocca <strong>Aggiungi a schermata Home</strong>.</li>
-            <li>Conferma toccando <strong>Aggiungi</strong> in alto a destra.</li>
-          </ol>
-        `;
-      } else {
-        body.innerHTML = `
-          <p>Per installare <strong>FreshPick</strong> con icona e schermo intero su <strong>Android (Chrome)</strong>:</p>
-          <ol style="padding-left:20px; margin:8px 0;">
-            <li>Assicurati di aver aperto il link in <strong>Google Chrome</strong> (non dentro il browser interno di WhatsApp).</li>
-            <li>Tocca i <strong>3 puntini (⋮)</strong> in alto a destra.</li>
-            <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
-          </ol>
-        `;
-      }
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
+      const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+      document.getElementById('install-modal-body').innerHTML = isIOS
+        ? '<p>Su <strong>iPhone / iPad (Safari)</strong>: tocca <strong>Condividi</strong> -> <strong>Aggiungi a schermata Home</strong>.</p>'
+        : '<p>Su <strong>Android (Chrome)</strong>: tocca i <strong>3 puntini (⋮)</strong> -> <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.</p>';
       document.getElementById('modal-install').classList.add('open');
     }
 
-    /* =========================================================
-       2. STATO APPLICAZIONE & PERSISTENZA LOCALSTORAGE
-       ========================================================= */
-    const STORAGE_KEYS = {
-      CLIENTS: 'freshpick_clients_v1',
-      ORDERS: 'freshpick_orders_v1',
-      CASH: 'freshpick_cash_v1'
-    };
-
+    const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v1', ORDERS: 'freshpick_orders_v1', CASH: 'freshpick_cash_v1' };
     const LEGACY_KEYS = {
       CLIENTS: ['ortopick_clients_v3', 'ortopick_clients_v2'],
       ORDERS: ['ortopick_orders_v3', 'ortopick_orders_v2'],
@@ -1139,67 +533,46 @@
     };
 
     const UNITS = [
-      'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
+      '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
       'mazzo', 'mazzetto', 'cespo', 'pianta', 'piantina',
       'cassetta', 'vaschetta', 'retina', 'grappolo', 'spicchio', 'fetta', 'casco',
       'fettina', 'bistecca', 'trancio', 'filetto', 'costata', 'braciola',
       'spiedino', 'involtino', 'polpetta', 'salsiccia', 'coscia', 'ala',
-      'pollo', 'coniglio', 'pesce',
-      'pagnotta', 'filone', 'panino', 'ciabatta', 'focaccia', 'pizza',
-      'trancio_pizza', 'cornetto', 'ciambella', 'torta', 'crostata',
+      'pollo', 'coniglio', 'pesce', 'pagnotta', 'filone', 'panino', 'ciabatta',
+      'focaccia', 'pizza', 'trancio_pizza', 'cornetto', 'ciambella', 'torta', 'crostata',
       'etto', 'busta', 'bustina', 'sacchetto', 'confezione', 'barattolo',
       'vasetto', 'bottiglia', 'bottiglietta', 'lattina', 'cartone', 'uovo',
       'forma', 'rotolo', 'scatola'
     ];
 
-    let state = {
-      clients: [],
-      orders: [],
-      cashClosures: [],
-      parsedDraft: [],
-      dirtyHands: false,
-      wakeLock: null
-    };
+    let state = { clients: [], orders: [], cashClosures: [], parsedDraft: [], dirtyHands: false, wakeLock: null };
 
     function todayISO(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      const d = new Date(); d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function formatDateIT(iso) {
       if (!iso) return '-';
-      const parts = iso.split('-');
-      if (parts.length !== 3) return iso;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
     }
 
-    function formatEuro(num) {
-      const n = Number(num) || 0;
-      return '€ ' + n.toFixed(2).replace('.', ',');
-    }
+    function formatEuro(num) { return '€ ' + (Number(num) || 0).toFixed(2).replace('.', ','); }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
+      el.textContent = msg; el.classList.add('show');
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function readFirstAvailable(primaryKey, fallbackKeys) {
-      const rawPrimary = localStorage.getItem(primaryKey);
-      if (rawPrimary !== null) {
-        try { return JSON.parse(rawPrimary); } catch (e) {}
-      }
+      const rawP = localStorage.getItem(primaryKey);
+      if (rawP !== null) { try { return JSON.parse(rawP); } catch (e) {} }
       for (const k of fallbackKeys) {
         const raw = localStorage.getItem(k);
-        if (raw !== null) {
-          try { return JSON.parse(raw); } catch (e) {}
-        }
+        if (raw !== null) { try { return JSON.parse(raw); } catch (e) {} }
       }
       return [];
     }
@@ -1208,16 +581,13 @@
       state.clients = readFirstAvailable(STORAGE_KEYS.CLIENTS, LEGACY_KEYS.CLIENTS);
       state.orders = readFirstAvailable(STORAGE_KEYS.ORDERS, LEGACY_KEYS.ORDERS);
       state.cashClosures = readFirstAvailable(STORAGE_KEYS.CASH, LEGACY_KEYS.CASH);
-
       if (!Array.isArray(state.clients) || state.clients.length === 0) {
         state.clients = [
           { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' },
           { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' }
         ];
-        saveAllData();
-      } else {
-        saveAllData();
       }
+      saveAllData();
     }
 
     function saveAllData() {
@@ -1225,9 +595,7 @@
         localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
         localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
         localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
-      } catch (e) {
-        console.warn('Storage save warning:', e);
-      }
+      } catch (e) {}
       updateBadges();
     }
 
@@ -1235,16 +603,12 @@
       const pendingCount = state.orders.filter(o => !o.completed).length;
       document.getElementById('header-pending-badge').textContent = `${pendingCount} da preparare`;
       const navBadge = document.getElementById('nav-pending-badge');
-      if (pendingCount > 0) {
-        navBadge.textContent = pendingCount;
-        navBadge.style.display = 'inline-block';
-      } else {
-        navBadge.style.display = 'none';
-      }
+      navBadge.textContent = pendingCount;
+      navBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
     }
 
     /* =========================================================
-       3. PARSER LOCALE POTENZIATO (TUTTE LE UNITÀ + ESTRAZIONE)
+       PARSER LOCALE: QUANTITÀ REALE, UNITÀ OPZIONALE (""), PULIZIA "DI"
        ========================================================= */
     const UNIT_MATCHERS = [
       { unit: 'trancio_pizza', rx: /^tranci(?:o)?\s+(?:di\s+|d')?pizza\b/i },
@@ -1308,29 +672,22 @@
       { unit: 'pz', rx: /^(?:pz|pezz[oi])\b/i }
     ];
 
-    const ATTACHED_UNIT_RX = /^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz|nr|n|etto|etti|mazzo|mazzi|cespo|cespi|busta|buste|vaschetta|vaschette|cassetta|cassette|pagnotta|pagnotte|trancio|tranci|fetta|fette)\b\s*(.*)$/i;
-
     const NUMBER_WORDS = {
       'mezzo': 0.5, 'mezza': 0.5, 'mezzi': 0.5, 'mezze': 0.5,
       'un quarto': 0.25, 'una quarta': 0.25, '1/4': 0.25,
-      'tre quarti': 0.75, '3/4': 0.75,
-      '1/2': 0.5,
-      'un': 1, 'uno': 1, 'una': 1,
-      'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
-      'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10,
-      'undici': 11, 'dodici': 12
+      'tre quarti': 0.75, '3/4': 0.75, '1/2': 0.5,
+      'un': 1, 'uno': 1, 'una': 1, 'due': 2, 'tre': 3, 'quattro': 4,
+      'cinque': 5, 'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10
     };
 
     const PREP_NOTE_PATTERNS = [
-      /\b(senza\s+(?:spine|lische|semi|nocciolo|ossa|pelle|buccia)|gi[àa]\s+(?:spinate?|pulit[aeoi]|tagliat[aeoi]|affettat[aeoi]|sfilettat[aeoi]|eviscerat[aeoi]|squamat[aeoi])|tagliat[aeoi]\s+(?:fine|finemente|a\s+fette|a\s+dadini|a\s+pezz[oi]|a\s+straccetti|a\s+bastoncini)|non\s+tropp[ao]\s+(?:matur[aeoi]|acerba?)|ben\s+matur[aeoi]|molto\s+matur[aeoi]|non\s+trattat[aeoi]|biologic[hoaie]|freschissim[aeoi]|da\s+cucina|da\s+sugo|da\s+arrosto)\b/gi
+      /\b(senza\s+(?:spine|lische|semi|nocciolo|ossa|pelle|buccia)|gi[àa]\s+(?:spinate?|pulit[aeoi]|tagliat[aeoi]|affettat[aeoi]|sfilettat[aeoi]|eviscerat[aeoi]|squamat[aeoi])|tagliat[aeoi]\s+(?:fine|finemente|a\s+fette|a\s+dadini|a\s+pezz[oi]|a\s+straccetti|a\s+bastoncini)|non\s+tropp[ao]\s+(?:matur[aeoi]|acerba?)|ben\s+matur[aeoi]|molto\s+matur[aeoi]|non\s+trattat[aeoi]|biologic[hoaie]|freschissim[aeoi])\b/gi
     ];
 
     function parseQuantityValue(token) {
       if (!token) return null;
       const clean = token.trim().toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, clean)) {
-        return NUMBER_WORDS[clean];
-      }
+      if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, clean)) return NUMBER_WORDS[clean];
       const frac = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
       if (frac) {
         const den = parseFloat(frac[2]);
@@ -1340,57 +697,28 @@
       return isNaN(num) ? null : num;
     }
 
-    function splitMessageIntoCandidates(rawText) {
-      const normalized = String(rawText || '')
-        .replace(/\r\n/g, '\n')
-        .replace(/\b(?:ciao|buongiorno|buonasera|salve|giorno|sera)\b[!.,:\s]*/gi, '\n')
-        .replace(/\b(?:vorrei|prendo|mi\s+dai|mi\s+metti|mi\s+fai|mi\s+prepari|aggiungi|poi\s+anche|e\s+poi|per\s+favore|grazie(?:\s+mille)?)\b/gi, ' ');
-
-      const primaryChunks = normalized.split(/\n+|;/);
-      const candidates = [];
-
-      for (const chunk of primaryChunks) {
-        const commaParts = chunk.split(/,(?!\d)/);
-        for (const part of commaParts) {
-          const trimmed = part.trim();
-          if (!trimmed) continue;
-
-          // Spezza sequenze multi-ordine sulla stessa riga, es. "2 kg patate 3 n mele 500g pomodori"
-          const boundaryPattern = /\s+(?=(?:\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?|mezzo|mezza|mezzi|mezze|un\s+quarto|tre\s+quarti|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s*(?:kg|hg|gr|g|pz|numero|nr\.?|n\.?|etto|etti|porzione|porzioni|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|pianta|piante|piantina|piantine|cassetta|cassette|vaschetta|vaschette|retina|retine|grappolo|grappoli|spicchio|spicchi|fetta|fette|casco|caschi|fettina|fettine|bistecca|bistecche|trancio|tranci|filetto|filetti|costata|costate|braciola|braciole|spiedino|spiedini|involtino|involtini|polpetta|polpette|salsiccia|salsicce|coscia|cosce|ala|ali|pollo|polli|coniglio|conigli|pesce|pesci|pagnotta|pagnotte|filone|filoni|panino|panini|ciabatta|ciabatte|focaccia|focacce|pizza|pizze|cornetto|cornetti|ciambella|ciambelle|torta|torte|crostata|crostate|busta|buste|bustina|bustine|sacchetto|sacchetti|confezione|confezioni|barattolo|barattoli|vasetto|vasetti|bottiglia|bottiglie|bottiglietta|bottigliette|lattina|lattine|cartone|cartoni|uovo|uova|forma|forme|rotolo|rotoli|scatola|scatole|[a-zàèéìòù]{3,}))/gi;
-
-          const subParts = trimmed.split(boundaryPattern);
-          for (const sp of subParts) {
-            const s = sp.trim();
-            if (s.length >= 2) candidates.push(s);
-          }
-        }
-      }
-
-      return candidates;
+    function cleanPrepositions(str) {
+      return String(str || '').replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '').trim();
     }
 
-    function parseSingleSegment(segment) {
-      let text = String(segment || '')
+    function parseSingleLine(line) {
+      let text = String(line || '')
         .replace(/^[-•*▪︎➤👉✅✔️•\d+.)\]/]+\s*/, '')
+        .replace(/\b(?:vorrei|prendo|mi\s+dai|mi\s+metti|mi\s+fai|aggiungi|per\s+favore|grazie)\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 
       if (!text || text.length < 2) return null;
-
-      // Ignora frasi puramente di saluto o chiusura
-      if (/^(?:ok|va bene|perfetto|ottimo|grazie|ciao|buonanotte|a dopo)$/i.test(text)) {
-        return null;
-      }
+      // Ignora intestazioni tipo *Valerie* o saluti
+      if (/^\*[^*]+\*$/.test(line.trim())) return null;
+      if (/^(?:ciao|buongiorno|buonasera|salve|ok|va bene|perfetto|grazie)$/i.test(text)) return null;
 
       const extractedNotes = [];
-
-      // Estrai note tra parentesi tonde o quadre
       text = text.replace(/[\[(]([^\]\)]+)[\])]/g, (_, inner) => {
         if (inner.trim()) extractedNotes.push(inner.trim());
         return ' ';
       }).replace(/\s+/g, ' ').trim();
 
-      // Estrai note dopo trattino " - "
       const dashParts = text.split(/\s+-\s+/);
       if (dashParts.length > 1) {
         text = dashParts[0].trim();
@@ -1400,79 +728,56 @@
       }
 
       let qty = 1;
-      let unit = 'pz';
+      let unit = '';
       let rest = text;
 
-      // Caso 1: quantità attaccata all'unità (es. "500g", "2kg", "3nr", "2n")
-      const attachedMatch = rest.match(ATTACHED_UNIT_RX);
+      // Quantità attaccata all'unità (es. 500g, 2kg, 3nr)
+      const attachedMatch = rest.match(/^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.*)$/i);
       if (attachedMatch) {
-        const parsedAttachedQty = parseQuantityValue(attachedMatch[1]);
-        if (parsedAttachedQty !== null) qty = parsedAttachedQty;
-
-        const rawAttUnit = attachedMatch[2].toLowerCase();
-        if (rawAttUnit === 'gr') unit = 'g';
-        else if (rawAttUnit === 'nr' || rawAttUnit === 'n') unit = 'numero';
-        else if (rawAttUnit === 'etti') unit = 'etto';
-        else if (rawAttUnit === 'mazzi') unit = 'mazzo';
-        else if (rawAttUnit === 'cespi') unit = 'cespo';
-        else if (rawAttUnit === 'buste') unit = 'busta';
-        else if (rawAttUnit === 'vaschette') unit = 'vaschetta';
-        else if (rawAttUnit === 'cassette') unit = 'cassetta';
-        else if (rawAttUnit === 'pagnotte') unit = 'pagnotta';
-        else if (rawAttUnit === 'tranci') unit = 'trancio';
-        else if (rawAttUnit === 'fette') unit = 'fetta';
-        else unit = rawAttUnit;
-
-        rest = attachedMatch[3].replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+        const qVal = parseQuantityValue(attachedMatch[1]);
+        if (qVal !== null) qty = qVal;
+        const uRaw = attachedMatch[2].toLowerCase();
+        if (uRaw === 'gr') unit = 'g';
+        else if (uRaw === 'nr' || uRaw === 'n') unit = 'numero';
+        else if (uRaw === 'etti') unit = 'etto';
+        else unit = uRaw;
+        rest = cleanPrepositions(attachedMatch[3]);
       } else {
-        // Caso 2: quantità separata (numeri, decimali, frazioni, parole)
-        const qtyMatch = rest.match(/^(un\s+quarto|una\s+quarta|tre\s+quarti|mezzo|mezza|mezzi|mezze|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\b\s*(.*)$/i);
+        // Quantità iniziale separata (es. "1 kg di clementine", "4 kiwi", "2 finocchi")
+        const qtyMatch = rest.match(/^(un\s+quarto|una\s+quarta|tre\s+quarti|mezzo|mezza|mezzi|mezze|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\b\s*(.*)$/i);
         if (qtyMatch) {
-          const parsedQ = parseQuantityValue(qtyMatch[1]);
-          if (parsedQ !== null) qty = parsedQ;
+          const qVal = parseQuantityValue(qtyMatch[1]);
+          if (qVal !== null) qty = qVal;
           rest = qtyMatch[2].trim();
         }
 
-        // Gestione caso particolare "un nr ..." o "2 n ..." o "3 NR ..."
         const nDirectMatch = rest.match(/^(?:n\.?|nr\.?|numero)(?:\s+|$)(.*)$/i);
         if (nDirectMatch) {
           unit = 'numero';
-          rest = nDirectMatch[1].replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+          rest = cleanPrepositions(nDirectMatch[1]);
         } else {
-          // Cerca unità di misura tra tutte quelle del catalogo
-          let foundUnit = false;
           for (const matcher of UNIT_MATCHERS) {
             const uMatch = rest.match(matcher.rx);
             if (uMatch) {
               unit = matcher.unit;
-              rest = rest.slice(uMatch[0].length).replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
-              foundUnit = true;
+              rest = cleanPrepositions(rest.slice(uMatch[0].length));
               break;
             }
           }
-
-          // Se non c'è unità esplicita dopo il numero, lascia 'pz' (o 'numero' se l'utente preferisce)
-          if (!foundUnit) {
-            rest = rest.replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
-          }
+          rest = cleanPrepositions(rest);
         }
       }
 
-      // Estrai eventuali frasi tipiche di lavorazione/maturazione come note
       for (const rx of PREP_NOTE_PATTERNS) {
-        rest = rest.replace(rx, (match) => {
-          extractedNotes.push(match.trim());
-          return ' ';
-        }).replace(/\s+/g, ' ').trim();
+        rest = rest.replace(rx, (m) => { extractedNotes.push(m.trim()); return ' '; }).replace(/\s+/g, ' ').trim();
       }
 
-      // Pulisci punteggiatura residua ai bordi
-      rest = rest.replace(/^[,.;:!?]+|[,.;:!?]+$/g, '').trim();
+      rest = cleanPrepositions(rest.replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim());
       if (!rest) return null;
 
       return {
         qty: qty,
-        unit: UNITS.includes(unit) ? unit : 'pz',
+        unit: UNITS.includes(unit) ? unit : '',
         name: rest.charAt(0).toUpperCase() + rest.slice(1),
         note: extractedNotes.join('; ')
       };
@@ -1480,18 +785,16 @@
 
     function parseWhatsAppText() {
       const raw = document.getElementById('wa-text').value;
-      if (!raw.trim()) {
-        showToast('Incolla prima un messaggio WhatsApp');
-        return;
-      }
+      if (!raw.trim()) { showToast('Incolla prima un messaggio WhatsApp'); return; }
 
-      const candidates = splitMessageIntoCandidates(raw);
+      const lines = raw.replace(/\r\n/g, '\n').split(/\n+|;/);
       const results = [];
 
-      for (const cand of candidates) {
-        const parsed = parseSingleSegment(cand);
-        if (parsed && parsed.name) {
-          results.push(parsed);
+      for (const line of lines) {
+        const commaParts = line.split(/,(?!\d)/);
+        for (const cp of commaParts) {
+          const parsed = parseSingleLine(cp);
+          if (parsed && parsed.name) results.push(parsed);
         }
       }
 
@@ -1508,10 +811,7 @@
 
     function renderParsedDraft() {
       const container = document.getElementById('parsed-container');
-      if (state.parsedDraft.length === 0) {
-        container.innerHTML = '';
-        return;
-      }
+      if (state.parsedDraft.length === 0) { container.innerHTML = ''; return; }
 
       container.innerHTML = `
         <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">
@@ -1522,7 +822,7 @@
             <div class="parsed-row">
               <input type="number" step="any" min="0" value="${item.qty}" onchange="updateDraftItem(${idx}, 'qty', this.value)" aria-label="Quantità" />
               <select onchange="updateDraftItem(${idx}, 'unit', this.value)" aria-label="Unità di misura">
-                ${UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                ${UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u === '' ? '— (nessuna)' : u}</option>`).join('')}
               </select>
               <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraftItem(${idx}, 'name', this.value)" placeholder="Nome prodotto" />
               <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})" title="Elimina riga">✕</button>
@@ -1537,58 +837,35 @@
 
     function updateDraftItem(index, field, value) {
       if (!state.parsedDraft[index]) return;
-      if (field === 'qty') {
-        state.parsedDraft[index].qty = parseFloat(value) || 0;
-      } else {
-        state.parsedDraft[index][field] = value;
-      }
+      state.parsedDraft[index][field] = field === 'qty' ? (parseFloat(value) || 0) : value;
     }
 
-    function removeDraftItem(index) {
-      state.parsedDraft.splice(index, 1);
-      renderParsedDraft();
-    }
-
-    function addEmptyParsedRow() {
-      state.parsedDraft.push({ qty: 1, unit: 'kg', name: '', note: '' });
-      renderParsedDraft();
-    }
+    function removeDraftItem(index) { state.parsedDraft.splice(index, 1); renderParsedDraft(); }
+    function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
 
     function fillExampleMessage() {
       document.getElementById('wa-text').value =
-        "Ciao! Per oggi vorrei:\n" +
-        "2 kg patate gialle\n" +
-        "3 n mele annurche, 2 nr meloni gialli\n" +
-        "600g macinato scelto di manzo tagliato fine\n" +
-        "1 kg alici già spinate\n" +
-        "2 pagnotte di grano duro, 1 vaschetta fragole (maturi)";
+        "*Valerie*\n" +
+        "1 kg di clementine\n" +
+        "1 kg di arance\n" +
+        "4 kiwi\n" +
+        "1 ministrone\n" +
+        "2 finocchi\n" +
+        "4 carote";
       parseWhatsAppText();
     }
 
-    /* =========================================================
-       4. SALVATAGGIO ORDINI, CLIENTI E NAVIGAZIONE
-       ========================================================= */
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function setOrderDateOffset(days) {
-      document.getElementById('order-date').value = todayISO(days);
-    }
+    function setOrderDateOffset(days) { document.getElementById('order-date').value = todayISO(days); }
 
     function renderClientSelect(selectedId = null) {
       const search = (document.getElementById('client-search').value || '').toLowerCase().trim();
       const select = document.getElementById('order-client');
       const currentVal = selectedId || select.value;
-
-      const filtered = state.clients.filter(c =>
-        c.name.toLowerCase().includes(search) || (c.phone && c.phone.toLowerCase().includes(search))
-      );
-
+      const filtered = state.clients.filter(c => c.name.toLowerCase().includes(search) || (c.phone && c.phone.toLowerCase().includes(search)));
       select.innerHTML = filtered.map(c =>
         `<option value="${c.id}" ${c.id === currentVal ? 'selected' : ''}>${escapeHtml(c.name)}${c.phone ? ' (' + escapeHtml(c.phone) + ')' : ''}</option>`
       ).join('');
@@ -1599,38 +876,21 @@
       document.getElementById('new-client-phone').value = '';
       document.getElementById('new-client-notes').value = '';
       document.getElementById('modal-client').classList.add('open');
-      setTimeout(() => {
-        const inp = document.getElementById('new-client-name');
-        if (inp) inp.focus();
-      }, 60);
+      setTimeout(() => { const inp = document.getElementById('new-client-name'); if (inp) inp.focus(); }, 60);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function saveNewClient() {
       const name = document.getElementById('new-client-name').value.trim();
-      const phone = document.getElementById('new-client-phone').value.trim();
-      const notes = document.getElementById('new-client-notes').value.trim();
-
-      if (!name) {
-        showToast('Inserisci il nome del cliente');
-        return;
-      }
-
+      if (!name) { showToast('Inserisci il nome del cliente'); return; }
       const newClient = {
-        id: 'c_' + Date.now(),
-        name,
-        phone,
-        notes
+        id: 'c_' + Date.now(), name,
+        phone: document.getElementById('new-client-phone').value.trim(),
+        notes: document.getElementById('new-client-notes').value.trim()
       };
-
       state.clients.unshift(newClient);
-      saveAllData();
-      renderClientSelect(newClient.id);
-      renderClientsCRM();
-      closeModal('modal-client');
+      saveAllData(); renderClientSelect(newClient.id); renderClientsCRM(); closeModal('modal-client');
       showToast('Cliente salvato!');
     }
 
@@ -1640,46 +900,31 @@
       const date = document.getElementById('order-date').value || todayISO(0);
       const note = document.getElementById('order-note').value.trim();
 
-      if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) {
-        parseWhatsAppText();
-      }
+      if (state.parsedDraft.length === 0 && document.getElementById('wa-text').value.trim()) parseWhatsAppText();
 
       const validItems = state.parsedDraft
         .filter(i => i.name && i.name.trim().length > 0)
         .map((i, idx) => ({
           id: 'item_' + Date.now() + '_' + idx,
           qty: Number(i.qty) || 1,
-          unit: i.unit || 'pz',
+          unit: i.unit || '',
           name: i.name.trim(),
           note: (i.note || '').trim(),
           picked: false
         }));
 
-      if (validItems.length === 0) {
-        showToast('Aggiungi almeno un prodotto prima di salvare');
-        return;
-      }
+      if (validItems.length === 0) { showToast('Aggiungi almeno un prodotto prima di salvare'); return; }
 
-      const newOrder = {
-        id: 'ord_' + Date.now(),
-        clientId: client.id,
-        clientName: client.name,
-        date: date,
-        note: note,
-        items: validItems,
-        receiptAmount: 0,
-        completed: false,
-        createdAt: new Date().toISOString()
-      };
-
-      state.orders.unshift(newOrder);
+      state.orders.unshift({
+        id: 'ord_' + Date.now(), clientId: client.id, clientName: client.name,
+        date, note, items: validItems, receiptAmount: 0, completed: false, createdAt: new Date().toISOString()
+      });
       saveAllData();
 
       document.getElementById('wa-text').value = '';
       document.getElementById('order-note').value = '';
       state.parsedDraft = [];
       renderParsedDraft();
-
       showToast('Ordine salvato! Passato al Banco');
       switchTab('banco');
     }
@@ -1687,20 +932,13 @@
     function switchTab(tabName) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      const targetView = document.getElementById('view-' + tabName);
-      const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
-      if (targetView) targetView.classList.add('active');
-      if (targetBtn) targetBtn.classList.add('active');
-
+      document.getElementById('view-' + tabName)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`)?.classList.add('active');
       if (tabName === 'banco') renderBanco();
       if (tabName === 'totale') renderTotale();
       if (tabName === 'clienti') renderClientsCRM();
     }
 
-    /* =========================================================
-       5. BANCO (PICKING, MANI SPORCHE, SCHERMO ACCESO, CASSA)
-       ========================================================= */
     function toggleDirtyHands() {
       state.dirtyHands = !state.dirtyHands;
       document.body.classList.toggle('dirty-hands', state.dirtyHands);
@@ -1712,50 +950,27 @@
       const btn = document.getElementById('btn-wake-lock');
       if (state.wakeLock) {
         try { await state.wakeLock.release(); } catch (e) {}
-        state.wakeLock = null;
-        btn.classList.remove('active');
-        showToast('Blocco schermo automatico ripristinato');
-        return;
+        state.wakeLock = null; btn.classList.remove('active'); showToast('Blocco schermo ripristinato'); return;
       }
-
       if ('wakeLock' in navigator) {
         try {
           state.wakeLock = await navigator.wakeLock.request('screen');
-          btn.classList.add('active');
-          showToast('Schermo mantenuto acceso');
-          state.wakeLock.addEventListener('release', () => {
-            state.wakeLock = null;
-            btn.classList.remove('active');
-          });
-        } catch (err) {
-          btn.classList.add('active');
-          showToast('Schermo attivo (modalità banco)');
-        }
-      } else {
-        btn.classList.toggle('active');
-        showToast('Schermo attivo (usa luminosità alta al banco)');
-      }
+          btn.classList.add('active'); showToast('Schermo mantenuto acceso');
+          state.wakeLock.addEventListener('release', () => { state.wakeLock = null; btn.classList.remove('active'); });
+        } catch (err) { btn.classList.add('active'); showToast('Schermo attivo'); }
+      } else { btn.classList.toggle('active'); showToast('Schermo attivo'); }
     }
 
-    function clearBancoDateFilter() {
-      document.getElementById('banco-filter-date').value = '';
-      renderBanco();
-    }
+    function clearBancoDateFilter() { document.getElementById('banco-filter-date').value = ''; renderBanco(); }
 
     function renderBanco() {
       const filterDate = document.getElementById('banco-filter-date').value;
       const filterStatus = document.getElementById('banco-filter-status').value;
       const container = document.getElementById('banco-orders-list');
-
       let list = state.orders.slice();
-      if (filterDate) {
-        list = list.filter(o => o.date === filterDate);
-      }
-      if (filterStatus === 'pending') {
-        list = list.filter(o => !o.completed);
-      } else if (filterStatus === 'completed') {
-        list = list.filter(o => o.completed);
-      }
+      if (filterDate) list = list.filter(o => o.date === filterDate);
+      if (filterStatus === 'pending') list = list.filter(o => !o.completed);
+      else if (filterStatus === 'completed') list = list.filter(o => o.completed);
 
       if (list.length === 0) {
         container.innerHTML = `<div class="card empty-state">Nessun ordine trovato per questo filtro.</div>`;
@@ -1773,14 +988,12 @@
                   ${order.completed ? '↩️ Riapri' : '✅ Chiudi Ordine'}
                 </button>
               </div>
-
               ${order.note ? `<div class="order-note-banner">📌 ${escapeHtml(order.note)}</div>` : ''}
-
               <div>
                 ${order.items.map(item => `
                   <div class="pick-item ${item.picked ? 'checked' : ''}" onclick="togglePickItem('${order.id}', '${item.id}')">
                     <div class="pick-check">${item.picked ? '✓' : ''}</div>
-                    <div class="pick-qty">${item.qty} ${escapeHtml(item.unit)}</div>
+                    <div class="pick-qty">${item.qty}${item.unit ? ' ' + escapeHtml(item.unit) : ''}</div>
                     <div class="pick-label">
                       ${escapeHtml(item.name)}
                       ${item.note ? `<span class="pick-subnote">Nota: ${escapeHtml(item.note)}</span>` : ''}
@@ -1788,12 +1001,10 @@
                   </div>
                 `).join('')}
               </div>
-
               <div class="order-footer">
                 <div class="receipt-box">
                   <span style="font-weight:800; font-size:13px;">Scontrino €:</span>
-                  <input type="number" step="0.01" min="0" value="${order.receiptAmount || ''}" placeholder="0.00"
-                    onchange="updateOrderReceipt('${order.id}', this.value)" />
+                  <input type="number" step="0.01" min="0" value="${order.receiptAmount || ''}" placeholder="0.00" onchange="updateOrderReceipt('${order.id}', this.value)" />
                 </div>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${order.id}')">🗑️ Elimina</button>
               </div>
@@ -1801,312 +1012,151 @@
           `;
         }).join('');
       }
-
       renderCashBox();
     }
 
     function togglePickItem(orderId, itemId) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) return;
-      const item = order.items.find(i => i.id === itemId);
+      const item = state.orders.find(o => o.id === orderId)?.items.find(i => i.id === itemId);
       if (!item) return;
-      item.picked = !item.picked;
-      saveAllData();
-      renderBanco();
+      item.picked = !item.picked; saveAllData(); renderBanco();
     }
 
     function toggleOrderCompleted(orderId) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
       order.completed = !order.completed;
-      if (order.completed) {
-        order.items.forEach(i => i.picked = true);
-      }
-      saveAllData();
-      renderBanco();
-      showToast(order.completed ? 'Ordine segnato come completato' : 'Ordine riaperto');
+      if (order.completed) order.items.forEach(i => i.picked = true);
+      saveAllData(); renderBanco(); showToast(order.completed ? 'Ordine completato' : 'Ordine riaperto');
     }
 
     function updateOrderReceipt(orderId, val) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
-      order.receiptAmount = parseFloat(val) || 0;
-      saveAllData();
-      renderCashBox();
-      showToast('Importo scontrino aggiornato');
+      order.receiptAmount = parseFloat(val) || 0; saveAllData(); renderCashBox(); showToast('Scontrino aggiornato');
     }
 
     function deleteOrder(orderId) {
       if (!confirm('Eliminare definitivamente questo ordine?')) return;
-      state.orders = state.orders.filter(o => o.id !== orderId);
-      saveAllData();
-      renderBanco();
-      showToast('Ordine eliminato');
+      state.orders = state.orders.filter(o => o.id !== orderId); saveAllData(); renderBanco(); showToast('Ordine eliminato');
     }
 
     function confirmClearCompleted() {
-      const completedCount = state.orders.filter(o => o.completed).length;
-      if (completedCount === 0) {
-        showToast('Nessun ordine completato da rimuovere');
-        return;
-      }
-      if (!confirm(`Vuoi eliminare ${completedCount} ordini già completati?`)) return;
-      state.orders = state.orders.filter(o => !o.completed);
-      saveAllData();
-      renderBanco();
-      showToast('Ordini completati rimossi');
+      const n = state.orders.filter(o => o.completed).length;
+      if (n === 0) { showToast('Nessun ordine completato'); return; }
+      if (!confirm(`Eliminare ${n} ordini completati?`)) return;
+      state.orders = state.orders.filter(o => !o.completed); saveAllData(); renderBanco(); showToast('Completati rimossi');
     }
 
     function renderCashBox() {
       const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
       const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
       const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
-      const avg = dayOrders.length > 0 ? total / dayOrders.length : 0;
-
       document.getElementById('cash-today-total').textContent = formatEuro(total);
       document.getElementById('cash-today-orders').textContent = dayOrders.length;
-      document.getElementById('cash-today-avg').textContent = formatEuro(avg);
-
-      const historyEl = document.getElementById('cash-history-list');
-      if (state.cashClosures.length === 0) {
-        historyEl.innerHTML = '';
-        return;
-      }
-
-      historyEl.innerHTML = `
-        <div style="font-size:13px; font-weight:800; margin-bottom:6px; color:var(--text-muted);">Ultime chiusure registrate:</div>
-        ${state.cashClosures.slice(0, 5).map(c => `
-          <div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-alt); border-radius:8px; margin-bottom:5px; font-size:13px; font-weight:700;">
-            <span>📅 ${formatDateIT(c.date)} (${c.ordersCount} ordini)</span>
-            <span style="color:var(--primary); font-weight:900;">${formatEuro(c.total)}</span>
-          </div>
-        `).join('')}
-      `;
+      document.getElementById('cash-today-avg').textContent = formatEuro(dayOrders.length ? total / dayOrders.length : 0);
+      const hist = document.getElementById('cash-history-list');
+      hist.innerHTML = state.cashClosures.length === 0 ? '' :
+        `<div style="font-size:13px; font-weight:800; margin-bottom:6px; color:var(--text-muted);">Ultime chiusure:</div>` +
+        state.cashClosures.slice(0, 5).map(c =>
+          `<div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--surface-alt); border-radius:8px; margin-bottom:5px; font-size:13px; font-weight:700;"><span>📅 ${formatDateIT(c.date)} (${c.ordersCount})</span><span style="color:var(--primary); font-weight:900;">${formatEuro(c.total)}</span></div>`
+        ).join('');
     }
 
     function closeDailyCash() {
       const refDate = document.getElementById('banco-filter-date').value || todayISO(0);
       const dayOrders = state.orders.filter(o => o.date === refDate && (o.completed || o.receiptAmount > 0));
       const total = dayOrders.reduce((sum, o) => sum + (Number(o.receiptAmount) || 0), 0);
-
-      const closure = {
-        id: 'cash_' + Date.now(),
-        date: refDate,
-        total: total,
-        ordersCount: dayOrders.length,
-        closedAt: new Date().toISOString()
-      };
-
-      state.cashClosures.unshift(closure);
-      saveAllData();
-      renderCashBox();
-      showToast(`Chiusura cassa ${formatDateIT(refDate)} salvata: ${formatEuro(total)}`);
+      state.cashClosures.unshift({ id: 'cash_' + Date.now(), date: refDate, total, ordersCount: dayOrders.length, closedAt: new Date().toISOString() });
+      saveAllData(); renderCashBox(); showToast(`Chiusura cassa ${formatDateIT(refDate)}: ${formatEuro(total)}`);
     }
 
-    /* =========================================================
-       6. TOTALE MAGAZZINO AGGREGATO
-       ========================================================= */
-    function clearTotaleDate() {
-      document.getElementById('totale-date').value = '';
-      renderTotale();
-    }
+    function clearTotaleDate() { document.getElementById('totale-date').value = ''; renderTotale(); }
 
     function getAggregatedItems() {
       const filterDate = document.getElementById('totale-date').value;
       const scope = document.getElementById('totale-scope').value;
       const map = new Map();
-
       state.orders.forEach(order => {
         if (filterDate && order.date !== filterDate) return;
         if (scope !== 'all_orders' && order.completed) return;
-
         order.items.forEach(item => {
           if (scope === 'unpicked' && item.picked) return;
           const key = `${item.name.trim().toLowerCase()}__${item.unit}`;
-          if (!map.has(key)) {
-            map.set(key, {
-              name: item.name.trim(),
-              unit: item.unit,
-              qty: 0
-            });
-          }
+          if (!map.has(key)) map.set(key, { name: item.name.trim(), unit: item.unit, qty: 0 });
           map.get(key).qty += Number(item.qty) || 0;
         });
       });
-
       return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
     }
 
     function renderTotale() {
       const items = getAggregatedItems();
       const card = document.getElementById('totale-list-card');
-
-      if (items.length === 0) {
-        card.innerHTML = `<div class="empty-state">Nessun articolo da riepilogare con i filtri attuali.</div>`;
-        return;
-      }
-
-      card.innerHTML = items.map(it => `
-        <div class="agg-row">
-          <div class="agg-name">${escapeHtml(it.name)}</div>
-          <div class="agg-qty">${Number(it.qty.toFixed(3))} ${escapeHtml(it.unit)}</div>
-        </div>
-      `).join('');
+      card.innerHTML = items.length === 0
+        ? `<div class="empty-state">Nessun articolo da riepilogare.</div>`
+        : items.map(it => `<div class="agg-row"><div class="agg-name">${escapeHtml(it.name)}</div><div class="agg-qty">${Number(it.qty.toFixed(3))}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</div></div>`).join('');
     }
 
     function copyShoppingList() {
       const items = getAggregatedItems();
-      if (items.length === 0) {
-        showToast('Lista vuota da copiare');
-        return;
-      }
-
+      if (items.length === 0) { showToast('Lista vuota'); return; }
       const d = document.getElementById('totale-date').value;
-      const header = `📋 LISTA PREPARAZIONE FRESHPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`;
-      const lines = items.map(it => `- ${Number(it.qty.toFixed(3))} ${it.unit} ${it.name}`).join('\n');
-      const fullText = header + lines;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullText)
-          .then(() => showToast('Lista copiata negli appunti!'))
-          .catch(() => fallbackCopyText(fullText));
-      } else {
-        fallbackCopyText(fullText);
-      }
+      const fullText = `📋 LISTA PREPARAZIONE FRESHPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n` +
+        items.map(it => `- ${Number(it.qty.toFixed(3))}${it.unit ? ' ' + it.unit : ''} ${it.name}`).join('\n');
+      navigator.clipboard?.writeText(fullText).then(() => showToast('Lista copiata!')).catch(() => {});
     }
 
-    function fallbackCopyText(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Lista copiata!');
-    }
-
-    /* =========================================================
-       7. CRM CLIENTI & BACKUP JSON
-       ========================================================= */
     function renderClientsCRM() {
       const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
       const container = document.getElementById('crm-clients-list');
-
-      const filtered = state.clients.filter(c =>
-        c.name.toLowerCase().includes(q) ||
-        (c.phone && c.phone.toLowerCase().includes(q)) ||
-        (c.notes && c.notes.toLowerCase().includes(q))
-      );
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="card empty-state">Nessun cliente trovato.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(c => {
-        const clientOrders = state.orders.filter(o => o.clientId === c.id);
-        const totalSpent = clientOrders.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
-        const avgSpent = clientOrders.length > 0 ? totalSpent / clientOrders.length : 0;
-
-        return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div>
-                <div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>
-                ${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}
-                ${c.notes ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(c.notes)}</div>` : ''}
-              </div>
-              ${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Elimina</button>` : ''}
-            </div>
-            <div style="display:flex; gap:12px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; font-weight:800; color:var(--text-muted);">
-              <span>Ordini: ${clientOrders.length}</span>
-              <span>Speso: ${formatEuro(totalSpent)}</span>
-              <span>Media: ${formatEuro(avgSpent)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const filtered = state.clients.filter(c => c.name.toLowerCase().includes(q) || (c.phone && c.phone.toLowerCase().includes(q)));
+      container.innerHTML = filtered.length === 0 ? `<div class="card empty-state">Nessun cliente trovato.</div>` :
+        filtered.map(c => {
+          const ord = state.orders.filter(o => o.clientId === c.id);
+          const tot = ord.reduce((s, o) => s + (Number(o.receiptAmount) || 0), 0);
+          return `<div class="card"><div style="display:flex; justify-content:space-between;"><div><div style="font-size:17px; font-weight:900;">${escapeHtml(c.name)}</div>${c.phone ? `<div style="font-size:13px; color:var(--primary); font-weight:700;">📞 ${escapeHtml(c.phone)}</div>` : ''}</div>${c.id !== 'c_banco' ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Elimina</button>` : ''}</div><div style="display:flex; gap:12px; margin-top:8px; font-size:12px; font-weight:800; color:var(--text-muted);"><span>Ordini: ${ord.length}</span><span>Speso: ${formatEuro(tot)}</span></div></div>`;
+        }).join('');
     }
 
-    function deleteClient(clientId) {
-      if (!confirm('Eliminare questo cliente dall\'anagrafica?')) return;
-      state.clients = state.clients.filter(c => c.id !== clientId);
-      saveAllData();
-      renderClientSelect();
-      renderClientsCRM();
-      showToast('Cliente rimosso');
+    function deleteClient(id) {
+      if (!confirm('Eliminare cliente?')) return;
+      state.clients = state.clients.filter(c => c.id !== id); saveAllData(); renderClientSelect(); renderClientsCRM();
     }
 
     function exportBackupJSON() {
-      const payload = {
-        app: 'FreshPick',
-        exportedAt: new Date().toISOString(),
-        clients: state.clients,
-        orders: state.orders,
-        cashClosures: state.cashClosures
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'FreshPick', clients: state.clients, orders: state.orders, cashClosures: state.cashClosures }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `freshpick-backup-${todayISO(0)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON scaricato!');
+      const a = document.createElement('a'); a.href = url; a.download = `freshpick-backup-${todayISO(0)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('Backup scaricato!');
     }
 
     function importBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.orders) || !Array.isArray(data.clients)) {
-            throw new Error('Formato non valido');
-          }
-          if (!confirm(`Importare ${data.orders.length} ordini e ${data.clients.length} clienti? I dati attuali verranno sostituiti.`)) {
-            return;
-          }
-          state.clients = data.clients;
-          state.orders = data.orders;
-          state.cashClosures = Array.isArray(data.cashClosures) ? data.cashClosures : [];
-          saveAllData();
-          renderClientSelect();
-          renderBanco();
-          renderTotale();
-          renderClientsCRM();
-          showToast('Backup importato correttamente!');
-        } catch (err) {
-          showToast('Errore: file backup non valido');
-        } finally {
-          event.target.value = '';
-        }
+          if (!Array.isArray(data.orders) || !Array.isArray(data.clients)) throw new Error();
+          state.clients = data.clients; state.orders = data.orders; state.cashClosures = data.cashClosures || [];
+          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
+          showToast('Backup importato!');
+        } catch (err) { showToast('File backup non valido'); }
+        finally { event.target.value = ''; }
       };
       reader.readAsText(file);
     }
 
-    /* =========================================================
-       8. INIZIALIZZAZIONE
-       ========================================================= */
     function bootApp() {
-      initPWA();
-      loadData();
+      initPWA(); loadData();
       document.getElementById('order-date').value = todayISO(0);
       document.getElementById('banco-filter-date').value = todayISO(0);
       document.getElementById('totale-date').value = todayISO(0);
-      renderClientSelect();
-      updateBadges();
+      renderClientSelect(); updateBadges();
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootApp);
-    } else {
-      bootApp();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
+    else bootApp();
   </script>
 </body>
 </html>
