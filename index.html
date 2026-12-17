@@ -95,10 +95,11 @@
     .parsed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .parsed-row {
       background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 11px;
-      padding: 9px; display: grid; grid-template-columns: 78px 132px 1fr 36px; gap: 6px; align-items: center;
+      padding: 9px; display: grid; grid-template-columns: 74px 1fr 36px; gap: 6px; align-items: center;
     }
-    .parsed-row input, .parsed-row select { padding: 8px 7px; font-size: 14px; border-radius: 8px; }
-    .parsed-note { grid-column: 1 / -1; margin-top: 2px; }
+    .parsed-row input, .parsed-row select { padding: 8px 8px; font-size: 14px; border-radius: 8px; }
+    .parsed-name-row { grid-column: 1 / -1; }
+    .parsed-note { grid-column: 1 / -1; margin-top: 1px; }
     .parsed-note input { font-size: 13px; padding: 6px 9px; background: var(--surface); }
     .icon-btn {
       width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
@@ -196,7 +197,7 @@
           <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
-        <textarea id="wa-text" placeholder="Es. *Patricia*&#10;• mele_ ½ kg. di ciascuna tip.&#10;• clementine_ 1kg&#10;• kiwi_ 1 kg&#10;• uova_ 12"></textarea>
+        <textarea id="wa-text" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
@@ -349,7 +350,7 @@
     const STORAGE_KEYS = { CLIENTS: 'freshpick_clients_v2', ORDERS: 'freshpick_orders_v2', CASH: 'freshpick_cash_v2' };
     const UNITS = [
       '', 'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
-      'mazzo', 'mazzetto', 'cespo', 'pianta', 'piantina',
+      'mazzo', 'mazzetto', 'cespo', 'ceppo', 'costa', 'gambo', 'pianta', 'piantina',
       'cassetta', 'vaschetta', 'retina', 'grappolo', 'spicchio', 'fetta', 'casco',
       'fettina', 'bistecca', 'trancio', 'filetto', 'costata', 'braciola',
       'spiedino', 'involtino', 'polpetta', 'salsiccia', 'coscia', 'ala',
@@ -398,7 +399,7 @@
     }
 
     /* =========================================================
-       PARSER SEMPLICE E AFFIDABILE (QUANTITÀ PRIMA O DOPO)
+       PARSER PROGETTATO SUI TUOI 8 ORDINI REALI
        ========================================================= */
     const WORD_NUMS = {
       'mezzo':0.5,'mezza':0.5,'mezzi':0.5,'mezze':0.5,'½':0.5,'¼':0.25,'¾':0.75,
@@ -406,17 +407,25 @@
       'quattro':4,'cinque':5,'sei':6,'sette':7,'otto':8,'nove':9,'dieci':10
     };
 
+    const UNIT_WORDS_RX = /\b(kg|kilo|kili|chilo|chili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|ceppo|ceppi|costa|coste|gambo|gambi|pianta|piante|piantina|piantine|vaschetta|vaschette|cassetta|cassette|busta|buste|sacchetto|sacchetti|pagnotta|pagnotte|filone|filoni|trancio|tranci|fetta|fette|fettina|fettine|uovo|uova|barattolo|barattoli|bottiglia|bottiglie|lattina|lattine|confezione|confezioni)\b/i;
+
     function mapUnitToken(tok) {
       if (!tok) return '';
       const t = tok.toLowerCase().replace(/\.$/, '');
       if (['n','nr','numero','numeri'].includes(t)) return 'numero';
       if (['kg','kilo','kili','chilo','chili'].includes(t)) return 'kg';
-      if (['hg','etto','etti'].includes(t)) return t.startsWith('ett') ? 'etto' : 'hg';
+      if (['hg'].includes(t)) return 'hg';
+      if (['etto','etti'].includes(t)) return 'etto';
       if (['g','gr','grammi','grammo'].includes(t)) return 'g';
       if (['pz','pezzo','pezzi'].includes(t)) return 'pz';
       if (['mazzo','mazzi'].includes(t)) return 'mazzo';
       if (['mazzetto','mazzetti'].includes(t)) return 'mazzetto';
       if (['cespo','cespi'].includes(t)) return 'cespo';
+      if (['ceppo','ceppi'].includes(t)) return 'ceppo';
+      if (['costa','coste'].includes(t)) return 'costa';
+      if (['gambo','gambi'].includes(t)) return 'gambo';
+      if (['pianta','piante'].includes(t)) return 'pianta';
+      if (['piantina','piantine'].includes(t)) return 'piantina';
       if (['vaschetta','vaschette'].includes(t)) return 'vaschetta';
       if (['cassetta','cassette'].includes(t)) return 'cassetta';
       if (['busta','buste'].includes(t)) return 'busta';
@@ -434,14 +443,34 @@
       return '';
     }
 
+    function cleanPrepAndPunct(s) {
+      return String(s || '')
+        .replace(/^(?:di|d'|del|della|dei|degli|delle|da)[\s.]+/i, '')
+        .replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function shouldSkipLine(raw) {
+      const t = raw.trim();
+      if (!t || t.length < 2) return true;
+      if (/^\*[^*]+\*$/.test(t)) return true;
+      if (/^(?:ciao|buon\s*giorno|buona\s*sera|buongiorno|buonasera|salve|grazie|ok|perfetto|va\s+bene)\.?$/i.test(t)) return true;
+      if (/^ordine\s+(?:x|per)\b/i.test(t)) return true;
+      if (/^cerca\s+di\s+fare\s+un\s+totale\b/i.test(t)) return true;
+      if (/^brunelli,\s*padre\s+di\s+giulia$/i.test(t)) return true;
+      return false;
+    }
+
     function parseQtyFromSpec(spec) {
       let s = String(spec || '').trim();
       let qty = null, unit = '', notes = [];
 
-      // 1) Quantità attaccata all'unità: 500g, 2kg, 3nr
-      const att = s.match(/(\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti|mazzi|mazzo|vaschette|vaschetta|cassette|cassetta|pagnotte|pagnotta|tranci|trancio|fette|fetta)\b/i);
+      // 1) Quantità attaccata all'unità: 500g, 2kg, 6hg, 1/2kg
+      const att = s.match(/(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b/i);
       if (att) {
-        qty = parseFloat(att[1].replace(',', '.'));
+        const rawN = att[1];
+        qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
         unit = mapUnitToken(att[2]);
         s = s.replace(att[0], ' ').trim();
       } else {
@@ -453,43 +482,111 @@
           s = s.replace(numMatch[0], ' ').trim();
         }
         // 3) Unità separata
-        const unitMatch = s.match(/\b(kg|kilo|kili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|vaschetta|vaschette|cassetta|cassette|busta|buste|sacchetto|sacchetti|pagnotta|pagnotte|filone|filoni|trancio|tranci|fetta|fette|fettina|fettine|uovo|uova|barattolo|barattoli|bottiglia|bottiglie|lattina|lattine|confezione|confezioni)\b/i);
+        const unitMatch = s.match(UNIT_WORDS_RX);
         if (unitMatch) {
           unit = mapUnitToken(unitMatch[1]);
           s = s.replace(unitMatch[0], ' ').trim();
         }
       }
 
-      s = s.replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim();
+      s = cleanPrepAndPunct(s);
       if (s) notes.push(s);
       return { qty: (typeof qty === 'number' && !isNaN(qty) && qty > 0) ? qty : 1, unit, notes };
     }
 
     function parseLine(rawLine) {
+      if (shouldSkipLine(rawLine)) return null;
       const orig = String(rawLine || '').trim();
-      if (!orig || /^\*[^*]+\*$/.test(orig)) return null;
-      const clean = orig.replace(/^[-•*▪︎➤👉✅✔️\d+.)\]/]+\s*/, '').trim();
-      if (!clean || /^(?:ciao|buongiorno|grazie|ok)$/i.test(clean)) return null;
 
-      // Caso "_" -> "prodotto_ quantità unità"
+      // Rimuove SOLO simboli elenco (•, -, *) o elenchi puntati tipo "1. ", SENZA cancellare "2 " in "2 minestroni"
+      let clean = orig.replace(/^[-•*▪︎➤👉✅✔️]+\s*/, '').replace(/^\d+[.)]\s+/, '').trim();
+      if (!clean) return null;
+
+      // Caso "_" -> "prodotto_ quantità unità" (es. "mele_ ½ kg. di ciascuna tip.")
       const uIdx = clean.indexOf('_');
       if (uIdx !== -1) {
-        const name = clean.slice(0, uIdx).replace(/[*]+/g, '').replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+        const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
         const spec = clean.slice(uIdx + 1).replace(/[*]+/g, '').trim();
         const p = parseQtyFromSpec(spec);
         if (!name) return null;
         return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; ') };
       }
 
-      // Caso classico -> prova quantità all'inizio, altrimenti in fondo
-      const p = parseQtyFromSpec(clean);
-      const nameOnly = clean
-        .replace(/(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?\s*(?:kg|hg|gr|g|pz|nr|n|etto|etti)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|kg|kilo|kili|hg|etto|etti|gr|g|pz|pezzi|pezzo|n\.?|nr\.?|numero|mazzo|mazzi|cespo|cespi|vaschetta|vaschette|cassetta|cassette|busta|buste|pagnotta|pagnotte|trancio|tranci|fetta|fette|uovo|uova)\b)/gi, ' ')
-        .replace(/^(?:di|d'|del|della|dei|degli|delle|da)\s+/i, '')
-        .replace(/\s+/g, ' ').replace(/^[,.;:!?*]+|[,.;:!?*]+$/g, '').trim();
+      let qty = 1, unit = '', name = '', noteParts = [];
 
-      const finalName = nameOnly || clean;
-      return { qty: p.qty, unit: p.unit, name: finalName.charAt(0).toUpperCase() + finalName.slice(1), note: '' };
+      // Caso speciale "1 o 2 piante d' insalata se non sono troppo grandi"
+      const rangeMatch = clean.match(/^(\d+\s+o\s+\d+)\s+(.+)$/i);
+      if (rangeMatch) {
+        noteParts.push(rangeMatch[1]);
+        qty = parseFloat(rangeMatch[1]) || 1;
+        clean = rangeMatch[2].trim();
+        const uM = clean.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
+        if (uM) {
+          unit = mapUnitToken(uM[1]);
+          clean = clean.slice(uM[0].length).trim();
+        }
+        const condIdx = clean.search(/\b(se\s+|non\s+gross|piccol|grand|altrimenti)/i);
+        if (condIdx !== -1) {
+          noteParts.push(clean.slice(condIdx).trim());
+          clean = clean.slice(0, condIdx).trim();
+        }
+        name = cleanPrepAndPunct(clean);
+        if (!name) return null;
+        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
+      }
+
+      // Caso "N. 6 clementine" / "Nr. 2 limoni"
+      const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
+      if (nLead) {
+        qty = parseFloat(nLead[1].replace(',', '.'));
+        unit = 'numero';
+        name = cleanPrepAndPunct(nLead[2]);
+        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: '' };
+      }
+
+      // Quantità + unità opzionale ALL'INIZIO (es. "2 minestroni", "1/2kg di biete", "Mezzo chilo di noci", "2 kg di.mele annurche")
+      const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.+)$/i);
+      const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
+
+      if (leadAtt) {
+        const rawN = leadAtt[1];
+        qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
+        unit = mapUnitToken(leadAtt[2]);
+        name = leadAtt[3].trim();
+      } else if (leadSep) {
+        const rawN = leadSep[1].toLowerCase();
+        qty = Object.prototype.hasOwnProperty.call(WORD_NUMS, rawN) ? WORD_NUMS[rawN] : parseFloat(rawN.replace(',', '.'));
+        let rest = leadSep[2].trim();
+        const uMatch = rest.match(new RegExp('^' + UNIT_WORDS_RX.source + '(?:\\s+|$|\\.)', 'i'));
+        if (uMatch) {
+          unit = mapUnitToken(uMatch[1]);
+          rest = rest.slice(uMatch[0].length);
+        }
+        name = rest.trim();
+      } else {
+        // Quantità + unità opzionale DOPO il nome (es. "cime di rapa 300 gr", "finocchi 1 se grande altrimenti 2")
+        const trail = clean.match(/^(.+?)\s+(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?(?:\s*(?:kg|hg|gr|g|pz|nr|n|etto|etti))?)\b(.*)$/i);
+        if (trail) {
+          name = trail[1].trim();
+          const p = parseQtyFromSpec(trail[2] + (trail[3] || ''));
+          qty = p.qty;
+          unit = p.unit;
+          noteParts.push(...p.notes);
+        } else {
+          name = clean;
+        }
+      }
+
+      // Estrae note finali condizionali (es. "se stanno a 2,50...", "non grosso", "piccolo")
+      const condMatch = name.match(/\b(se\s+.+|non\s+gross[oaie]|piccol[oaie]|grand[ei]|medi[oaie]|altrimenti\s+.+)$/i);
+      if (condMatch) {
+        noteParts.push(condMatch[1].trim());
+        name = name.slice(0, condMatch.index).trim();
+      }
+
+      name = cleanPrepAndPunct(name);
+      if (!name) return null;
+      return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
     }
 
     function parseWhatsAppText() {
@@ -515,8 +612,8 @@
           <select onchange="updateDraftItem(${idx},'unit',this.value)">
             ${UNITS.map(u => `<option value="${u}" ${it.unit===u?'selected':''}>${u===''?'— (nessuna)':u}</option>`).join('')}
           </select>
-          <input type="text" value="${escapeHtml(it.name)}" onchange="updateDraftItem(${idx},'name',this.value)" />
           <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})">✕</button>
+          <div class="parsed-name-row"><input type="text" value="${escapeHtml(it.name)}" onchange="updateDraftItem(${idx},'name',this.value)" placeholder="Nome prodotto" /></div>
           <div class="parsed-note"><input type="text" value="${escapeHtml(it.note||'')}" onchange="updateDraftItem(${idx},'note',this.value)" placeholder="Nota" /></div>
         </div>
       `).join('') + `</div>`;
@@ -526,7 +623,8 @@
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
     function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
     function fillExampleMessage() {
-      document.getElementById('wa-text').value = "*Patricia*\n• mele_ ½ kg. di ciascuna tip.\n• clementine_ 1kg\n• kiwi_ 1 kg\n• noci_ 500g\n• rucola_ 2 mazzi\n• carote_ 500 g\n• patate_ 2 kg\n• uova_ 12";
+      document.getElementById('wa-text').value =
+        "*Monica Guidotti*\nN. 6 clementine\n1/2kg di biete\nN. 1 cavolfiore\n\n*Brunelli*\nMezzo chilo di noci\n2 minestroni\n\nBuona sera\nOrdine x Ivana domani:\n2 finocchi se stanno a 2,50 come domenica scorsa\n6hg di cicoria.\n1 o 2 piante d' insalata se non sono troppo grandi.\nGrazie.";
       parseWhatsAppText();
     }
 
