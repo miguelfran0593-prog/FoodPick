@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#1b5e20" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="OrtoPick" />
+  <meta name="apple-mobile-web-app-title" content="FreshPick" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>OrtoPick — Gestione Ordini & Banco</title>
+  <title>FreshPick — Ordini Freschi &amp; Banco</title>
   <link id="pwa-manifest" rel="manifest" />
   <link id="pwa-icon" rel="icon" type="image/png" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
@@ -72,7 +72,7 @@
       position: sticky;
       top: 0;
       z-index: 900;
-      background: #1b5e20;
+      background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
       color: #ffffff;
       padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
       display: flex;
@@ -96,9 +96,9 @@
     }
 
     .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       flex-shrink: 0;
       background: #ffffff;
     }
@@ -108,15 +108,15 @@
     }
 
     .brand-title {
-      font-size: 18px;
-      font-weight: 800;
+      font-size: 19px;
+      font-weight: 900;
       letter-spacing: -0.2px;
       line-height: 1.1;
     }
 
     .brand-sub {
       font-size: 11px;
-      opacity: 0.88;
+      opacity: 0.9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -249,7 +249,7 @@
     }
 
     textarea {
-      min-height: 115px;
+      min-height: 120px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -339,7 +339,7 @@
       border-radius: 11px;
       padding: 9px;
       display: grid;
-      grid-template-columns: 74px 112px 1fr 36px;
+      grid-template-columns: 74px 124px 1fr 36px;
       gap: 6px;
       align-items: center;
     }
@@ -736,7 +736,7 @@
 
     @media (max-width: 400px) {
       .parsed-row {
-        grid-template-columns: 64px 98px 1fr 34px;
+        grid-template-columns: 64px 108px 1fr 34px;
       }
     }
   </style>
@@ -745,10 +745,10 @@
 
   <header class="topbar">
     <div class="brand">
-      <img id="header-logo" alt="Logo OrtoPick" />
+      <img id="header-logo" alt="Logo FreshPick" />
       <div class="brand-text">
-        <div class="brand-title">OrtoPick</div>
-        <div class="brand-sub">Ordini WhatsApp &amp; Banco</div>
+        <div class="brand-title">FreshPick</div>
+        <div class="brand-sub">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
       </div>
     </div>
     <div class="header-actions">
@@ -783,7 +783,7 @@
           <button type="button" class="btn btn-outline btn-sm" style="max-width:96px;" onclick="setOrderDateOffset(1)">Domani</button>
         </div>
         <label for="order-note">Note generali ordine (opzionale)</label>
-        <input type="text" id="order-note" placeholder="Es. Consegna ore 18:00, buste doppie, citofono Rossi" />
+        <input type="text" id="order-note" placeholder="Es. Ritiro ore 17:30, sacchetti separati, citofono" />
       </div>
 
       <div class="card">
@@ -792,7 +792,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
         <label for="wa-text">Incolla qui il messaggio del cliente</label>
-        <textarea id="wa-text" placeholder="Es. Ciao! Vorrei 2 kg patate gialle, mezzo kg limoni non trattati, 3 mazzi prezzemolo, 1 cassetta fragole, 4 hg prosciutto cotto..."></textarea>
+        <textarea id="wa-text" placeholder="Es. 2 kg patate gialle, 3 n mele, 2 nr meloni, 600g macinato scelto tagliato fine, 1 kg alici spinate, 2 pagnotte..."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
@@ -953,13 +953,16 @@
 
   <div id="modal-install" class="modal-backdrop">
     <div class="modal-card">
-      <h3 class="modal-title">📲 Installa OrtoPick su Smartphone</h3>
+      <h3 class="modal-title">📲 Installa FreshPick su Smartphone</h3>
       <div id="install-modal-body" style="font-size:14px; line-height:1.5; margin-bottom:14px;"></div>
       <button type="button" class="btn btn-primary btn-block" onclick="closeModal('modal-install')">Ho capito</button>
     </div>
   </div>
 
   <script>
+    /* =========================================================
+       1. PWA MANIFEST & ICONA FRESHPICK
+       ========================================================= */
     function buildAppIconDataURL(size) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -981,45 +984,44 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#e8f5e9';
+      // Medaglione chiaro interno
+      ctx.fillStyle = '#f1f8e9';
       ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.48, size * 0.34, 0, Math.PI * 2);
+      ctx.arc(size * 0.5, size * 0.5, size * 0.35, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#e53935';
+      // Foglia fresca centrale (identità FreshPick)
+      ctx.fillStyle = '#2e7d32';
       ctx.beginPath();
-      ctx.arc(size * 0.39, size * 0.43, size * 0.09, 0, Math.PI * 2);
+      ctx.moveTo(size * 0.31, size * 0.62);
+      ctx.quadraticCurveTo(size * 0.34, size * 0.27, size * 0.69, size * 0.29);
+      ctx.quadraticCurveTo(size * 0.67, size * 0.64, size * 0.31, size * 0.62);
+      ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#fb8c00';
+      // Nervatura centrale della foglia
+      ctx.strokeStyle = '#c8e6c9';
+      ctx.lineWidth = Math.max(2, size * 0.024);
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(size * 0.52, size * 0.41, size * 0.095, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(size * 0.34, size * 0.59);
+      ctx.lineTo(size * 0.64, size * 0.34);
+      ctx.stroke();
 
-      ctx.fillStyle = '#43a047';
-      ctx.beginPath();
-      ctx.arc(size * 0.62, size * 0.44, size * 0.085, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#8d6e63';
-      ctx.fillRect(size * 0.28, size * 0.48, size * 0.44, size * 0.20);
-      ctx.fillStyle = '#6d4c41';
-      ctx.fillRect(size * 0.28, size * 0.54, size * 0.44, size * 0.03);
-      ctx.fillRect(size * 0.28, size * 0.61, size * 0.44, size * 0.03);
-
+      // Badge spunta giallo oro in basso a destra
       ctx.fillStyle = '#ffd600';
       ctx.beginPath();
-      ctx.arc(size * 0.68, size * 0.67, size * 0.12, 0, Math.PI * 2);
+      ctx.arc(size * 0.69, size * 0.69, size * 0.13, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = '#1b5e20';
-      ctx.lineWidth = size * 0.032;
+      ctx.strokeStyle = '#144918';
+      ctx.lineWidth = Math.max(2, size * 0.032);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(size * 0.625, size * 0.67);
-      ctx.lineTo(size * 0.665, size * 0.71);
-      ctx.lineTo(size * 0.74, size * 0.625);
+      ctx.moveTo(size * 0.635, size * 0.69);
+      ctx.lineTo(size * 0.675, size * 0.735);
+      ctx.lineTo(size * 0.75, size * 0.645);
       ctx.stroke();
 
       return canvas.toDataURL('image/png');
@@ -1040,9 +1042,9 @@
         const scopeUrl = baseUrl.endsWith('/') ? baseUrl : baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
 
         const manifestObj = {
-          name: 'OrtoPick - Ordini & Banco',
-          short_name: 'OrtoPick',
-          description: 'Gestione ordini WhatsApp, picking banco e chiusura cassa',
+          name: 'FreshPick - Ordini Freschi & Banco',
+          short_name: 'FreshPick',
+          description: 'Gestione ordini WhatsApp, picking banco e cassa per freschi e sfusi',
           start_url: baseUrl,
           scope: scopeUrl,
           display: 'standalone',
@@ -1082,7 +1084,7 @@
       const btn = document.getElementById('install-app-btn');
       btn.textContent = '✅ Installata';
       btn.classList.add('installed');
-      showToast('OrtoPick installata con successo!');
+      showToast('FreshPick installata con successo!');
     });
 
     async function handleInstallClick() {
@@ -1110,7 +1112,7 @@
         `;
       } else {
         body.innerHTML = `
-          <p>Per installare <strong>OrtoPick</strong> con icona e schermo intero su <strong>Android (Chrome)</strong>:</p>
+          <p>Per installare <strong>FreshPick</strong> con icona e schermo intero su <strong>Android (Chrome)</strong>:</p>
           <ol style="padding-left:20px; margin:8px 0;">
             <li>Assicurati di aver aperto il link in <strong>Google Chrome</strong> (non dentro il browser interno di WhatsApp).</li>
             <li>Tocca i <strong>3 puntini (⋮)</strong> in alto a destra.</li>
@@ -1121,16 +1123,33 @@
       document.getElementById('modal-install').classList.add('open');
     }
 
+    /* =========================================================
+       2. STATO APPLICAZIONE & PERSISTENZA LOCALSTORAGE
+       ========================================================= */
     const STORAGE_KEYS = {
-      CLIENTS: 'ortopick_clients_v3',
-      ORDERS: 'ortopick_orders_v3',
-      CASH: 'ortopick_cash_v3'
+      CLIENTS: 'freshpick_clients_v1',
+      ORDERS: 'freshpick_orders_v1',
+      CASH: 'freshpick_cash_v1'
+    };
+
+    const LEGACY_KEYS = {
+      CLIENTS: ['ortopick_clients_v3', 'ortopick_clients_v2'],
+      ORDERS: ['ortopick_orders_v3', 'ortopick_orders_v2'],
+      CASH: ['ortopick_cash_v3', 'ortopick_cash_v2']
     };
 
     const UNITS = [
-      'kg', 'hg', 'g', 'pz', 'mazzo', 'cespo', 'pianta',
-      'cassetta', 'busta', 'sacchetto', 'barattolo', 'pagnotta',
-      'confezione', 'lattina', 'bottiglietta', 'vaschetta', 'retina'
+      'kg', 'hg', 'g', 'pz', 'numero', 'porzione',
+      'mazzo', 'mazzetto', 'cespo', 'pianta', 'piantina',
+      'cassetta', 'vaschetta', 'retina', 'grappolo', 'spicchio', 'fetta', 'casco',
+      'fettina', 'bistecca', 'trancio', 'filetto', 'costata', 'braciola',
+      'spiedino', 'involtino', 'polpetta', 'salsiccia', 'coscia', 'ala',
+      'pollo', 'coniglio', 'pesce',
+      'pagnotta', 'filone', 'panino', 'ciabatta', 'focaccia', 'pizza',
+      'trancio_pizza', 'cornetto', 'ciambella', 'torta', 'crostata',
+      'etto', 'busta', 'bustina', 'sacchetto', 'confezione', 'barattolo',
+      'vasetto', 'bottiglia', 'bottiglietta', 'lattina', 'cartone', 'uovo',
+      'forma', 'rotolo', 'scatola'
     ];
 
     let state = {
@@ -1171,22 +1190,32 @@
       el._timer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    function loadData() {
-      try {
-        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
-        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
-      } catch (e) {
-        state.clients = [];
-        state.orders = [];
-        state.cashClosures = [];
+    function readFirstAvailable(primaryKey, fallbackKeys) {
+      const rawPrimary = localStorage.getItem(primaryKey);
+      if (rawPrimary !== null) {
+        try { return JSON.parse(rawPrimary); } catch (e) {}
       }
+      for (const k of fallbackKeys) {
+        const raw = localStorage.getItem(k);
+        if (raw !== null) {
+          try { return JSON.parse(raw); } catch (e) {}
+        }
+      }
+      return [];
+    }
+
+    function loadData() {
+      state.clients = readFirstAvailable(STORAGE_KEYS.CLIENTS, LEGACY_KEYS.CLIENTS);
+      state.orders = readFirstAvailable(STORAGE_KEYS.ORDERS, LEGACY_KEYS.ORDERS);
+      state.cashClosures = readFirstAvailable(STORAGE_KEYS.CASH, LEGACY_KEYS.CASH);
 
       if (!Array.isArray(state.clients) || state.clients.length === 0) {
         state.clients = [
           { id: 'c_banco', name: 'Cliente Banco / Generico', phone: '', notes: '' },
           { id: 'c_demo1', name: 'Maria Rossi', phone: '333 1122334', notes: 'Consegna pomeriggio' }
         ];
+        saveAllData();
+      } else {
         saveAllData();
       }
     }
@@ -1214,104 +1243,238 @@
       }
     }
 
-    const UNIT_ALIASES = [
-      { unit: 'bottiglietta', rx: /^(bottigliett[ae]|bottigli[ae]|bt)\b/i },
-      { unit: 'confezione', rx: /^(confezion[ei]|conf\.?)\b/i },
-      { unit: 'sacchetto', rx: /^(sacchett[oi]|sacch\.?)\b/i },
-      { unit: 'barattolo', rx: /^(barattol[oi]|vasett[oi])\b/i },
-      { unit: 'vaschetta', rx: /^(vaschett[ae]|vasch\.?)\b/i },
-      { unit: 'cassetta', rx: /^(cassett[ae]|cass\.?)\b/i },
-      { unit: 'pagnotta', rx: /^(pagnott[ae]|filon[ei])\b/i },
-      { unit: 'lattina', rx: /^(lattin[ae]|latt\.?)\b/i },
-      { unit: 'retina', rx: /^(retin[ae]|ret[ei])\b/i },
-      { unit: 'pianta', rx: /^(piant[ae]|piantin[ae])\b/i },
-      { unit: 'mazzo', rx: /^(mazz[oi]|mazzett[oi])\b/i },
-      { unit: 'cespo', rx: /^(cesp[oi])\b/i },
-      { unit: 'busta', rx: /^(bust[ae]|bustin[ae])\b/i },
-      { unit: 'kg', rx: /^(kg|kilo|kili|chilo|chili|chilogramm[oi])\b/i },
-      { unit: 'hg', rx: /^(hg|ett[oi]|ettogramm[oi])\b/i },
-      { unit: 'g', rx: /^(g|gr|gramm[oi])\b/i },
-      { unit: 'pz', rx: /^(pz|pezz[oi]|n\.?|nr\.?)\b/i }
+    /* =========================================================
+       3. PARSER LOCALE POTENZIATO (TUTTE LE UNITÀ + ESTRAZIONE)
+       ========================================================= */
+    const UNIT_MATCHERS = [
+      { unit: 'trancio_pizza', rx: /^tranci(?:o)?\s+(?:di\s+|d')?pizza\b/i },
+      { unit: 'bottiglietta', rx: /^(?:bottigliett[ae]|bottigli[ae]|bt)\b/i },
+      { unit: 'confezione', rx: /^(?:confezion[ei]|conf\.?)\b/i },
+      { unit: 'sacchetto', rx: /^(?:sacchett[oi]|sacch\.?)\b/i },
+      { unit: 'barattolo', rx: /^(?:barattol[oi]|baratt\.?)\b/i },
+      { unit: 'vaschetta', rx: /^(?:vaschett[ae]|vasch\.?)\b/i },
+      { unit: 'cassetta', rx: /^(?:cassett[ae]|cass\.?)\b/i },
+      { unit: 'pagnotta', rx: /^(?:pagnott[ae]|pagnot\.?)\b/i },
+      { unit: 'porzione', rx: /^(?:porzion[ei]|porz\.?)\b/i },
+      { unit: 'mazzetto', rx: /^(?:mazzett[oi])\b/i },
+      { unit: 'piantina', rx: /^(?:piantin[ae])\b/i },
+      { unit: 'bustina', rx: /^(?:bustin[ae])\b/i },
+      { unit: 'grappolo', rx: /^(?:grappol[oi])\b/i },
+      { unit: 'spicchio', rx: /^(?:spicchi[oi])\b/i },
+      { unit: 'fettina', rx: /^(?:fettin[ae])\b/i },
+      { unit: 'bistecca', rx: /^(?:bistecc[ae])\b/i },
+      { unit: 'trancio', rx: /^(?:tranci[oi])\b/i },
+      { unit: 'filetto', rx: /^(?:filett[oi])\b/i },
+      { unit: 'costata', rx: /^(?:costat[ae])\b/i },
+      { unit: 'braciola', rx: /^(?:braciol[ae])\b/i },
+      { unit: 'spiedino', rx: /^(?:spiedin[oi])\b/i },
+      { unit: 'involtino', rx: /^(?:involtin[oi])\b/i },
+      { unit: 'polpetta', rx: /^(?:polpett[ae])\b/i },
+      { unit: 'salsiccia', rx: /^(?:salsicci[ae]|salsicc\.?)\b/i },
+      { unit: 'coscia', rx: /^(?:cosci[ae])\b/i },
+      { unit: 'coniglio', rx: /^(?:conigli[oi])\b/i },
+      { unit: 'ciabatta', rx: /^(?:ciabatt[ae])\b/i },
+      { unit: 'focaccia', rx: /^(?:focacci[ae])\b/i },
+      { unit: 'ciambella', rx: /^(?:ciambell[ae])\b/i },
+      { unit: 'crostata', rx: /^(?:crostat[ae])\b/i },
+      { unit: 'bottiglia', rx: /^(?:bottigli[ae])\b/i },
+      { unit: 'vasetto', rx: /^(?:vasett[oi])\b/i },
+      { unit: 'lattina', rx: /^(?:lattin[ae]|latt\.?)\b/i },
+      { unit: 'cartone', rx: /^(?:carton[ei])\b/i },
+      { unit: 'scatola', rx: /^(?:scatol[ae])\b/i },
+      { unit: 'cornetto', rx: /^(?:cornett[oi]|brioche[s]?)\b/i },
+      { unit: 'panino', rx: /^(?:panin[oi])\b/i },
+      { unit: 'filone', rx: /^(?:filon[ei])\b/i },
+      { unit: 'retina', rx: /^(?:retin[ae]|ret[ei])\b/i },
+      { unit: 'pianta', rx: /^(?:piant[ae])\b/i },
+      { unit: 'mazzo', rx: /^(?:mazz[oi])\b/i },
+      { unit: 'cespo', rx: /^(?:cesp[oi])\b/i },
+      { unit: 'busta', rx: /^(?:bust[ae])\b/i },
+      { unit: 'pollo', rx: /^(?:poll[oi])\b/i },
+      { unit: 'pesce', rx: /^(?:pesc[ei])\b/i },
+      { unit: 'pizza', rx: /^(?:pizz[ae])\b/i },
+      { unit: 'torta', rx: /^(?:tort[ae])\b/i },
+      { unit: 'forma', rx: /^(?:form[ae])\b/i },
+      { unit: 'rotolo', rx: /^(?:rotol[oi])\b/i },
+      { unit: 'casco', rx: /^(?:casch[oi])\b/i },
+      { unit: 'fetta', rx: /^(?:fett[ae])\b/i },
+      { unit: 'uovo', rx: /^(?:uov[ao])\b/i },
+      { unit: 'ala', rx: /^(?:al[ai])\b/i },
+      { unit: 'etto', rx: /^(?:ett[oi])\b/i },
+      { unit: 'kg', rx: /^(?:kg|kilo|kili|chilo|chili|chilogramm[oi])\b/i },
+      { unit: 'hg', rx: /^(?:hg|ettogramm[oi])\b/i },
+      { unit: 'g', rx: /^(?:g|gr|gramm[oi])\b/i },
+      { unit: 'numero', rx: /^(?:numero|numeri|nr\.?|n\.)(?=\s|$)/i },
+      { unit: 'pz', rx: /^(?:pz|pezz[oi])\b/i }
     ];
 
-    function normalizeQuantityToken(raw) {
-      const s = raw.trim().toLowerCase().replace(',', '.');
-      if (s === 'mezzo' || s === 'mezza' || s === '1/2') return 0.5;
-      if (s === 'un quarto' || s === '1/4') return 0.25;
-      if (s === 'tre quarti' || s === '3/4') return 0.75;
-      if (s === 'un' || s === 'uno' || s === 'una') return 1;
-      if (s === 'due') return 2;
-      if (s === 'tre') return 3;
-      if (s === 'quattro') return 4;
-      if (s === 'cinque') return 5;
-      if (s === 'sei') return 6;
-      if (s === 'sette') return 7;
-      if (s === 'otto') return 8;
-      if (s === 'nove') return 9;
-      if (s === 'dieci') return 10;
-      const num = parseFloat(s);
-      return isNaN(num) ? 1 : num;
+    const ATTACHED_UNIT_RX = /^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz|nr|n|etto|etti|mazzo|mazzi|cespo|cespi|busta|buste|vaschetta|vaschette|cassetta|cassette|pagnotta|pagnotte|trancio|tranci|fetta|fette)\b\s*(.*)$/i;
+
+    const NUMBER_WORDS = {
+      'mezzo': 0.5, 'mezza': 0.5, 'mezzi': 0.5, 'mezze': 0.5,
+      'un quarto': 0.25, 'una quarta': 0.25, '1/4': 0.25,
+      'tre quarti': 0.75, '3/4': 0.75,
+      '1/2': 0.5,
+      'un': 1, 'uno': 1, 'una': 1,
+      'due': 2, 'tre': 3, 'quattro': 4, 'cinque': 5,
+      'sei': 6, 'sette': 7, 'otto': 8, 'nove': 9, 'dieci': 10,
+      'undici': 11, 'dodici': 12
+    };
+
+    const PREP_NOTE_PATTERNS = [
+      /\b(senza\s+(?:spine|lische|semi|nocciolo|ossa|pelle|buccia)|gi[àa]\s+(?:spinate?|pulit[aeoi]|tagliat[aeoi]|affettat[aeoi]|sfilettat[aeoi]|eviscerat[aeoi]|squamat[aeoi])|tagliat[aeoi]\s+(?:fine|finemente|a\s+fette|a\s+dadini|a\s+pezz[oi]|a\s+straccetti|a\s+bastoncini)|non\s+tropp[ao]\s+(?:matur[aeoi]|acerba?)|ben\s+matur[aeoi]|molto\s+matur[aeoi]|non\s+trattat[aeoi]|biologic[hoaie]|freschissim[aeoi]|da\s+cucina|da\s+sugo|da\s+arrosto)\b/gi
+    ];
+
+    function parseQuantityValue(token) {
+      if (!token) return null;
+      const clean = token.trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, clean)) {
+        return NUMBER_WORDS[clean];
+      }
+      const frac = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
+      if (frac) {
+        const den = parseFloat(frac[2]);
+        return den ? parseFloat(frac[1]) / den : null;
+      }
+      const num = parseFloat(clean.replace(',', '.'));
+      return isNaN(num) ? null : num;
+    }
+
+    function splitMessageIntoCandidates(rawText) {
+      const normalized = String(rawText || '')
+        .replace(/\r\n/g, '\n')
+        .replace(/\b(?:ciao|buongiorno|buonasera|salve|giorno|sera)\b[!.,:\s]*/gi, '\n')
+        .replace(/\b(?:vorrei|prendo|mi\s+dai|mi\s+metti|mi\s+fai|mi\s+prepari|aggiungi|poi\s+anche|e\s+poi|per\s+favore|grazie(?:\s+mille)?)\b/gi, ' ');
+
+      const primaryChunks = normalized.split(/\n+|;/);
+      const candidates = [];
+
+      for (const chunk of primaryChunks) {
+        const commaParts = chunk.split(/,(?!\d)/);
+        for (const part of commaParts) {
+          const trimmed = part.trim();
+          if (!trimmed) continue;
+
+          // Spezza sequenze multi-ordine sulla stessa riga, es. "2 kg patate 3 n mele 500g pomodori"
+          const boundaryPattern = /\s+(?=(?:\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?|mezzo|mezza|mezzi|mezze|un\s+quarto|tre\s+quarti|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\s*(?:kg|hg|gr|g|pz|numero|nr\.?|n\.?|etto|etti|porzione|porzioni|mazzo|mazzi|mazzetto|mazzetti|cespo|cespi|pianta|piante|piantina|piantine|cassetta|cassette|vaschetta|vaschette|retina|retine|grappolo|grappoli|spicchio|spicchi|fetta|fette|casco|caschi|fettina|fettine|bistecca|bistecche|trancio|tranci|filetto|filetti|costata|costate|braciola|braciole|spiedino|spiedini|involtino|involtini|polpetta|polpette|salsiccia|salsicce|coscia|cosce|ala|ali|pollo|polli|coniglio|conigli|pesce|pesci|pagnotta|pagnotte|filone|filoni|panino|panini|ciabatta|ciabatte|focaccia|focacce|pizza|pizze|cornetto|cornetti|ciambella|ciambelle|torta|torte|crostata|crostate|busta|buste|bustina|bustine|sacchetto|sacchetti|confezione|confezioni|barattolo|barattoli|vasetto|vasetti|bottiglia|bottiglie|bottiglietta|bottigliette|lattina|lattine|cartone|cartoni|uovo|uova|forma|forme|rotolo|rotoli|scatola|scatole|[a-zàèéìòù]{3,}))/gi;
+
+          const subParts = trimmed.split(boundaryPattern);
+          for (const sp of subParts) {
+            const s = sp.trim();
+            if (s.length >= 2) candidates.push(s);
+          }
+        }
+      }
+
+      return candidates;
     }
 
     function parseSingleSegment(segment) {
-      let text = segment
-        .replace(/^[-•*▪︎➤👉✅✔️\d+.)\]]+\s*/, '')
-        .replace(/\b(vorrei|prendo|mi dai|mi metti|anche|poi|per favore|grazie|ciao|buongiorno|buonasera)\b/gi, ' ')
+      let text = String(segment || '')
+        .replace(/^[-•*▪︎➤👉✅✔️•\d+.)\]/]+\s*/, '')
         .replace(/\s+/g, ' ')
         .trim();
 
       if (!text || text.length < 2) return null;
 
-      let note = '';
-      const parenMatch = text.match(/\(([^)]+)\)/);
-      if (parenMatch) {
-        note = parenMatch[1].trim();
-        text = text.replace(parenMatch[0], ' ').replace(/\s+/g, ' ').trim();
+      // Ignora frasi puramente di saluto o chiusura
+      if (/^(?:ok|va bene|perfetto|ottimo|grazie|ciao|buonanotte|a dopo)$/i.test(text)) {
+        return null;
       }
 
-      const qtyRegex = /^(mezzo|mezza|un quarto|tre quarti|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+(?:[.,]\d+)?)\s*(.*)$/i;
+      const extractedNotes = [];
+
+      // Estrai note tra parentesi tonde o quadre
+      text = text.replace(/[\[(]([^\]\)]+)[\])]/g, (_, inner) => {
+        if (inner.trim()) extractedNotes.push(inner.trim());
+        return ' ';
+      }).replace(/\s+/g, ' ').trim();
+
+      // Estrai note dopo trattino " - "
+      const dashParts = text.split(/\s+-\s+/);
+      if (dashParts.length > 1) {
+        text = dashParts[0].trim();
+        for (let i = 1; i < dashParts.length; i++) {
+          if (dashParts[i].trim()) extractedNotes.push(dashParts[i].trim());
+        }
+      }
+
       let qty = 1;
+      let unit = 'pz';
       let rest = text;
 
-      const qMatch = text.match(qtyRegex);
-      if (qMatch) {
-        qty = normalizeQuantityToken(qMatch[1]);
-        rest = qMatch[2].trim();
-      }
+      // Caso 1: quantità attaccata all'unità (es. "500g", "2kg", "3nr", "2n")
+      const attachedMatch = rest.match(ATTACHED_UNIT_RX);
+      if (attachedMatch) {
+        const parsedAttachedQty = parseQuantityValue(attachedMatch[1]);
+        if (parsedAttachedQty !== null) qty = parsedAttachedQty;
 
-      let unit = 'pz';
-      for (const item of UNIT_ALIASES) {
-        const uMatch = rest.match(item.rx);
-        if (uMatch) {
-          unit = item.unit;
-          rest = rest.slice(uMatch[0].length).replace(/^(di|d')\s+/i, '').trim();
-          break;
+        const rawAttUnit = attachedMatch[2].toLowerCase();
+        if (rawAttUnit === 'gr') unit = 'g';
+        else if (rawAttUnit === 'nr' || rawAttUnit === 'n') unit = 'numero';
+        else if (rawAttUnit === 'etti') unit = 'etto';
+        else if (rawAttUnit === 'mazzi') unit = 'mazzo';
+        else if (rawAttUnit === 'cespi') unit = 'cespo';
+        else if (rawAttUnit === 'buste') unit = 'busta';
+        else if (rawAttUnit === 'vaschette') unit = 'vaschetta';
+        else if (rawAttUnit === 'cassette') unit = 'cassetta';
+        else if (rawAttUnit === 'pagnotte') unit = 'pagnotta';
+        else if (rawAttUnit === 'tranci') unit = 'trancio';
+        else if (rawAttUnit === 'fette') unit = 'fetta';
+        else unit = rawAttUnit;
+
+        rest = attachedMatch[3].replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+      } else {
+        // Caso 2: quantità separata (numeri, decimali, frazioni, parole)
+        const qtyMatch = rest.match(/^(un\s+quarto|una\s+quarta|tre\s+quarti|mezzo|mezza|mezzi|mezze|1\/2|1\/4|3\/4|uno|una|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\b\s*(.*)$/i);
+        if (qtyMatch) {
+          const parsedQ = parseQuantityValue(qtyMatch[1]);
+          if (parsedQ !== null) qty = parsedQ;
+          rest = qtyMatch[2].trim();
+        }
+
+        // Gestione caso particolare "un nr ..." o "2 n ..." o "3 NR ..."
+        const nDirectMatch = rest.match(/^(?:n\.?|nr\.?|numero)(?:\s+|$)(.*)$/i);
+        if (nDirectMatch) {
+          unit = 'numero';
+          rest = nDirectMatch[1].replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+        } else {
+          // Cerca unità di misura tra tutte quelle del catalogo
+          let foundUnit = false;
+          for (const matcher of UNIT_MATCHERS) {
+            const uMatch = rest.match(matcher.rx);
+            if (uMatch) {
+              unit = matcher.unit;
+              rest = rest.slice(uMatch[0].length).replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+              foundUnit = true;
+              break;
+            }
+          }
+
+          // Se non c'è unità esplicita dopo il numero, lascia 'pz' (o 'numero' se l'utente preferisce)
+          if (!foundUnit) {
+            rest = rest.replace(/^(?:di|d'|del|della|dei|degli|delle)\s+/i, '').trim();
+          }
         }
       }
 
-      if (!qMatch) {
-        const attached = text.match(/^(\d+(?:[.,]\d+)?)(kg|hg|gr|g|pz)\b\s*(.*)$/i);
-        if (attached) {
-          qty = parseFloat(attached[1].replace(',', '.'));
-          const uRaw = attached[2].toLowerCase();
-          unit = uRaw === 'gr' ? 'g' : uRaw;
-          rest = attached[3].replace(/^(di|d')\s+/i, '').trim();
-        }
+      // Estrai eventuali frasi tipiche di lavorazione/maturazione come note
+      for (const rx of PREP_NOTE_PATTERNS) {
+        rest = rest.replace(rx, (match) => {
+          extractedNotes.push(match.trim());
+          return ' ';
+        }).replace(/\s+/g, ' ').trim();
       }
 
-      const dashSplit = rest.split(/\s+-\s+/);
-      if (dashSplit.length > 1) {
-        rest = dashSplit[0].trim();
-        note = [note, dashSplit.slice(1).join(' - ')].filter(Boolean).join('; ');
-      }
-
+      // Pulisci punteggiatura residua ai bordi
+      rest = rest.replace(/^[,.;:!?]+|[,.;:!?]+$/g, '').trim();
       if (!rest) return null;
 
       return {
         qty: qty,
-        unit: unit,
+        unit: UNITS.includes(unit) ? unit : 'pz',
         name: rest.charAt(0).toUpperCase() + rest.slice(1),
-        note: note
+        note: extractedNotes.join('; ')
       };
     }
 
@@ -1322,27 +1485,19 @@
         return;
       }
 
-      const lines = raw.split(/\n|;/);
-      const segments = [];
-
-      lines.forEach(line => {
-        const commaParts = line.split(/,(?!\d)/);
-        commaParts.forEach(part => {
-          const subParts = part.split(/\s+(?=(?:\d+(?:[.,]\d+)?|mezzo|mezza|1\/2|1\/4|3\/4)\s+(?:kg|hg|g|gr|pz|mazz|cesp|piant|cassett|bust|sacchett|barattol|pagnott|confezion|lattin|bottigli|vaschett|retin|[a-zàèéìòù]{3,}))/i);
-          subParts.forEach(sp => {
-            if (sp.trim()) segments.push(sp.trim());
-          });
-        });
-      });
-
+      const candidates = splitMessageIntoCandidates(raw);
       const results = [];
-      segments.forEach(seg => {
-        const parsed = parseSingleSegment(seg);
-        if (parsed) results.push(parsed);
-      });
+
+      for (const cand of candidates) {
+        const parsed = parseSingleSegment(cand);
+        if (parsed && parsed.name) {
+          results.push(parsed);
+        }
+      }
 
       if (results.length === 0) {
-        showToast('Nessun prodotto riconosciuto, aggiungi una riga manualmente');
+        showToast('Nessun prodotto riconosciuto: aggiungi o modifica una riga');
+        addEmptyParsedRow();
         return;
       }
 
@@ -1360,19 +1515,19 @@
 
       container.innerHTML = `
         <div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:6px;">
-          Prodotti riconosciuti (${state.parsedDraft.length}) — controlla o modifica:
+          Prodotti estratti (${state.parsedDraft.length}) — controlla, modifica o aggiungi:
         </div>
         <div class="parsed-list">
           ${state.parsedDraft.map((item, idx) => `
             <div class="parsed-row">
               <input type="number" step="any" min="0" value="${item.qty}" onchange="updateDraftItem(${idx}, 'qty', this.value)" aria-label="Quantità" />
-              <select onchange="updateDraftItem(${idx}, 'unit', this.value)" aria-label="Unità">
+              <select onchange="updateDraftItem(${idx}, 'unit', this.value)" aria-label="Unità di misura">
                 ${UNITS.map(u => `<option value="${u}" ${item.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
               </select>
-              <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraftItem(${idx}, 'name', this.value)" placeholder="Prodotto" />
+              <input type="text" value="${escapeHtml(item.name)}" onchange="updateDraftItem(${idx}, 'name', this.value)" placeholder="Nome prodotto" />
               <button type="button" class="icon-btn" onclick="removeDraftItem(${idx})" title="Elimina riga">✕</button>
               <div class="parsed-note">
-                <input type="text" value="${escapeHtml(item.note || '')}" onchange="updateDraftItem(${idx}, 'note', this.value)" placeholder="Nota preparazione (es. maturi, puliti...)" />
+                <input type="text" value="${escapeHtml(item.note || '')}" onchange="updateDraftItem(${idx}, 'note', this.value)" placeholder="Nota (es. tagliato fine, spinate, non troppo mature...)" />
               </div>
             </div>
           `).join('')}
@@ -1403,13 +1558,16 @@
       document.getElementById('wa-text').value =
         "Ciao! Per oggi vorrei:\n" +
         "2 kg patate gialle\n" +
-        "mezzo kg limoni (non trattati)\n" +
-        "3 mazzi prezzemolo, 1 cassetta fragole\n" +
-        "2 cespi insalata gentile 4 pz zucchine romanesche\n" +
-        "1 barattolo miele millefiori";
+        "3 n mele annurche, 2 nr meloni gialli\n" +
+        "600g macinato scelto di manzo tagliato fine\n" +
+        "1 kg alici già spinate\n" +
+        "2 pagnotte di grano duro, 1 vaschetta fragole (maturi)";
       parseWhatsAppText();
     }
 
+    /* =========================================================
+       4. SALVATAGGIO ORDINI, CLIENTI E NAVIGAZIONE
+       ========================================================= */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1540,6 +1698,9 @@
       if (tabName === 'clienti') renderClientsCRM();
     }
 
+    /* =========================================================
+       5. BANCO (PICKING, MANI SPORCHE, SCHERMO ACCESO, CASSA)
+       ========================================================= */
     function toggleDirtyHands() {
       state.dirtyHands = !state.dirtyHands;
       document.body.classList.toggle('dirty-hands', state.dirtyHands);
@@ -1742,6 +1903,9 @@
       showToast(`Chiusura cassa ${formatDateIT(refDate)} salvata: ${formatEuro(total)}`);
     }
 
+    /* =========================================================
+       6. TOTALE MAGAZZINO AGGREGATO
+       ========================================================= */
     function clearTotaleDate() {
       document.getElementById('totale-date').value = '';
       renderTotale();
@@ -1798,7 +1962,7 @@
       }
 
       const d = document.getElementById('totale-date').value;
-      const header = `📋 LISTA PREPARAZIONE ORTOPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`;
+      const header = `📋 LISTA PREPARAZIONE FRESHPICK${d ? ' (' + formatDateIT(d) + ')' : ''}:\n`;
       const lines = items.map(it => `- ${Number(it.qty.toFixed(3))} ${it.unit} ${it.name}`).join('\n');
       const fullText = header + lines;
 
@@ -1821,6 +1985,9 @@
       showToast('Lista copiata!');
     }
 
+    /* =========================================================
+       7. CRM CLIENTI & BACKUP JSON
+       ========================================================= */
     function renderClientsCRM() {
       const q = (document.getElementById('crm-search').value || '').toLowerCase().trim();
       const container = document.getElementById('crm-clients-list');
@@ -1872,7 +2039,7 @@
 
     function exportBackupJSON() {
       const payload = {
-        app: 'OrtoPick',
+        app: 'FreshPick',
         exportedAt: new Date().toISOString(),
         clients: state.clients,
         orders: state.orders,
@@ -1883,7 +2050,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ortopick-backup-${todayISO(0)}.json`;
+      a.download = `freshpick-backup-${todayISO(0)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1922,6 +2089,9 @@
       reader.readAsText(file);
     }
 
+    /* =========================================================
+       8. INIZIALIZZAZIONE
+       ========================================================= */
     function bootApp() {
       initPWA();
       loadData();
