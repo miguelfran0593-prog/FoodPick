@@ -36,30 +36,34 @@
     header.topbar {
       position: sticky; top: 0; z-index: 4000;
       background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
-      color: #ffffff; padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      color: #ffffff; padding: calc(env(safe-area-inset-top, 8px) + 8px) 12px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
     }
     body.dirty-hands header.topbar { background: #000000; border-bottom: 2px solid #ffd600; color: #ffd600; }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand img { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: #ffffff; }
-    .brand-title { font-size: 19px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; }
-    .brand-sub { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; background: #ffffff; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 18px; font-weight: 900; letter-spacing: -0.2px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; opacity: 0.94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-install {
       background: #ffffff; color: #1b5e20; border: none; border-radius: 999px;
-      padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 7px 11px; font-size: 13px; font-weight: 900; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-    .btn-logout-top {
-      background: #ffebee; color: #c62828; border: 1.5px solid #c62828;
-      border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
-      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap;
     }
     .badge-pending {
-      background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
-      padding: 7px 10px; border-radius: 999px; white-space: nowrap;
+      background: #f59e0b; color: #1a1200; font-weight: 900; font-size: 13px;
+      padding: 7px 11px; border-radius: 999px; white-space: nowrap;
     }
+    .btn-logout-top {
+      background: rgba(255,255,255,0.12); color: #ffffff;
+      border: 1.5px solid rgba(255,255,255,0.45); border-radius: 999px;
+      padding: 7px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-logout-top:active { background: rgba(255,255,255,0.26); }
     main { max-width: 720px; margin: 0 auto; padding: 12px; }
     .view { display: none; }
     .view.active { display: block; }
@@ -74,19 +78,19 @@
       display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0;
     }
     body.dirty-hands .step-num { color: #000000; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    label { display: block; font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
     input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
-      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
       background: var(--surface); color: var(--text); font-size: 16px; font-family: inherit; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     textarea { min-height: 135px; resize: vertical; line-height: 1.45; }
-    .row { display: flex; gap: 8px; align-items: center; }
+    .row { display: flex; gap: 10px; align-items: center; }
     .row > * { flex: 1; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 14px; border-radius: 11px; border: 1.5px solid transparent;
-      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 13px 16px; border-radius: 12px; border: 1.5px solid transparent;
+      font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #ffffff; }
     body.dirty-hands .btn-primary { color: #000000; }
@@ -137,6 +141,17 @@
     .agg-name { font-weight: 800; font-size: 16px; text-transform: capitalize; }
     .agg-qty { font-weight: 900; font-size: 16px; background: var(--primary-light); color: var(--primary); padding: 5px 10px; border-radius: 999px; }
     .client-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .backup-stack { display: flex; flex-direction: column; gap: 10px; }
+    .backup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .backup-footer-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--text-muted); font-weight: 700;
+    }
+    .btn-link-danger {
+      background: transparent; border: none; color: var(--danger);
+      font-weight: 800; font-size: 13px; cursor: pointer; padding: 4px 6px; text-decoration: underline;
+    }
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -149,18 +164,50 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
     .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 4500; display: none; }
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 4500; display: none; }
     .toast.show { display: block; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .account-box { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 10px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+
+    /* Auth Overlay stile originale */
     body.auth-locked main, body.auth-locked nav.bottom-nav { filter: blur(6px); pointer-events: none; user-select: none; }
-    #auth-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 35, 18, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
+    #auth-overlay {
+      position: fixed; inset: 0; z-index: 3000;
+      background: linear-gradient(180deg, #1b5e20 0%, #144918 100%);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
     body.auth-locked #auth-overlay { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 440px; background: #ffffff; color: #162118;
+      border-radius: 26px; padding: 26px 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.32);
+    }
+    .auth-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .auth-brand img { width: 58px; height: 58px; border-radius: 16px; flex-shrink: 0; }
+    .auth-title { font-size: 26px; font-weight: 900; color: #1b5e20; line-height: 1.05; }
+    .auth-sub { font-size: 15px; font-weight: 700; color: #48584b; margin-top: 3px; }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .auth-tab {
+      padding: 13px 12px; border-radius: 14px; border: 2px solid #d5dfd6;
+      background: #eef3ed; color: #162118; font-size: 17px; font-weight: 900; cursor: pointer;
+    }
+    .auth-tab.active { background: #1b5e20; color: #ffffff; border-color: #1b5e20; }
+    .auth-submit {
+      width: 100%; padding: 15px; border-radius: 14px; border: none;
+      background: #1b5e20; color: #ffffff; font-size: 18px; font-weight: 900;
+      cursor: pointer; margin-top: 4px;
+    }
+    .auth-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 18px; font-size: 15px; font-weight: 800;
+    }
+    .auth-link {
+      background: none; border: none; color: #1b5e20; font-weight: 900;
+      font-size: 15px; text-decoration: underline; cursor: pointer; padding: 0;
+    }
+    .auth-cloud { color: #526356; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -168,15 +215,15 @@
   <header class="topbar">
     <div class="brand">
       <img id="header-logo" alt="Logo FreshPick" />
-      <div>
+      <div class="brand-text">
         <div class="brand-title">FreshPick</div>
-        <div class="brand-sub" id="header-user-email">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
+        <div class="brand-sub" id="header-user-email">Sessione sincronizzata</div>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-top-logout" class="btn-logout-top" onclick="signOutApp()">🚪 Esci</button>
-      <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 Installa App</button>
+      <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 App</button>
       <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
+      <button type="button" id="btn-top-logout" class="btn-logout-top" onclick="signOutApp()">Esci</button>
     </div>
   </header>
   <div id="toast" class="toast"></div>
@@ -286,20 +333,20 @@
         <input type="text" id="crm-search" placeholder="Cerca cliente per nome, telefono o note..." oninput="renderClientsCRM()" />
       </div>
       <div id="crm-clients-list"></div>
+
       <div class="card">
-        <div class="card-header"><div class="step-title">💾 Backup JSON</div></div>
-        <div class="row">
-          <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
-          <button type="button" class="btn btn-outline" onclick="document.getElementById('import-file').click()">⬆️ Importa</button>
-          <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+        <div class="card-header"><div class="step-title">💾 Backup &amp; Merge JSON</div></div>
+        <div class="backup-stack">
+          <div class="backup-row">
+            <button type="button" class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Esporta</button>
+            <button type="button" class="btn btn-soft" onclick="triggerImportMode('merge')">🔀 Merge Sicuro</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-block" onclick="triggerImportMode('replace')">⬆️ Sostituisci tutto (Importa)</button>
+          <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="handleBackupFileSelected(event)" />
         </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="step-title">🔐 Account</div></div>
-        <div class="account-box" id="account-status-label">Accesso non verificato</div>
-        <div class="row">
-          <button type="button" class="btn btn-outline" onclick="signOutApp()">🚪 Esci</button>
-          <button type="button" class="btn btn-danger" id="btn-delete-account" onclick="deleteMyAccount()">🗑️ Elimina account</button>
+        <div class="backup-footer-link">
+          <span id="account-status-label">Account attivo</span>
+          <button type="button" class="btn-link-danger" id="btn-delete-account" onclick="deleteMyAccount()">Elimina account</button>
         </div>
       </div>
     </section>
@@ -312,20 +359,32 @@
     <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
 
-  <!-- Overlay Login / Registrazione Supabase -->
+  <!-- Overlay Auth stile originale -->
   <div id="auth-overlay">
-    <div class="modal-card">
-      <h3 class="modal-title" id="auth-modal-title">🔐 Accedi o Crea account</h3>
-      <div class="auth-tabs">
-        <button type="button" id="tab-auth-login" class="toggle-pill active" onclick="setAuthMode('login')">Log in</button>
-        <button type="button" id="tab-auth-signup" class="toggle-pill" onclick="setAuthMode('signup')">Crea account</button>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img id="auth-logo" alt="Logo FreshPick" />
+        <div>
+          <div class="auth-title">FreshPick</div>
+          <div class="auth-sub">Sessione sincronizzata</div>
+        </div>
       </div>
-      <div style="margin-bottom:10px;"><label for="auth-email">Email</label><input type="email" id="auth-email" autocomplete="email" /></div>
-      <div style="margin-bottom:14px;"><label for="auth-password">Password</label><input type="password" id="auth-password" autocomplete="current-password" /></div>
-      <button type="button" id="btn-auth-submit" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="submitAuthForm()">Log in</button>
-      <div class="row">
-        <button type="button" class="btn btn-outline btn-sm" onclick="setAuthMode('login')">Vai a Log in</button>
-        <button type="button" class="btn btn-soft btn-sm" onclick="setAuthMode('signup')">Crea nuovo account</button>
+      <div class="auth-switch">
+        <button type="button" id="tab-auth-login" class="auth-tab active" onclick="setAuthMode('login')">Accedi</button>
+        <button type="button" id="tab-auth-signup" class="auth-tab" onclick="setAuthMode('signup')">Crea Account</button>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" placeholder="banco@esempio.it" autocomplete="email" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" placeholder="Minimo 6 caratteri" autocomplete="current-password" />
+      </div>
+      <button type="button" id="btn-auth-submit" class="auth-submit" onclick="submitAuthForm()">Entra in FreshPick</button>
+      <div class="auth-footer">
+        <button type="button" class="auth-link" onclick="resetPasswordApp()">Password dimenticata?</button>
+        <span class="auth-cloud">Cloud Supabase</span>
       </div>
     </div>
   </div>
@@ -377,6 +436,7 @@
     let realtimeChannel = null;
     let isDeletingAccount = false;
     let authMode = 'login';
+    let importMode = 'replace';
 
     function buildAppIconDataURL(size) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
@@ -397,6 +457,8 @@
       try {
         const icon = buildAppIconDataURL(192);
         document.getElementById('header-logo').src = icon;
+        const authLogo = document.getElementById('auth-logo');
+        if (authLogo) authLogo.src = icon;
         document.getElementById('pwa-icon').href = icon;
         document.getElementById('pwa-apple-icon').href = icon;
         const baseUrl = window.location.href.split('#')[0].split('?')[0];
@@ -497,19 +559,16 @@
       const isSignup = authMode === 'signup';
       document.getElementById('tab-auth-login').classList.toggle('active', !isSignup);
       document.getElementById('tab-auth-signup').classList.toggle('active', isSignup);
-      document.getElementById('auth-modal-title').textContent = isSignup ? '✨ Crea account FreshPick' : '🔐 Log in FreshPick';
-      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Crea account' : 'Log in';
+      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Crea Account' : 'Entra in FreshPick';
       document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
     }
 
     function updateAccountUI() {
       const email = currentUser?.email || '';
-      document.getElementById('header-user-email').textContent = email
-        ? `Freschi & Sfusi • ${email}`
-        : 'Freschi & Sfusi • Ordini & Banco';
+      document.getElementById('header-user-email').textContent = email || 'Sessione sincronizzata';
       document.getElementById('account-status-label').textContent = email
-        ? `Account attivo: ${email}`
-        : 'Nessun account connesso';
+        ? `Account: ${email}`
+        : 'Account locale';
     }
 
     async function submitAuthForm() {
@@ -524,7 +583,7 @@
         if (data?.session) {
           showToast('Account creato e accesso effettuato!');
         } else {
-          showToast('Account creato! Controlla la mail per confermare, poi fai Log in.');
+          showToast('Account creato! Controlla la mail per confermare, poi accedi.');
           setAuthMode('login');
         }
         return;
@@ -535,6 +594,17 @@
       showToast('Accesso effettuato');
     }
 
+    async function resetPasswordApp() {
+      if (!sb) { showToast('Configura SUPABASE_ANON_KEY in index.html'); return; }
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) { showToast('Inserisci prima la tua email'); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split('#')[0].split('?')[0],
+      });
+      if (error) { showToast(error.message || 'Errore invio recupero'); return; }
+      showToast('Email di recupero inviata!');
+    }
+
     async function signOutApp() {
       unsubscribeUserRealtime();
       if (sb) await sb.auth.signOut().catch(() => {});
@@ -543,7 +613,7 @@
       updateAccountUI();
       setAuthMode('login');
       document.body.classList.add('auth-locked');
-      showToast('Disconnesso');
+      showToast('Sessione chiusa');
     }
 
     async function deleteMyAccount() {
@@ -1003,18 +1073,55 @@
       const b = new Blob([JSON.stringify({clients:state.clients,orders:state.orders,cashClosures:state.cashClosures},null,2)],{type:'application/json'});
       const u = URL.createObjectURL(b), a = document.createElement('a'); a.href=u; a.download=`freshpick-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(u);
     }
-    function importBackupJSON(ev) {
-      const f = ev.target.files[0]; if(!f)return; const r = new FileReader();
+
+    function triggerImportMode(mode) {
+      importMode = mode === 'merge' ? 'merge' : 'replace';
+      const input = document.getElementById('import-file');
+      input.value = '';
+      input.click();
+    }
+
+    function mergeById(existingArr, incomingArr) {
+      const map = new Map();
+      (Array.isArray(existingArr) ? existingArr : []).forEach(item => {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      (Array.isArray(incomingArr) ? incomingArr : []).forEach(item => {
+        if (item && item.id) map.set(String(item.id), item);
+      });
+      return Array.from(map.values());
+    }
+
+    function handleBackupFileSelected(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
       r.onload = e => {
         try {
           const d = JSON.parse(e.target.result);
-          state.clients = d.clients || [];
-          state.orders = d.orders || [];
-          state.cashClosures = d.cashClosures || [];
-          if (!state.clients.some(c => c.id === 'c_banco')) state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
-          saveAllData(); renderClientSelect(); renderBanco(); renderTotale(); renderClientsCRM();
-          showToast('Backup importato!');
-        } catch(err) { showToast('File JSON non valido'); }
+          if (importMode === 'merge') {
+            state.clients = mergeById(state.clients, d.clients);
+            state.orders = mergeById(state.orders, d.orders);
+            state.cashClosures = mergeById(state.cashClosures, d.cashClosures);
+            showToast('Merge sicuro completato!');
+          } else {
+            const ok = confirm('Sostituire tutti i dati locali attuali con quelli del file JSON?');
+            if (!ok) return;
+            state.clients = Array.isArray(d.clients) ? d.clients : [];
+            state.orders = Array.isArray(d.orders) ? d.orders : [];
+            state.cashClosures = Array.isArray(d.cashClosures) ? d.cashClosures : [];
+            showToast('Backup importato!');
+          }
+          if (!state.clients.some(c => c.id === 'c_banco')) {
+            state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
+          }
+          saveAllData();
+          renderClientSelect();
+          renderBanco();
+          renderTotale();
+          renderClientsCRM();
+        } catch (err) {
+          showToast('File JSON non valido');
+        }
       };
       r.readAsText(f);
     }
