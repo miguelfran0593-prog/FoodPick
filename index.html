@@ -51,6 +51,11 @@
       padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
+    .btn-logout-top {
+      background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
     .badge-pending {
       background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
       padding: 7px 10px; border-radius: 999px; white-space: nowrap;
@@ -152,6 +157,7 @@
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .account-box { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 10px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
     body.auth-locked main, body.auth-locked nav.bottom-nav { filter: blur(6px); pointer-events: none; user-select: none; }
     #auth-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 35, 18, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
     body.auth-locked #auth-overlay { display: flex; }
@@ -168,6 +174,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" id="btn-top-logout" class="btn-logout-top" onclick="signOutApp()" style="display:none;">🚪 Esci</button>
       <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 Installa App</button>
       <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
     </div>
@@ -305,13 +312,17 @@
     <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
 
-  <!-- Overlay Login Supabase -->
+  <!-- Overlay Login / Registrazione Supabase -->
   <div id="auth-overlay">
     <div class="modal-card">
-      <h3 class="modal-title">🔐 Accedi a FreshPick</h3>
+      <h3 class="modal-title" id="auth-modal-title">🔐 Accedi a FreshPick</h3>
+      <div class="auth-tabs">
+        <button type="button" id="tab-auth-login" class="toggle-pill active" onclick="setAuthMode('login')">Accedi</button>
+        <button type="button" id="tab-auth-signup" class="toggle-pill" onclick="setAuthMode('signup')">Crea account</button>
+      </div>
       <div style="margin-bottom:10px;"><label for="auth-email">Email</label><input type="email" id="auth-email" autocomplete="email" /></div>
       <div style="margin-bottom:14px;"><label for="auth-password">Password</label><input type="password" id="auth-password" autocomplete="current-password" /></div>
-      <button type="button" class="btn btn-primary btn-block" onclick="signInApp()">Entra in FreshPick</button>
+      <button type="button" id="btn-auth-submit" class="btn btn-primary btn-block" onclick="submitAuthForm()">Entra in FreshPick</button>
     </div>
   </div>
 
@@ -361,6 +372,7 @@
     let currentUser = null;
     let realtimeChannel = null;
     let isDeletingAccount = false;
+    let authMode = 'login';
 
     function buildAppIconDataURL(size) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
@@ -476,6 +488,16 @@
       }
     }
 
+    function setAuthMode(mode) {
+      authMode = mode === 'signup' ? 'signup' : 'login';
+      const isSignup = authMode === 'signup';
+      document.getElementById('tab-auth-login').classList.toggle('active', !isSignup);
+      document.getElementById('tab-auth-signup').classList.toggle('active', isSignup);
+      document.getElementById('auth-modal-title').textContent = isSignup ? '✨ Crea account FreshPick' : '🔐 Accedi a FreshPick';
+      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Registrati' : 'Entra in FreshPick';
+      document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
+    }
+
     function updateAccountUI() {
       const email = currentUser?.email || '';
       document.getElementById('header-user-email').textContent = email
@@ -484,13 +506,27 @@
       document.getElementById('account-status-label').textContent = email
         ? `Account attivo: ${email}`
         : 'Nessun account connesso';
+      document.getElementById('btn-top-logout').style.display = currentUser ? 'inline-flex' : 'none';
     }
 
-    async function signInApp() {
+    async function submitAuthForm() {
       if (!sb) { showToast('Configura SUPABASE_ANON_KEY in index.html'); return; }
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       if (!email || !password) { showToast('Inserisci email e password'); return; }
+
+      if (authMode === 'signup') {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) { showToast(error.message || 'Registrazione non riuscita'); return; }
+        if (data?.session) {
+          showToast('Account creato e accesso effettuato!');
+        } else {
+          showToast('Account creato! Controlla la mail per confermare, poi accedi.');
+          setAuthMode('login');
+        }
+        return;
+      }
+
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) { showToast(error.message || 'Accesso non riuscito'); return; }
       showToast('Accesso effettuato');
@@ -502,6 +538,7 @@
       currentUser = null;
       clearLocalUserData();
       updateAccountUI();
+      setAuthMode('login');
       document.body.classList.add('auth-locked');
       showToast('Disconnesso');
     }
@@ -550,6 +587,7 @@
         clearLocalUserData();
         await sb.auth.signOut().catch(() => {});
         updateAccountUI();
+        setAuthMode('login');
         document.body.classList.add('auth-locked');
         showToast('Account eliminato definitivamente');
       } catch (err) {
