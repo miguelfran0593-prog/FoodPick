@@ -34,7 +34,7 @@
     }
     body { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 20px); }
     header.topbar {
-      position: sticky; top: 0; z-index: 900;
+      position: sticky; top: 0; z-index: 4000;
       background: linear-gradient(135deg, #144918 0%, #1b5e20 65%, #2e7d32 100%);
       color: #ffffff; padding: calc(env(safe-area-inset-top, 8px) + 8px) 14px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -52,9 +52,9 @@
       display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
     .btn-logout-top {
-      background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.45);
-      border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-      white-space: nowrap;
+      background: #ffebee; color: #c62828; border: 1.5px solid #c62828;
+      border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
     }
     .badge-pending {
       background: #f59e0b; color: #1a1200; font-weight: 800; font-size: 12px;
@@ -149,7 +149,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
     .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 2500; display: none; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 4500; display: none; }
     .toast.show { display: block; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -174,7 +174,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-top-logout" class="btn-logout-top" onclick="signOutApp()" style="display:none;">🚪 Esci</button>
+      <button type="button" id="btn-top-logout" class="btn-logout-top" onclick="signOutApp()">🚪 Esci</button>
       <button type="button" id="install-app-btn" class="btn-install" onclick="handleInstallClick()">📲 Installa App</button>
       <span class="badge-pending" id="header-pending-badge">0 da preparare</span>
     </div>
@@ -315,14 +315,18 @@
   <!-- Overlay Login / Registrazione Supabase -->
   <div id="auth-overlay">
     <div class="modal-card">
-      <h3 class="modal-title" id="auth-modal-title">🔐 Accedi a FreshPick</h3>
+      <h3 class="modal-title" id="auth-modal-title">🔐 Accedi o Crea account</h3>
       <div class="auth-tabs">
-        <button type="button" id="tab-auth-login" class="toggle-pill active" onclick="setAuthMode('login')">Accedi</button>
+        <button type="button" id="tab-auth-login" class="toggle-pill active" onclick="setAuthMode('login')">Log in</button>
         <button type="button" id="tab-auth-signup" class="toggle-pill" onclick="setAuthMode('signup')">Crea account</button>
       </div>
       <div style="margin-bottom:10px;"><label for="auth-email">Email</label><input type="email" id="auth-email" autocomplete="email" /></div>
       <div style="margin-bottom:14px;"><label for="auth-password">Password</label><input type="password" id="auth-password" autocomplete="current-password" /></div>
-      <button type="button" id="btn-auth-submit" class="btn btn-primary btn-block" onclick="submitAuthForm()">Entra in FreshPick</button>
+      <button type="button" id="btn-auth-submit" class="btn btn-primary btn-block" style="margin-bottom:8px;" onclick="submitAuthForm()">Log in</button>
+      <div class="row">
+        <button type="button" class="btn btn-outline btn-sm" onclick="setAuthMode('login')">Vai a Log in</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="setAuthMode('signup')">Crea nuovo account</button>
+      </div>
     </div>
   </div>
 
@@ -493,8 +497,8 @@
       const isSignup = authMode === 'signup';
       document.getElementById('tab-auth-login').classList.toggle('active', !isSignup);
       document.getElementById('tab-auth-signup').classList.toggle('active', isSignup);
-      document.getElementById('auth-modal-title').textContent = isSignup ? '✨ Crea account FreshPick' : '🔐 Accedi a FreshPick';
-      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Registrati' : 'Entra in FreshPick';
+      document.getElementById('auth-modal-title').textContent = isSignup ? '✨ Crea account FreshPick' : '🔐 Log in FreshPick';
+      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Crea account' : 'Log in';
       document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
     }
 
@@ -506,7 +510,6 @@
       document.getElementById('account-status-label').textContent = email
         ? `Account attivo: ${email}`
         : 'Nessun account connesso';
-      document.getElementById('btn-top-logout').style.display = currentUser ? 'inline-flex' : 'none';
     }
 
     async function submitAuthForm() {
@@ -521,7 +524,7 @@
         if (data?.session) {
           showToast('Account creato e accesso effettuato!');
         } else {
-          showToast('Account creato! Controlla la mail per confermare, poi accedi.');
+          showToast('Account creato! Controlla la mail per confermare, poi fai Log in.');
           setAuthMode('login');
         }
         return;
@@ -599,6 +602,7 @@
     }
 
     async function initAuthState() {
+      setAuthMode('login');
       if (!sb) {
         document.body.classList.remove('auth-locked');
         updateAccountUI();
