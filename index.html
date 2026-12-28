@@ -70,7 +70,7 @@
     }
     body.dirty-hands .step-num { color: #000000; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
-    input[type="text"], input[type="number"], input[type="tel"], input[type="date"], select, textarea {
+    input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
       width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       background: var(--surface); color: var(--text); font-size: 16px; font-family: inherit; outline: none;
     }
@@ -151,7 +151,12 @@
     .stat-box { background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .account-box { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 10px; }
+    body.auth-locked main, body.auth-locked nav.bottom-nav { filter: blur(6px); pointer-events: none; user-select: none; }
+    #auth-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 35, 18, 0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
+    body.auth-locked #auth-overlay { display: flex; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -159,7 +164,7 @@
       <img id="header-logo" alt="Logo FreshPick" />
       <div>
         <div class="brand-title">FreshPick</div>
-        <div class="brand-sub">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
+        <div class="brand-sub" id="header-user-email">Freschi &amp; Sfusi • Ordini &amp; Banco</div>
       </div>
     </div>
     <div class="header-actions">
@@ -282,6 +287,14 @@
           <input type="file" id="import-file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
         </div>
       </div>
+      <div class="card">
+        <div class="card-header"><div class="step-title">🔐 Account</div></div>
+        <div class="account-box" id="account-status-label">Accesso non verificato</div>
+        <div class="row">
+          <button type="button" class="btn btn-outline" onclick="signOutApp()">🚪 Esci</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-account" onclick="deleteMyAccount()">🗑️ Elimina account</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -291,6 +304,16 @@
     <button type="button" class="nav-btn" data-tab="totale" onclick="switchTab('totale')"><span>📋</span><span>Totale</span></button>
     <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
+
+  <!-- Overlay Login Supabase -->
+  <div id="auth-overlay">
+    <div class="modal-card">
+      <h3 class="modal-title">🔐 Accedi a FreshPick</h3>
+      <div style="margin-bottom:10px;"><label for="auth-email">Email</label><input type="email" id="auth-email" autocomplete="email" /></div>
+      <div style="margin-bottom:14px;"><label for="auth-password">Password</label><input type="password" id="auth-password" autocomplete="current-password" /></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="signInApp()">Entra in FreshPick</button>
+    </div>
+  </div>
 
   <!-- Modal Aggiungi / Modifica Cliente -->
   <div id="modal-client" class="modal-backdrop">
@@ -329,6 +352,16 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://ejjuqamzqcpovpvdcqrl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_lViWppPrDLNBahFND371kQ_8fjTR0Qy';
+    const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('INSERISCI_'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let currentUser = null;
+    let realtimeChannel = null;
+    let isDeletingAccount = false;
+
     function buildAppIconDataURL(size) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
       const ctx = c.getContext('2d'), r = size * 0.22;
@@ -418,6 +451,132 @@
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
       localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
       updateBadges();
+    }
+
+    function clearLocalUserData() {
+      state.clients = [{ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }];
+      state.orders = [];
+      state.cashClosures = [];
+      state.parsedDraft = [];
+      localStorage.removeItem(STORAGE_KEYS.CLIENTS);
+      localStorage.removeItem(STORAGE_KEYS.ORDERS);
+      localStorage.removeItem(STORAGE_KEYS.CASH);
+      renderParsedDraft();
+      renderClientSelect();
+      renderBanco();
+      renderTotale();
+      renderClientsCRM();
+      updateBadges();
+    }
+
+    function unsubscribeUserRealtime() {
+      if (realtimeChannel && sb) {
+        sb.removeChannel(realtimeChannel).catch(() => {});
+        realtimeChannel = null;
+      }
+    }
+
+    function updateAccountUI() {
+      const email = currentUser?.email || '';
+      document.getElementById('header-user-email').textContent = email
+        ? `Freschi & Sfusi • ${email}`
+        : 'Freschi & Sfusi • Ordini & Banco';
+      document.getElementById('account-status-label').textContent = email
+        ? `Account attivo: ${email}`
+        : 'Nessun account connesso';
+    }
+
+    async function signInApp() {
+      if (!sb) { showToast('Configura SUPABASE_ANON_KEY in index.html'); return; }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !password) { showToast('Inserisci email e password'); return; }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { showToast(error.message || 'Accesso non riuscito'); return; }
+      showToast('Accesso effettuato');
+    }
+
+    async function signOutApp() {
+      unsubscribeUserRealtime();
+      if (sb) await sb.auth.signOut().catch(() => {});
+      currentUser = null;
+      clearLocalUserData();
+      updateAccountUI();
+      document.body.classList.add('auth-locked');
+      showToast('Disconnesso');
+    }
+
+    async function deleteMyAccount() {
+      if (!sb || !currentUser) {
+        showToast('Devi essere connesso con un account Supabase');
+        return;
+      }
+      if (isDeletingAccount) return;
+
+      const ok = confirm(
+        'Vuoi eliminare DEFINITIVAMENTE il tuo account e tutti i dati associati (clienti, ordini, chiusure cassa e profilo)? L\'operazione non è reversibile.'
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('btn-delete-account');
+      isDeletingAccount = true;
+      if (btn) btn.disabled = true;
+
+      try {
+        const { data: sessionData } = await sb.auth.getSession();
+        const token = sessionData?.session?.access_token;
+        if (!token) {
+          showToast('Sessione scaduta, rifai login');
+          return;
+        }
+
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'apikey': SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(body.error || 'Errore durante l\'eliminazione dell\'account');
+          return;
+        }
+
+        unsubscribeUserRealtime();
+        currentUser = null;
+        clearLocalUserData();
+        await sb.auth.signOut().catch(() => {});
+        updateAccountUI();
+        document.body.classList.add('auth-locked');
+        showToast('Account eliminato definitivamente');
+      } catch (err) {
+        showToast('Errore di rete durante l\'eliminazione');
+      } finally {
+        isDeletingAccount = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function initAuthState() {
+      if (!sb) {
+        document.body.classList.remove('auth-locked');
+        updateAccountUI();
+        return;
+      }
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      document.body.classList.toggle('auth-locked', !currentUser);
+      updateAccountUI();
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        document.body.classList.toggle('auth-locked', !currentUser);
+        updateAccountUI();
+        if (!currentUser) unsubscribeUserRealtime();
+      });
     }
 
     function updateBadges() {
@@ -818,12 +977,13 @@
       r.readAsText(f);
     }
 
-    function bootApp() {
+    async function bootApp() {
       initPWA(); loadData();
       document.getElementById('order-date').value = todayISO(0);
       document.getElementById('banco-filter-date').value = todayISO(0);
       document.getElementById('totale-date').value = todayISO(0);
       renderClientSelect(); updateBadges();
+      await initAuthState();
     }
     if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', bootApp); else bootApp();
   </script>
