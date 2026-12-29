@@ -510,29 +510,144 @@
       });
     }
 
-    function loadData() {
-      try {
-        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
-        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
-        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
-      } catch (e) {}
+    let syncTimer = null;
+    let isApplyingRemote = false;
+    let lastRemoteUpdatedAt = 0;
+
+    function normalizeWorkspaceArrays() {
       if (!Array.isArray(state.clients)) state.clients = [];
+      if (!Array.isArray(state.orders)) state.orders = [];
+      if (!Array.isArray(state.cashClosures)) state.cashClosures = [];
       if (!state.clients.some(c => c.id === 'c_banco')) {
         state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
       }
       sortClientsAlpha();
-      saveAllData();
     }
 
-    function saveAllData() {
-      sortClientsAlpha();
+    function writeLocalCache() {
+      normalizeWorkspaceArrays();
       localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(state.clients));
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
       localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(state.cashClosures));
       updateBadges();
     }
 
+    function loadData() {
+      try {
+        state.clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
+        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+        state.cashClosures = JSON.parse(localStorage.getItem(STORAGE_KEYS.CASH) || '[]');
+      } catch (e) {}
+      writeLocalCache();
+    }
+
+    function saveAllData(options = {}) {
+      writeLocalCache();
+      if (options.skipCloud || isApplyingRemote || !sb || !currentUser) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushWorkspaceToCloud(), 450);
+    }
+
+    async function pushWorkspaceToCloud() {
+      if (!sb || !currentUser || isDeletingAccount) return;
+      normalizeWorkspaceArrays();
+      const nowIso = new Date().toISOString();
+      const { error } = await sb
+        .from('user_workspaces')
+        .upsert({
+          user_id: currentUser.id,
+          clients: state.clients,
+          orders: state.orders,
+          cash_closures: state.cashClosures,
+          updated_at: nowIso,
+        }, { onConflict: 'user_id' });
+
+      if (error) {
+        showToast('Sync cloud non riuscito (dati salvati in locale)');
+        return;
+      }
+      lastRemoteUpdatedAt = Date.parse(nowIso) || Date.now();
+    }
+
+    function rerenderAllViews() {
+      renderClientSelect();
+      renderBanco();
+      renderTotale();
+      renderClientsCRM();
+      updateBadges();
+    }
+
+    async function syncWorkspaceFromCloud() {
+      if (!sb || !currentUser) return;
+      const hadLocalData =
+        state.orders.length > 0 ||
+        state.cashClosures.length > 0 ||
+        state.clients.some(c => c.id !== 'c_banco');
+
+      const { data, error } = await sb
+        .from('user_workspaces')
+        .select('clients, orders, cash_closures, updated_at')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        showToast('Errore lettura cloud, uso cache locale');
+        return;
+      }
+
+      if (!data) {
+        if (hadLocalData) await pushWorkspaceToCloud();
+        return;
+      }
+
+      const remoteTs = Date.parse(data.updated_at || '') || 0;
+      lastRemoteUpdatedAt = Math.max(lastRemoteUpdatedAt, remoteTs);
+
+      isApplyingRemote = true;
+      state.clients = Array.isArray(data.clients) ? data.clients : [];
+      state.orders = Array.isArray(data.orders) ? data.orders : [];
+      state.cashClosures = Array.isArray(data.cash_closures) ? data.cash_closures : [];
+      writeLocalCache();
+      isApplyingRemote = false;
+      rerenderAllViews();
+    }
+
+    function subscribeUserRealtime() {
+      unsubscribeUserRealtime();
+      if (!sb || !currentUser) return;
+
+      realtimeChannel = sb
+        .channel(`workspace_${currentUser.id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'user_workspaces',
+            filter: `user_id=eq.${currentUser.id}`,
+          },
+          (payload) => {
+            const row = payload.new;
+            if (!row) return;
+            const remoteTs = Date.parse(row.updated_at || '') || 0;
+            if (remoteTs && remoteTs < lastRemoteUpdatedAt) return;
+            lastRemoteUpdatedAt = Math.max(lastRemoteUpdatedAt, remoteTs);
+
+            isApplyingRemote = true;
+            state.clients = Array.isArray(row.clients) ? row.clients : [];
+            state.orders = Array.isArray(row.orders) ? row.orders : [];
+            state.cashClosures = Array.isArray(row.cash_closures) ? row.cash_closures : [];
+            writeLocalCache();
+            isApplyingRemote = false;
+            rerenderAllViews();
+          }
+        )
+        .subscribe();
+    }
+
     function clearLocalUserData() {
+      clearTimeout(syncTimer);
+      lastRemoteUpdatedAt = 0;
       state.clients = [{ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }];
       state.orders = [];
       state.cashClosures = [];
@@ -541,11 +656,7 @@
       localStorage.removeItem(STORAGE_KEYS.ORDERS);
       localStorage.removeItem(STORAGE_KEYS.CASH);
       renderParsedDraft();
-      renderClientSelect();
-      renderBanco();
-      renderTotale();
-      renderClientsCRM();
-      updateBadges();
+      rerenderAllViews();
     }
 
     function unsubscribeUserRealtime() {
@@ -685,12 +796,25 @@
       currentUser = data?.session?.user || null;
       document.body.classList.toggle('auth-locked', !currentUser);
       updateAccountUI();
+      if (currentUser) {
+        await syncWorkspaceFromCloud();
+        subscribeUserRealtime();
+      }
 
-      sb.auth.onAuthStateChange((_event, session) => {
-        currentUser = session?.user || null;
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        const nextUser = session?.user || null;
+        const userChanged = nextUser?.id !== currentUser?.id;
+        currentUser = nextUser;
         document.body.classList.toggle('auth-locked', !currentUser);
         updateAccountUI();
-        if (!currentUser) unsubscribeUserRealtime();
+        if (!currentUser) {
+          unsubscribeUserRealtime();
+          return;
+        }
+        if (userChanged) {
+          await syncWorkspaceFromCloud();
+          subscribeUserRealtime();
+        }
       });
     }
 
