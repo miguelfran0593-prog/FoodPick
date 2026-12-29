@@ -280,6 +280,7 @@
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
         </div>
+        <button type="button" id="btn-upload-screenshot-wide" class="btn btn-soft btn-block" style="margin-top:8px;" onclick="triggerScreenshotUpload()">📷 Carica Screenshot Ordine (OCR)</button>
         <div id="parsed-container" style="margin-top:12px;"></div>
       </div>
 
@@ -882,6 +883,19 @@
     /* =========================================================
        SCREENSHOT OCR VIA EDGE FUNCTION
        ========================================================= */
+    function setScreenshotButtonsLoading(loading) {
+      const btnTop = document.getElementById('btn-upload-screenshot');
+      const btnWide = document.getElementById('btn-upload-screenshot-wide');
+      if (btnTop) {
+        btnTop.disabled = loading;
+        btnTop.textContent = loading ? '⏳ Leggo...' : '📷 Screenshot';
+      }
+      if (btnWide) {
+        btnWide.disabled = loading;
+        btnWide.textContent = loading ? '⏳ Lettura screenshot in corso...' : '📷 Carica Screenshot Ordine (OCR)';
+      }
+    }
+
     function triggerScreenshotUpload() {
       if (isParsingScreenshot) return;
       if (!sb || !currentUser) {
@@ -934,12 +948,8 @@
         return;
       }
 
-      const btn = document.getElementById('btn-upload-screenshot');
       isParsingScreenshot = true;
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ Leggo...';
-      }
+      setScreenshotButtonsLoading(true);
 
       try {
         const { data: sessionData } = await sb.auth.getSession();
@@ -983,10 +993,7 @@
         showToast('Errore di rete durante la lettura');
       } finally {
         isParsingScreenshot = false;
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '📷 Screenshot';
-        }
+        setScreenshotButtonsLoading(false);
       }
     }
 
