@@ -100,6 +100,13 @@
     .btn-danger { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
     .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
     .btn-block { width: 100%; }
+    .edit-banner {
+      background: #fff8e1; border: 2px solid var(--accent); color: #3e2723;
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 14px; font-weight: 800;
+    }
+    body.dirty-hands .edit-banner { background: #2b2400; color: #ffd600; border-color: #ffd600; }
     .parsed-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .parsed-row {
       background: var(--surface-alt); border: 1.5px solid var(--border); border-radius: 11px;
@@ -125,6 +132,7 @@
     .order-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .order-client { font-size: 18px; font-weight: 900; }
     .order-meta { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .order-actions { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
     .order-note-banner { background: var(--primary-light); border-left: 4px solid var(--accent); padding: 7px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 9px; }
     .pick-item { display: flex; align-items: center; gap: 11px; padding: 11px 10px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-alt); margin-bottom: 7px; cursor: pointer; }
     .pick-item.checked { background: var(--primary-light); border-color: var(--primary); }
@@ -160,11 +168,11 @@
     .nav-btn { border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
     .nav-btn.active { color: var(--primary); background: var(--primary-light); }
     .nav-badge { position: absolute; top: 6px; right: 22%; background: var(--danger); color: #ffffff; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 999px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
     .modal-title { font-size: 18px; font-weight: 900; margin: 0 0 10px; color: var(--primary); }
-    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 4500; display: none; }
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: #162118; color: #ffffff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 5500; display: none; }
     .toast.show { display: block; }
     .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -230,6 +238,11 @@
 
   <main>
     <section id="view-nuovo" class="view active">
+      <div id="edit-order-banner" class="edit-banner" style="display:none;">
+        <span id="edit-order-banner-text">Stai modificando un ordine</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditOrder()">Annulla</button>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div class="step-title"><span class="step-num">1</span> Cliente</div>
@@ -264,7 +277,7 @@
         <div id="parsed-container" style="margin-top:12px;"></div>
       </div>
 
-      <button type="button" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
+      <button type="button" id="btn-save-order" class="btn btn-accent btn-block" style="padding:15px; font-size:17px;" onclick="saveOrder()">✅ Salva Ordine al Banco</button>
     </section>
 
     <section id="view-banco" class="view">
@@ -389,6 +402,18 @@
     </div>
   </div>
 
+  <!-- Modal Conferma Azione Distruttiva -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="confirm-modal-title" class="modal-title" style="color:var(--danger);">Conferma eliminazione</h3>
+      <p id="confirm-modal-msg" style="font-size:15px; margin:0 0 16px; line-height:1.45;"></p>
+      <div class="row">
+        <button type="button" class="btn btn-outline" onclick="closeConfirmModal(false)">Annulla</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-danger" onclick="closeConfirmModal(true)">Conferma</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Aggiungi / Modifica Cliente -->
   <div id="modal-client" class="modal-backdrop">
     <div class="modal-card">
@@ -438,6 +463,25 @@
     let isDeletingAccount = false;
     let authMode = 'login';
     let importMode = 'replace';
+    let pendingImportData = null;
+    let confirmResolver = null;
+
+    function askConfirm({ title = 'Conferma', message = 'Sei sicuro?', okLabel = 'Conferma' }) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-msg').textContent = message;
+        document.getElementById('confirm-modal-ok').textContent = okLabel;
+        document.getElementById('modal-confirm').classList.add('open');
+      });
+    }
+
+    function closeConfirmModal(accepted) {
+      document.getElementById('modal-confirm').classList.remove('open');
+      const resolve = confirmResolver;
+      confirmResolver = null;
+      if (resolve) resolve(Boolean(accepted));
+    }
 
     function buildAppIconDataURL(size) {
       const c = document.createElement('canvas'); c.width = size; c.height = size;
@@ -488,7 +532,7 @@
       'forma', 'rotolo', 'scatola'
     ];
 
-    let state = { clients: [], orders: [], cashClosures: [], parsedDraft: [], dirtyHands: false, wakeLock: null };
+    let state = { clients: [], orders: [], cashClosures: [], parsedDraft: [], editingOrderId: null, dirtyHands: false, wakeLock: null };
 
     function todayISO(offset = 0) {
       const d = new Date(); d.setDate(d.getDate() + offset);
@@ -648,10 +692,12 @@
     function clearLocalUserData() {
       clearTimeout(syncTimer);
       lastRemoteUpdatedAt = 0;
+      state.editingOrderId = null;
       state.clients = [{ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' }];
       state.orders = [];
       state.cashClosures = [];
       state.parsedDraft = [];
+      updateEditOrderUI();
       localStorage.removeItem(STORAGE_KEYS.CLIENTS);
       localStorage.removeItem(STORAGE_KEYS.ORDERS);
       localStorage.removeItem(STORAGE_KEYS.CASH);
@@ -735,9 +781,11 @@
       }
       if (isDeletingAccount) return;
 
-      const ok = confirm(
-        'Vuoi eliminare DEFINITIVAMENTE il tuo account e tutti i dati associati (clienti, ordini, chiusure cassa e profilo)? L\'operazione non è reversibile.'
-      );
+      const ok = await askConfirm({
+        title: 'Elimina account',
+        message: 'Vuoi eliminare DEFINITIVAMENTE il tuo account e tutti i dati associati (clienti, ordini, chiusure cassa e profilo)? L\'operazione non è reversibile.',
+        okLabel: 'Elimina account',
+      });
       if (!ok) return;
 
       const btn = document.getElementById('btn-delete-account');
@@ -912,7 +960,7 @@
         const name = cleanPrepAndPunct(clean.slice(0, uIdx).replace(/[*]+/g, ''));
         const p = parseQtyFromSpec(clean.slice(uIdx + 1).replace(/[*]+/g, '').trim());
         if (!name) return null;
-        return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; ') };
+        return { qty: p.qty, unit: p.unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: p.notes.join('; '), picked: false };
       }
       let qty = 1, unit = '', name = '', noteParts = [];
       const rangeMatch = clean.match(/^(\d+\s+o\s+\d+)\s+(.+)$/i);
@@ -924,12 +972,12 @@
         if (condIdx !== -1) { noteParts.push(clean.slice(condIdx).trim()); clean = clean.slice(0, condIdx).trim(); }
         name = cleanPrepAndPunct(clean);
         if (!name) return null;
-        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
+        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false };
       }
       const nLead = clean.match(/^(?:n\.?|nr\.?|numero)\s*(\d+(?:[.,]\d+)?)\s+(.+)$/i);
       if (nLead) {
         qty = parseFloat(nLead[1].replace(',', '.')); unit = 'numero'; name = cleanPrepAndPunct(nLead[2]);
-        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: '' };
+        return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: '', picked: false };
       }
       const leadAtt = clean.match(/^(1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?)\s*(kg|hg|gr|g|pz|nr|n|etto|etti)\b\s*(.+)$/i);
       const leadSep = clean.match(/^(½|¼|¾|1\/2|1\/4|3\/4|\d+(?:[.,]\d+)?|\b(?:mezzo|mezza|mezzi|mezze|un|uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b)\s+(.+)$/i);
@@ -956,7 +1004,7 @@
       if (condMatch) { noteParts.push(condMatch[1].trim()); name = name.slice(0, condMatch.index).trim(); }
       name = cleanPrepAndPunct(name);
       if (!name) return null;
-      return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; ') };
+      return { qty, unit, name: name.charAt(0).toUpperCase() + name.slice(1), note: noteParts.join('; '), picked: false };
     }
     function parseWhatsAppText() {
       const raw = document.getElementById('wa-text').value;
@@ -985,10 +1033,61 @@
     }
     function updateDraftItem(i, f, v) { if (state.parsedDraft[i]) state.parsedDraft[i][f] = f==='qty' ? (parseFloat(v)||0) : v; }
     function removeDraftItem(i) { state.parsedDraft.splice(i, 1); renderParsedDraft(); }
-    function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '' }); renderParsedDraft(); }
+    function addEmptyParsedRow() { state.parsedDraft.push({ qty: 1, unit: '', name: '', note: '', picked: false }); renderParsedDraft(); }
     function fillExampleMessage() {
       document.getElementById('wa-text').value = "*Monica Guidotti*\nN. 6 clementine\n1/2kg di biete\n2 minestroni";
       parseWhatsAppText();
+    }
+
+    function updateEditOrderUI() {
+      const banner = document.getElementById('edit-order-banner');
+      const btn = document.getElementById('btn-save-order');
+      if (state.editingOrderId) {
+        const ord = state.orders.find(o => o.id === state.editingOrderId);
+        banner.style.display = 'flex';
+        document.getElementById('edit-order-banner-text').textContent =
+          `Modifica ordine di ${ord ? ord.clientName : 'cliente'}`;
+        btn.textContent = '💾 Aggiorna Ordine al Banco';
+      } else {
+        banner.style.display = 'none';
+        btn.textContent = '✅ Salva Ordine al Banco';
+      }
+    }
+
+    function startEditOrder(oid) {
+      const ord = state.orders.find(o => o.id === oid);
+      if (!ord) { showToast('Ordine non trovato'); return; }
+      state.editingOrderId = ord.id;
+      document.getElementById('client-search').value = '';
+      renderClientSelect(ord.clientId);
+      document.getElementById('order-date').value = ord.date || todayISO(0);
+      document.getElementById('order-note').value = ord.note || '';
+      state.parsedDraft = (ord.items || []).map(it => ({
+        id: it.id,
+        qty: Number(it.qty) || 1,
+        unit: it.unit || '',
+        name: it.name || '',
+        note: it.note || '',
+        picked: Boolean(it.picked),
+      }));
+      document.getElementById('wa-text').value = state.parsedDraft
+        .map(it => `${it.qty}${it.unit ? ' ' + it.unit : ''} ${it.name}${it.note ? ' (' + it.note + ')' : ''}`)
+        .join('\n');
+      renderParsedDraft();
+      updateEditOrderUI();
+      switchTab('nuovo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Ordine caricato nel parser per modifica');
+    }
+
+    function cancelEditOrder() {
+      state.editingOrderId = null;
+      state.parsedDraft = [];
+      document.getElementById('wa-text').value = '';
+      document.getElementById('order-note').value = '';
+      renderParsedDraft();
+      updateEditOrderUI();
+      switchTab('banco');
     }
 
     function setOrderDateOffset(d) { document.getElementById('order-date').value = todayISO(d); }
@@ -1091,12 +1190,57 @@
 
     function saveOrder() {
       if (!state.parsedDraft.length && document.getElementById('wa-text').value.trim()) parseWhatsAppText();
-      const items = state.parsedDraft.filter(i=>i.name.trim()).map((i,idx)=>({ id:'it_'+Date.now()+'_'+idx, qty:Number(i.qty)||1, unit:i.unit||'', name:i.name.trim(), note:(i.note||'').trim(), picked:false }));
+      const items = state.parsedDraft
+        .filter(i => i.name.trim())
+        .map((i, idx) => ({
+          id: i.id || ('it_' + Date.now() + '_' + idx),
+          qty: Number(i.qty) || 1,
+          unit: i.unit || '',
+          name: i.name.trim(),
+          note: (i.note || '').trim(),
+          picked: Boolean(i.picked),
+        }));
       if (!items.length) { showToast('Nessun prodotto'); return; }
       const cid = document.getElementById('order-client').value;
-      const cl = state.clients.find(c=>c.id===cid) || { id:'c_banco', name:'Cliente Banco' };
-      state.orders.unshift({ id:'ord_'+Date.now(), clientId:cl.id, clientName:cl.name, date:document.getElementById('order-date').value||todayISO(0), note:document.getElementById('order-note').value.trim(), items, receiptAmount:0, completed:false });
-      saveAllData(); document.getElementById('wa-text').value=''; state.parsedDraft=[]; renderParsedDraft(); switchTab('banco');
+      const cl = state.clients.find(c => c.id === cid) || { id: 'c_banco', name: 'Cliente Banco' };
+      const dateVal = document.getElementById('order-date').value || todayISO(0);
+      const noteVal = document.getElementById('order-note').value.trim();
+
+      if (state.editingOrderId) {
+        const idx = state.orders.findIndex(o => o.id === state.editingOrderId);
+        if (idx !== -1) {
+          state.orders[idx] = {
+            ...state.orders[idx],
+            clientId: cl.id,
+            clientName: cl.name,
+            date: dateVal,
+            note: noteVal,
+            items,
+          };
+          showToast('Ordine aggiornato!');
+        }
+        state.editingOrderId = null;
+        updateEditOrderUI();
+      } else {
+        state.orders.unshift({
+          id: 'ord_' + Date.now(),
+          clientId: cl.id,
+          clientName: cl.name,
+          date: dateVal,
+          note: noteVal,
+          items,
+          receiptAmount: 0,
+          completed: false,
+        });
+        showToast('Ordine salvato al banco!');
+      }
+
+      saveAllData();
+      document.getElementById('wa-text').value = '';
+      document.getElementById('order-note').value = '';
+      state.parsedDraft = [];
+      renderParsedDraft();
+      switchTab('banco');
     }
 
     function switchTab(t) {
@@ -1120,11 +1264,16 @@
       const list = state.orders.filter(o => (!fd||o.date===fd) && (fs==='all' || (fs==='pending'?!o.completed:o.completed)));
       document.getElementById('banco-orders-list').innerHTML = !list.length ? `<div class="card empty-state">Nessun ordine.</div>` : list.map(o=>`
         <div class="order-card ${o.completed?'completed':''}">
-          <div class="order-top"><div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
-          <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button></div>
+          <div class="order-top">
+            <div><div class="order-client">${escapeHtml(o.clientName)}</div><div class="order-meta">📅 ${formatDateIT(o.date)}</div></div>
+            <div class="order-actions">
+              <button type="button" class="btn btn-sm btn-outline" onclick="startEditOrder('${o.id}')">✏️ Modifica</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="toggleOrderCompleted('${o.id}')">${o.completed?'↩️ Riapri':'✅ Chiudi'}</button>
+            </div>
+          </div>
           ${o.note ? `<div class="order-note-banner">📌 ${escapeHtml(o.note)}</div>` : ''}
           ${o.items.map(it=>`<div class="pick-item ${it.picked?'checked':''}" onclick="togglePickItem('${o.id}','${it.id}')"><div class="pick-check">${it.picked?'✓':''}</div><div class="pick-qty">${it.qty}${it.unit?' '+escapeHtml(it.unit):''}</div><div class="pick-label">${escapeHtml(it.name)}${it.note?`<span class="pick-subnote">${escapeHtml(it.note)}</span>`:''}</div></div>`).join('')}
-          <div class="order-footer"><div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount||''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️</button></div>
+          <div class="order-footer"><div class="receipt-box"><span>€</span><input type="number" step="0.01" value="${o.receiptAmount||''}" onchange="updateOrderReceipt('${o.id}',this.value)"/></div><button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">🗑️ Elimina</button></div>
         </div>`).join('');
       renderCashBox();
     }
@@ -1132,8 +1281,41 @@
     function togglePickItem(oid, iid) { const it = state.orders.find(o=>o.id===oid)?.items.find(i=>i.id===iid); if(!it)return; it.picked=!it.picked; saveAllData(); renderBanco(); }
     function toggleOrderCompleted(oid) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.completed=!o.completed; saveAllData(); renderBanco(); }
     function updateOrderReceipt(oid, v) { const o = state.orders.find(x=>x.id===oid); if(!o)return; o.receiptAmount=parseFloat(v)||0; saveAllData(); renderCashBox(); }
-    function deleteOrder(oid) { state.orders=state.orders.filter(o=>o.id!==oid); saveAllData(); renderBanco(); }
-    function confirmClearCompleted() { state.orders=state.orders.filter(o=>!o.completed); saveAllData(); renderBanco(); }
+
+    async function deleteOrder(oid) {
+      const o = state.orders.find(x => x.id === oid);
+      if (!o) return;
+      const ok = await askConfirm({
+        title: 'Elimina ordine',
+        message: `Eliminare definitivamente l'ordine di "${o.clientName}" (${formatDateIT(o.date)})?`,
+        okLabel: '🗑️ Elimina',
+      });
+      if (!ok) return;
+      if (state.editingOrderId === oid) {
+        state.editingOrderId = null;
+        updateEditOrderUI();
+      }
+      state.orders = state.orders.filter(x => x.id !== oid);
+      saveAllData();
+      renderBanco();
+      showToast('Ordine eliminato');
+    }
+
+    async function confirmClearCompleted() {
+      const count = state.orders.filter(o => o.completed).length;
+      if (!count) { showToast('Nessun ordine completato da svuotare'); return; }
+      const ok = await askConfirm({
+        title: 'Svuota completati',
+        message: `Eliminare definitivamente ${count} ${count === 1 ? 'ordine completato' : 'ordini completati'}?`,
+        okLabel: '🗑️ Svuota',
+      });
+      if (!ok) return;
+      state.orders = state.orders.filter(o => !o.completed);
+      saveAllData();
+      renderBanco();
+      showToast('Ordini completati svuotati');
+    }
+
     function renderCashBox() {
       const d = document.getElementById('banco-filter-date').value || todayISO(0);
       const day = state.orders.filter(o=>o.date===d && (o.completed||o.receiptAmount>0));
@@ -1222,7 +1404,7 @@
     function handleBackupFileSelected(ev) {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = e => {
+      r.onload = async e => {
         try {
           const d = JSON.parse(e.target.result);
           if (importMode === 'merge') {
@@ -1231,8 +1413,14 @@
             state.cashClosures = mergeById(state.cashClosures, d.cashClosures);
             showToast('Merge sicuro completato!');
           } else {
-            const ok = confirm('Sostituire tutti i dati locali attuali con quelli del file JSON?');
+            const ok = await askConfirm({
+              title: 'Sostituisci tutti i dati',
+              message: 'Questa azione sovrascriverà tutti i clienti, gli ordini e le chiusure cassa attuali con quelli del file JSON. Continuare?',
+              okLabel: '⬆️ Sostituisci',
+            });
             if (!ok) return;
+            state.editingOrderId = null;
+            updateEditOrderUI();
             state.clients = Array.isArray(d.clients) ? d.clients : [];
             state.orders = Array.isArray(d.orders) ? d.orders : [];
             state.cashClosures = Array.isArray(d.cashClosures) ? d.cashClosures : [];
@@ -1242,10 +1430,7 @@
             state.clients.push({ id: 'c_banco', name: 'Cliente Banco', phone: '', notes: '' });
           }
           saveAllData();
-          renderClientSelect();
-          renderBanco();
-          renderTotale();
-          renderClientsCRM();
+          rerenderAllViews();
         } catch (err) {
           showToast('File JSON non valido');
         }
@@ -1258,6 +1443,7 @@
       document.getElementById('order-date').value = todayISO(0);
       document.getElementById('banco-filter-date').value = todayISO(0);
       document.getElementById('totale-date').value = todayISO(0);
+      updateEditOrderUI();
       renderClientSelect(); updateBadges();
       await initAuthState();
     }
