@@ -428,6 +428,7 @@
   <script>
     const SUPABASE_URL = 'https://ejjuqamzqcpovpvdcqrl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_lViWppPrDLNBahFND371kQ_8fjTR0Qy';
+    const DELETE_ACCOUNT_FUNCTION = 'delete-account';
     const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('INSERISCI_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -640,18 +641,20 @@
           return;
         }
 
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+        const slug = encodeURIComponent(DELETE_ACCOUNT_FUNCTION.trim());
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/${slug}`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
             'apikey': SUPABASE_ANON_KEY,
             'Content-Type': 'application/json',
           },
+          body: JSON.stringify({}),
         });
 
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showToast(body.error || 'Errore durante l\'eliminazione dell\'account');
+          showToast(body.error || `Errore eliminazione (HTTP ${res.status})`);
           return;
         }
 
