@@ -72,7 +72,6 @@
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .card-header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .step-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; color: var(--primary); }
     .step-num {
       width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #ffffff;
@@ -269,18 +268,13 @@
       <div class="card">
         <div class="card-header">
           <div class="step-title"><span class="step-num">3</span> Messaggio WhatsApp</div>
-          <div class="card-header-actions">
-            <button type="button" id="btn-upload-screenshot" class="btn btn-soft btn-sm" onclick="triggerScreenshotUpload()">📷 Screenshot</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
-          </div>
-          <input type="file" id="screenshot-file" accept="image/*" style="display:none;" onchange="handleScreenshotSelected(event)" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleMessage()">Testo Esempio</button>
         </div>
         <textarea id="wa-text" placeholder="Es. N. 6 clementine&#10;Mezzo chilo di noci&#10;2 minestroni&#10;• mele_ ½ kg. di ciascuna tip."></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn btn-primary" onclick="parseWhatsAppText()">⚡ Estrai Prodotti</button>
           <button type="button" class="btn btn-outline" style="max-width:110px;" onclick="addEmptyParsedRow()">+ Riga</button>
         </div>
-        <button type="button" id="btn-upload-screenshot-wide" class="btn btn-soft btn-block" style="margin-top:8px;" onclick="triggerScreenshotUpload()">📷 Carica Screenshot Ordine (OCR)</button>
         <div id="parsed-container" style="margin-top:12px;"></div>
       </div>
 
@@ -461,7 +455,6 @@
     const SUPABASE_URL = 'https://ejjuqamzqcpovpvdcqrl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_lViWppPrDLNBahFND371kQ_8fjTR0Qy';
     const DELETE_ACCOUNT_FUNCTION = 'delete-account';
-    const PARSE_IMAGE_FUNCTION = 'parse-order-image';
     const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('INSERISCI_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -469,7 +462,6 @@
     let currentUser = null;
     let realtimeChannel = null;
     let isDeletingAccount = false;
-    let isParsingScreenshot = false;
     let authMode = 'login';
     let importMode = 'replace';
     let confirmResolver = null;
@@ -878,123 +870,6 @@
       const n = state.orders.filter(o => !o.completed).length;
       document.getElementById('header-pending-badge').textContent = `${n} da preparare`;
       const b = document.getElementById('nav-pending-badge'); b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
-    }
-
-    /* =========================================================
-       SCREENSHOT OCR VIA EDGE FUNCTION
-       ========================================================= */
-    function setScreenshotButtonsLoading(loading) {
-      const btnTop = document.getElementById('btn-upload-screenshot');
-      const btnWide = document.getElementById('btn-upload-screenshot-wide');
-      if (btnTop) {
-        btnTop.disabled = loading;
-        btnTop.textContent = loading ? '⏳ Leggo...' : '📷 Screenshot';
-      }
-      if (btnWide) {
-        btnWide.disabled = loading;
-        btnWide.textContent = loading ? '⏳ Lettura screenshot in corso...' : '📷 Carica Screenshot Ordine (OCR)';
-      }
-    }
-
-    function triggerScreenshotUpload() {
-      if (isParsingScreenshot) return;
-      if (!sb || !currentUser) {
-        showToast('Accedi prima con il tuo account');
-        return;
-      }
-      const input = document.getElementById('screenshot-file');
-      input.value = '';
-      input.click();
-    }
-
-    function compressImageToBase64(file, maxSide = 1400, quality = 0.82) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Impossibile leggere il file'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Immagine non valida'));
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSide || height > maxSide) {
-              if (width >= height) {
-                height = Math.round((height * maxSide) / width);
-                width = maxSide;
-              } else {
-                width = Math.round((width * maxSide) / height);
-                height = maxSide;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const base64 = dataUrl.split(',')[1] || '';
-            resolve({ mimeType: 'image/jpeg', imageBase64 });
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleScreenshotSelected(ev) {
-      const file = ev.target.files?.[0];
-      if (!file || isParsingScreenshot) return;
-      if (!sb || !currentUser) {
-        showToast('Accedi prima con il tuo account');
-        return;
-      }
-
-      isParsingScreenshot = true;
-      setScreenshotButtonsLoading(true);
-
-      try {
-        const { data: sessionData } = await sb.auth.getSession();
-        const token = sessionData?.session?.access_token;
-        if (!token) {
-          showToast('Sessione scaduta, rifai login');
-          return;
-        }
-
-        const payload = await compressImageToBase64(file);
-        const slug = encodeURIComponent(PARSE_IMAGE_FUNCTION.trim());
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/${slug}`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'apikey': SUPABASE_ANON_KEY,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showToast(body.error || `Errore lettura screenshot (HTTP ${res.status})`);
-          return;
-        }
-
-        const extractedText = String(body?.text || '').trim();
-        if (!extractedText) {
-          showToast('Nessun testo ordine rilevato nello screenshot');
-          return;
-        }
-
-        const area = document.getElementById('wa-text');
-        area.value = area.value.trim()
-          ? `${area.value.trim()}\n${extractedText}`
-          : extractedText;
-        parseWhatsAppText();
-        showToast('Screenshot letto e caricato nel parser!');
-      } catch (err) {
-        showToast('Errore di rete durante la lettura');
-      } finally {
-        isParsingScreenshot = false;
-        setScreenshotButtonsLoading(false);
-      }
     }
 
     /* =========================================================
