@@ -181,7 +181,7 @@
     .stat-val { font-size: 18px; font-weight: 900; color: var(--primary); }
     .stat-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 
-    /* Auth Overlay stile originale */
+    /* Auth Overlay */
     body.auth-locked main, body.auth-locked nav.bottom-nav { filter: blur(6px); pointer-events: none; user-select: none; }
     #auth-overlay {
       position: fixed; inset: 0; z-index: 3000;
@@ -197,17 +197,18 @@
     .auth-brand img { width: 58px; height: 58px; border-radius: 16px; flex-shrink: 0; }
     .auth-title { font-size: 26px; font-weight: 900; color: #1b5e20; line-height: 1.05; }
     .auth-sub { font-size: 15px; font-weight: 700; color: #48584b; margin-top: 3px; }
-    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .auth-tab {
-      padding: 13px 12px; border-radius: 14px; border: 2px solid #d5dfd6;
-      background: #eef3ed; color: #162118; font-size: 17px; font-weight: 900; cursor: pointer;
+    .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .auth-btn-login {
+      width: 100%; padding: 15px 12px; border-radius: 14px; border: none;
+      background: #1b5e20; color: #ffffff; font-size: 17px; font-weight: 900;
+      cursor: pointer;
     }
-    .auth-tab.active { background: #1b5e20; color: #ffffff; border-color: #1b5e20; }
-    .auth-submit {
-      width: 100%; padding: 15px; border-radius: 14px; border: none;
-      background: #1b5e20; color: #ffffff; font-size: 18px; font-weight: 900;
-      cursor: pointer; margin-top: 4px;
+    .auth-btn-signup {
+      width: 100%; padding: 15px 12px; border-radius: 14px; border: 2px solid #1b5e20;
+      background: #eef3ed; color: #1b5e20; font-size: 17px; font-weight: 900;
+      cursor: pointer;
     }
+    .auth-btn-login:disabled, .auth-btn-signup:disabled { opacity: 0.65; cursor: not-allowed; }
     .auth-footer {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin-top: 18px; font-size: 15px; font-weight: 800;
@@ -373,7 +374,7 @@
     <button type="button" class="nav-btn" data-tab="clienti" onclick="switchTab('clienti')"><span>👥</span><span>Clienti</span></button>
   </nav>
 
-  <!-- Overlay Auth stile originale -->
+  <!-- Overlay Auth (2 pulsanti: Accedi e Crea Account) -->
   <div id="auth-overlay">
     <div class="auth-card">
       <div class="auth-brand">
@@ -383,10 +384,6 @@
           <div class="auth-sub">Sessione sincronizzata</div>
         </div>
       </div>
-      <div class="auth-switch">
-        <button type="button" id="tab-auth-login" class="auth-tab active" onclick="setAuthMode('login')">Accedi</button>
-        <button type="button" id="tab-auth-signup" class="auth-tab" onclick="setAuthMode('signup')">Crea Account</button>
-      </div>
       <div style="margin-bottom:14px;">
         <label for="auth-email">Email</label>
         <input type="email" id="auth-email" placeholder="banco@esempio.it" autocomplete="email" />
@@ -395,7 +392,10 @@
         <label for="auth-password">Password</label>
         <input type="password" id="auth-password" placeholder="Minimo 6 caratteri" autocomplete="current-password" />
       </div>
-      <button type="button" id="btn-auth-submit" class="auth-submit" onclick="submitAuthForm()">Entra in FreshPick</button>
+      <div class="auth-actions">
+        <button type="button" id="btn-auth-login" class="auth-btn-login" onclick="loginApp()">Accedi</button>
+        <button type="button" id="btn-auth-signup" class="auth-btn-signup" onclick="signupApp()">Crea Account</button>
+      </div>
       <div class="auth-footer">
         <button type="button" class="auth-link" onclick="resetPasswordApp()">Password dimenticata?</button>
         <span class="auth-cloud">Cloud Supabase</span>
@@ -462,7 +462,7 @@
     let currentUser = null;
     let realtimeChannel = null;
     let isDeletingAccount = false;
-    let authMode = 'login';
+    let isAuthSubmitting = false;
     let importMode = 'replace';
     let confirmResolver = null;
 
@@ -712,13 +712,21 @@
       }
     }
 
-    function setAuthMode(mode) {
-      authMode = mode === 'signup' ? 'signup' : 'login';
-      const isSignup = authMode === 'signup';
-      document.getElementById('tab-auth-login').classList.toggle('active', !isSignup);
-      document.getElementById('tab-auth-signup').classList.toggle('active', isSignup);
-      document.getElementById('btn-auth-submit').textContent = isSignup ? 'Crea Account' : 'Entra in FreshPick';
-      document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
+    function setAuthButtonsDisabled(disabled) {
+      const loginBtn = document.getElementById('btn-auth-login');
+      const signupBtn = document.getElementById('btn-auth-signup');
+      if (loginBtn) loginBtn.disabled = disabled;
+      if (signupBtn) signupBtn.disabled = disabled;
+    }
+
+    function getAuthCredentials() {
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !password) {
+        showToast('Inserisci email e password');
+        return null;
+      }
+      return { email, password };
     }
 
     function updateAccountUI() {
@@ -729,27 +737,44 @@
         : 'Account locale';
     }
 
-    async function submitAuthForm() {
+    async function loginApp() {
       if (!sb) { showToast('Configura SUPABASE_ANON_KEY in index.html'); return; }
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      if (!email || !password) { showToast('Inserisci email e password'); return; }
+      if (isAuthSubmitting) return;
+      const creds = getAuthCredentials();
+      if (!creds) return;
 
-      if (authMode === 'signup') {
-        const { data, error } = await sb.auth.signUp({ email, password });
+      isAuthSubmitting = true;
+      setAuthButtonsDisabled(true);
+      try {
+        const { error } = await sb.auth.signInWithPassword(creds);
+        if (error) { showToast(error.message || 'Accesso non riuscito'); return; }
+        showToast('Accesso effettuato');
+      } finally {
+        isAuthSubmitting = false;
+        setAuthButtonsDisabled(false);
+      }
+    }
+
+    async function signupApp() {
+      if (!sb) { showToast('Configura SUPABASE_ANON_KEY in index.html'); return; }
+      if (isAuthSubmitting) return;
+      const creds = getAuthCredentials();
+      if (!creds) return;
+
+      isAuthSubmitting = true;
+      setAuthButtonsDisabled(true);
+      try {
+        const { data, error } = await sb.auth.signUp(creds);
         if (error) { showToast(error.message || 'Registrazione non riuscita'); return; }
         if (data?.session) {
           showToast('Account creato e accesso effettuato!');
         } else {
           showToast('Account creato! Controlla la mail per confermare, poi accedi.');
-          setAuthMode('login');
         }
-        return;
+      } finally {
+        isAuthSubmitting = false;
+        setAuthButtonsDisabled(false);
       }
-
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { showToast(error.message || 'Accesso non riuscito'); return; }
-      showToast('Accesso effettuato');
     }
 
     async function resetPasswordApp() {
@@ -769,7 +794,6 @@
       currentUser = null;
       clearLocalUserData();
       updateAccountUI();
-      setAuthMode('login');
       document.body.classList.add('auth-locked');
       showToast('Sessione chiusa');
     }
@@ -822,7 +846,6 @@
         clearLocalUserData();
         await sb.auth.signOut().catch(() => {});
         updateAccountUI();
-        setAuthMode('login');
         document.body.classList.add('auth-locked');
         showToast('Account eliminato definitivamente');
       } catch (err) {
@@ -834,7 +857,6 @@
     }
 
     async function initAuthState() {
-      setAuthMode('login');
       if (!sb) {
         document.body.classList.remove('auth-locked');
         updateAccountUI();
